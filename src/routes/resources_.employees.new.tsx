@@ -3,6 +3,7 @@ import { useState } from "react";
 import { PageHeader } from "@/components/PageHeader";
 import { Button } from "@/components/ui/button";
 import { Field } from "@/components/ui/field";
+import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { DropdownMenu, DropdownMenuCheckboxItem, DropdownMenuContent, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
@@ -67,6 +68,9 @@ function AddEmployeePage() {
     birthDate: editing.birthDate ?? "", gender: editing.gender ?? "", dept: editing.dept, role: editing.role, seniority: editing.seniority ?? "",
     employmentTypeId: editing.employmentTypeId, joinedOn: editing.joinedOn, tags: editing.tags ?? [], avatar: editing.avatar ?? "",
   } : empty);
+  const [initial] = useState(() => JSON.stringify(f));
+  const [discardOpen, setDiscardOpen] = useState(false);
+  const dirty = JSON.stringify(f) !== initial;
   const [errors, setErrors] = useState<Partial<Record<keyof Form, string>>>({});
   const set = <K extends keyof Form>(k: K, v: Form[K]) => { setF((p) => ({ ...p, [k]: v })); setErrors((p) => ({ ...p, [k]: undefined })); };
   const back = () => navigate({ to: "/resources", search: { tab: "people" } });
@@ -202,10 +206,22 @@ function AddEmployeePage() {
           </Field>
         </div>
         <div className="mt-7 flex items-center justify-end gap-3">
-          <Button variant="secondary" onClick={back}>{t.cancel}</Button>
+          <Button variant="secondary" onClick={() => (dirty ? setDiscardOpen(true) : back())}>{t.cancel}</Button>
           <Button variant="primary" onClick={submit}>{editing ? t.saveUpdate : t.save}</Button>
         </div>
       </section>
+      <Dialog open={discardOpen} onOpenChange={setDiscardOpen}>
+        <DialogContent className="max-w-md">
+          <DialogHeader>
+            <DialogTitle>Discard unsaved changes?</DialogTitle>
+            <DialogDescription>Your changes will be lost.</DialogDescription>
+          </DialogHeader>
+          <DialogFooter>
+            <Button variant="outline" onClick={() => setDiscardOpen(false)}>Keep editing</Button>
+            <Button variant="primary" onClick={() => { setDiscardOpen(false); back(); }}>Discard</Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }

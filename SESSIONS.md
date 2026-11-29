@@ -1,3 +1,6 @@
+## 2026-11-29 — Employee form: discard unsaved changes popup
+- Cancel on Add/Edit Employee asks "Discard unsaved changes?" when the form changed.
+
 ## 2026-11-26 — Leave marker moves to rose
 - The leave umbrella, its legend entry and the yearly minimonth marker now use a new rose token (--color-rag-rose, rose-400 dark / rose-600 light) instead of blue, so absence no longer reads like the blue Security Hardening project bar. Meetings keep the blue dot.
 

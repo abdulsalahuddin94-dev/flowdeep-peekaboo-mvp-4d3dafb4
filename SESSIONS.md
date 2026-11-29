@@ -1,3 +1,5 @@
+## 2026-11-29 — Discard popup uses DS02 ConfirmDialog (warning tone)
+
 ## 2026-11-29 — Employee form: discard unsaved changes popup
 - Cancel on Add/Edit Employee asks "Discard unsaved changes?" when the form changed.
 

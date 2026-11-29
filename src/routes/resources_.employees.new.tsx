@@ -3,7 +3,7 @@ import { useState } from "react";
 import { PageHeader } from "@/components/PageHeader";
 import { Button } from "@/components/ui/button";
 import { Field } from "@/components/ui/field";
-import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { DropdownMenu, DropdownMenuCheckboxItem, DropdownMenuContent, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
@@ -210,18 +210,7 @@ function AddEmployeePage() {
           <Button variant="primary" onClick={submit}>{editing ? t.saveUpdate : t.save}</Button>
         </div>
       </section>
-      <Dialog open={discardOpen} onOpenChange={setDiscardOpen}>
-        <DialogContent className="max-w-md">
-          <DialogHeader>
-            <DialogTitle>Discard unsaved changes?</DialogTitle>
-            <DialogDescription>Your changes will be lost.</DialogDescription>
-          </DialogHeader>
-          <DialogFooter>
-            <Button variant="outline" onClick={() => setDiscardOpen(false)}>Keep editing</Button>
-            <Button variant="primary" onClick={() => { setDiscardOpen(false); back(); }}>Discard</Button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
+      <ConfirmDialog open={discardOpen} onOpenChange={setDiscardOpen} tone="warning" title="Discard unsaved changes?" description="Your changes will be lost." cancelLabel="Keep editing" confirmLabel="Discard" onConfirm={back} />
     </div>
   );
 }

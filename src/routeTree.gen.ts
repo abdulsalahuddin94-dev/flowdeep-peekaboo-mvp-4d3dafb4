@@ -14,6 +14,7 @@ import { Route as ActionTrackerRouteImport } from './routes/action-tracker'
 import { Route as AuthRouteImport } from './routes/auth'
 import { Route as ChangeRequestsRouteImport } from './routes/change-requests'
 import { Route as ClientsVendorsRouteImport } from './routes/clients-vendors'
+import { Route as DeletedEmployeePreviewRouteImport } from './routes/deleted-employee-preview'
 import { Route as FinancialsRouteImport } from './routes/financials'
 import { Route as MeetingsRouteImport } from './routes/meetings'
 import { Route as OrganizationRouteImport } from './routes/organization'
@@ -60,6 +61,11 @@ const ChangeRequestsRoute = ChangeRequestsRouteImport.update({
 const ClientsVendorsRoute = ClientsVendorsRouteImport.update({
   id: '/clients-vendors',
   path: '/clients-vendors',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const DeletedEmployeePreviewRoute = DeletedEmployeePreviewRouteImport.update({
+  id: '/deleted-employee-preview',
+  path: '/deleted-employee-preview',
   getParentRoute: () => rootRouteImport,
 } as any)
 const FinancialsRoute = FinancialsRouteImport.update({
@@ -181,6 +187,7 @@ export interface FileRoutesByFullPath {
   '/auth': typeof AuthRoute
   '/change-requests': typeof ChangeRequestsRoute
   '/clients-vendors': typeof ClientsVendorsRoute
+  '/deleted-employee-preview': typeof DeletedEmployeePreviewRoute
   '/financials': typeof FinancialsRoute
   '/meetings': typeof MeetingsRoute
   '/organization': typeof OrganizationRoute
@@ -210,6 +217,7 @@ export interface FileRoutesByTo {
   '/auth': typeof AuthRoute
   '/change-requests': typeof ChangeRequestsRoute
   '/clients-vendors': typeof ClientsVendorsRoute
+  '/deleted-employee-preview': typeof DeletedEmployeePreviewRoute
   '/financials': typeof FinancialsRoute
   '/meetings': typeof MeetingsRoute
   '/organization': typeof OrganizationRoute
@@ -240,6 +248,7 @@ export interface FileRoutesById {
   '/auth': typeof AuthRoute
   '/change-requests': typeof ChangeRequestsRoute
   '/clients-vendors': typeof ClientsVendorsRoute
+  '/deleted-employee-preview': typeof DeletedEmployeePreviewRoute
   '/financials': typeof FinancialsRoute
   '/meetings': typeof MeetingsRoute
   '/organization': typeof OrganizationRoute
@@ -271,6 +280,7 @@ export interface FileRouteTypes {
     | '/auth'
     | '/change-requests'
     | '/clients-vendors'
+    | '/deleted-employee-preview'
     | '/financials'
     | '/meetings'
     | '/organization'
@@ -300,6 +310,7 @@ export interface FileRouteTypes {
     | '/auth'
     | '/change-requests'
     | '/clients-vendors'
+    | '/deleted-employee-preview'
     | '/financials'
     | '/meetings'
     | '/organization'
@@ -329,6 +340,7 @@ export interface FileRouteTypes {
     | '/auth'
     | '/change-requests'
     | '/clients-vendors'
+    | '/deleted-employee-preview'
     | '/financials'
     | '/meetings'
     | '/organization'
@@ -359,6 +371,7 @@ export interface RootRouteChildren {
   AuthRoute: typeof AuthRoute
   ChangeRequestsRoute: typeof ChangeRequestsRoute
   ClientsVendorsRoute: typeof ClientsVendorsRoute
+  DeletedEmployeePreviewRoute: typeof DeletedEmployeePreviewRoute
   FinancialsRoute: typeof FinancialsRoute
   MeetingsRoute: typeof MeetingsRoute
   OrganizationRoute: typeof OrganizationRoute
@@ -418,6 +431,13 @@ declare module '@tanstack/react-router' {
       path: '/clients-vendors'
       fullPath: '/clients-vendors'
       preLoaderRoute: typeof ClientsVendorsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/deleted-employee-preview': {
+      id: '/deleted-employee-preview'
+      path: '/deleted-employee-preview'
+      fullPath: '/deleted-employee-preview'
+      preLoaderRoute: typeof DeletedEmployeePreviewRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/financials': {
@@ -583,6 +603,7 @@ const rootRouteChildren: RootRouteChildren = {
   AuthRoute: AuthRoute,
   ChangeRequestsRoute: ChangeRequestsRoute,
   ClientsVendorsRoute: ClientsVendorsRoute,
+  DeletedEmployeePreviewRoute: DeletedEmployeePreviewRoute,
   FinancialsRoute: FinancialsRoute,
   MeetingsRoute: MeetingsRoute,
   OrganizationRoute: OrganizationRoute,

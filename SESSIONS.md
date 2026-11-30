@@ -394,3 +394,6 @@
 
 ## 2026-11-26 — Larger calendar day numbers
 - Employee monthly work calendar day numbers: text-sm → text-base, circle 28→32px.
+
+## 2026-11-30 — Deleted employee preview page
+- Added temporary hidden route `/deleted-employee-preview` showing read-only deleted-employee states (WBS assignee, task field, meeting attendees, trip travelers, team card, stage-gate assignee, action owner).

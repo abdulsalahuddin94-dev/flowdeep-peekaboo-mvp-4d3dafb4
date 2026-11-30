@@ -138,34 +138,34 @@ const PLANNING_CHECKLIST = [
 
 const INITIAL_GATE_DATA: GateStage[] = [
   { name: "Initiation", items: [
-    { task: "Define project objectives & scope", role: "Project Manager", done: true },
-    { task: "Identify key stakeholders", role: "Project Manager", done: true },
-    { task: "Obtain project charter approval", role: "Executive Sponsor", done: true },
+    { task: "Define project objectives & scope", role: "John Smith", done: true },
+    { task: "Identify key stakeholders", role: "John Smith", done: true },
+    { task: "Obtain project charter approval", role: "Laila Hassan", done: true },
   ]},
   { name: "Planning", items: [
-    { task: "Develop project management plan", role: "Project Manager", done: true },
-    { task: "Estimate resources and budget", role: "Finance Manager", done: true },
-    { task: "Risk assessment completed", role: "Project Manager", done: false },
-    { task: "Procurement plan approved", role: "Procurement Lead", done: false },
+    { task: "Develop project management plan", role: "John Smith", done: true },
+    { task: "Estimate resources and budget", role: "Priya Iyer", done: true },
+    { task: "Risk assessment completed", role: "John Smith", done: false },
+    { task: "Procurement plan approved", role: "Omar Haddad", done: false },
   ]},
   { name: "Execution", items: [
-    { task: "Kick-off meeting conducted", role: "Project Manager", done: false },
-    { task: "All team members onboarded", role: "Resource Manager", done: false },
-    { task: "First sprint review completed", role: "Tech Lead", done: false },
+    { task: "Kick-off meeting conducted", role: "John Smith", done: false },
+    { task: "All team members onboarded", role: "Nadia Farouk", done: false },
+    { task: "First sprint review completed", role: "Mei Chen", done: false },
   ]},
   { name: "Monitoring", items: [
-    { task: "Weekly status reports submitted", role: "Project Manager", done: false },
-    { task: "Budget variance within 5%", role: "Finance Manager", done: false },
-    { task: "RAID log up to date", role: "Project Manager", done: false },
+    { task: "Weekly status reports submitted", role: "John Smith", done: false },
+    { task: "Budget variance within 5%", role: "Priya Iyer", done: false },
+    { task: "RAID log up to date", role: "John Smith", done: false },
   ]},
   { name: "Closure", items: [
-    { task: "All deliverables accepted by client / sponsor", role: "Executive Sponsor", done: false },
-    { task: "Project documentation complete and filed", role: "Project Manager", done: false },
-    { task: "Lessons learned documented", role: "Project Manager", done: false },
-    { task: "Final financial report approved", role: "Finance Manager", done: false },
-    { task: "Stakeholder sign-off obtained", role: "Executive Sponsor", done: false },
-    { task: "All contracts closed and vendors notified", role: "Procurement Lead", done: false },
-    { task: "Project archived in system", role: "Project Manager", done: false },
+    { task: "All deliverables accepted by client / sponsor", role: "Laila Hassan", done: false },
+    { task: "Project documentation complete and filed", role: "John Smith", done: false },
+    { task: "Lessons learned documented", role: "John Smith", done: false },
+    { task: "Final financial report approved", role: "Priya Iyer", done: false },
+    { task: "Stakeholder sign-off obtained", role: "Laila Hassan", done: false },
+    { task: "All contracts closed and vendors notified", role: "Omar Haddad", done: false },
+    { task: "Project archived in system", role: "John Smith", done: false },
   ]},
 ];
 
@@ -6234,7 +6234,7 @@ function StageGatesDialog({
                 {!stageUnlocked(draft, i) && <Lock className="h-3 w-3" />}
                 {s.name}
                 <span className={`num-mono rounded-full px-1.5 py-0.5 text-[10px] ${
-                  total > 0 && done === total ? "bg-rag-green/20 text-rag-green" : "bg-secondary/60"
+                  i === activeStage ? "bg-accent-foreground/15 text-accent-foreground" : total > 0 && done === total ? "bg-rag-green/20 text-rag-green" : "bg-secondary/60"
                 }`}>{done}/{total}</span>
               </button>
             );
@@ -6248,7 +6248,7 @@ function StageGatesDialog({
           </p>
         )}
 
-        <div className="max-h-72 space-y-1 overflow-y-auto pr-1">
+        <div className="h-[232px] space-y-1 overflow-y-auto pr-1">
           {stage?.items.length === 0 && <p className="py-6 text-center text-xs text-muted-foreground">No checklist items yet.</p>}
           {stage?.items.map((item, ii) => (
             <div key={ii} className="flex items-center gap-3 rounded-md border border-border/60 bg-secondary/20 px-3 py-2">
@@ -6324,12 +6324,15 @@ function StageGatesDialog({
         <DialogFooter>
           {readOnly ? (
             <Button variant="secondary" onClick={() => onOpenChange(false)}>Close</Button>
-          ) : showNext ? (
-            <Button variant="primary" onClick={() => setActiveStage(activeStage + 1)}>
-              Next stage <ChevronRight className="h-4 w-4 rtl:rotate-180" />
-            </Button>
           ) : (
-            <Button variant="primary" disabled={!dirty} onClick={save}>Save</Button>
+            <>
+              {showNext && (
+                <Button variant="secondary" onClick={() => setActiveStage(activeStage + 1)}>
+                  Next stage <ChevronRight className="h-4 w-4 rtl:rotate-180" />
+                </Button>
+              )}
+              <Button variant="primary" disabled={!dirty} onClick={save}>Save</Button>
+            </>
           )}
         </DialogFooter>
       </DialogContent>

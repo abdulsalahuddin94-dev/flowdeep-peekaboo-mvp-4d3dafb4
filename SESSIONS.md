@@ -1,3 +1,6 @@
+## 2026-11-30 — Stage Gate Checklists refinements
+- Assignees are people, Next stage (secondary) sits beside Save, selected-complete tab contrast fixed, fixed list height scrolling after 4 items.
+
 ## 2026-11-30 — Stage Gate Checklists editing
 - 2026-11-30 · Stage Gate Checklists: draft edits with Save (disabled until changed), add/edit/delete items, assign from active employees, Next stage when complete, sequential stage locking, Complete stage on overview, view-only during Change Plan.
 

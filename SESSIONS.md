@@ -1,3 +1,4 @@
+- 2026-11-30: Project edit form Stage field disabled; stage changes only via Stage Gates.
 ## 2026-11-30 — Overview "Complete stage" is now a text link with chevron
 
 ## 2026-11-30 — Stage Gate popup layout: wider, progress summary on top, list + composer in one card

@@ -348,12 +348,13 @@ export function ProjectFormPage({ project, embedded = false }: { project?: Proje
               </div>
               <div>
                 <Label>Stage</Label>
-                <Select value={form.stage} onValueChange={(v) => set("stage", v as Project["stage"])}>
+                <Select disabled={isEdit} value={form.stage} onValueChange={(v) => set("stage", v as Project["stage"])}>
                   <SelectTrigger><SelectValue /></SelectTrigger>
                   <SelectContent>
                     {STAGES.map((s) => <SelectItem key={s} value={s}>{s}</SelectItem>)}
                   </SelectContent>
                 </Select>
+                {isEdit && <p className="mt-1 text-xs text-muted-foreground">Stage is updated from Stage Gates on the project page.</p>}
               </div>
             </Section>
 

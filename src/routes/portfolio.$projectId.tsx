@@ -2116,7 +2116,9 @@ function OverviewTab({
                         {s.done && <span className="ml-2 rounded-full border border-rag-green/40 bg-rag-green/10 px-2 py-0.5 text-[10px] font-medium text-rag-green">Done</span>}
                       </span>
                       {current && (
-                        <Button type="button" variant="secondary" size="sm" onClick={() => onCompleteStage(i)}>Complete stage</Button>
+                        <button type="button" onClick={() => onCompleteStage(i)} className="mr-2 inline-flex items-center gap-1 rounded-sm text-xs font-medium text-accent underline-offset-4 hover:underline focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring">
+                          Complete stage <ChevronRight className="h-3.5 w-3.5 rtl:rotate-180" />
+                        </button>
                       )}
                       <span className={cn("num-mono text-xs", s.done ? "text-rag-green" : current ? "text-accent" : "text-muted-foreground")}>{s.completed}/{s.total}</span>
                     </div>

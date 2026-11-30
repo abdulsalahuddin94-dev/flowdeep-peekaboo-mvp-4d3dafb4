@@ -1,3 +1,5 @@
+## 2026-11-30 — Overview "Complete stage" is now a text link with chevron
+
 ## 2026-11-30 — Stage Gate popup layout: wider, progress summary on top, list + composer in one card
 
 ## 2026-11-30 — Stage Gate tabs use DS02 underline Tabs, no scroll

@@ -35,3 +35,4 @@
 
 - Project Team membership is derived from fulfilled resource requests (team or task scope), not stored separately, so Resources fulfilment and the Team tab never drift.
 - Team cards use RequestPeriod's opt-in compact display with precise request timestamps and recorded hours, separate from day-only allocation windows, so compact dates never change staffing calculations.
+- Stage gates unlock in order and edit a Save-committed draft, view-only in Change Plan.

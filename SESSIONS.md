@@ -1,3 +1,6 @@
+## 2026-11-30 — Stage Gate Checklists editing
+- 2026-11-30 · Stage Gate Checklists: draft edits with Save (disabled until changed), add/edit/delete items, assign from active employees, Next stage when complete, sequential stage locking, Complete stage on overview, view-only during Change Plan.
+
 ## 2026-11-29 — Discard popup uses DS02 ConfirmDialog (warning tone)
 
 ## 2026-11-29 — Employee form: discard unsaved changes popup

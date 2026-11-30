@@ -6209,7 +6209,7 @@ function StageGatesDialog({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-w-2xl">
+      <DialogContent className="max-w-3xl gap-5">
         <DialogHeader><DialogTitle>Stage Gate Checklists</DialogTitle></DialogHeader>
 
         {readOnly && (
@@ -6225,7 +6225,7 @@ function StageGatesDialog({
               const done = s.items.filter((x) => x.done).length;
               const total = s.items.length;
               return (
-                <TabsTrigger key={s.name} value={String(i)} className="gap-1 px-1.5 text-[13px]">
+                <TabsTrigger key={s.name} value={String(i)} className="gap-1.5 px-3">
                   {!stageUnlocked(draft, i) && <Lock className="h-3 w-3" />}
                   {s.name}
                   <span className={`num-mono rounded-full px-1.5 py-0.5 text-[10px] font-medium ${
@@ -6238,10 +6238,24 @@ function StageGatesDialog({
         </Tabs>
 
 
-        <div className="h-[232px] space-y-1 overflow-y-auto pr-1">
-          {stage?.items.length === 0 && <p className="py-6 text-center text-xs text-muted-foreground">No checklist items yet.</p>}
+        <div className="flex items-center gap-4 rounded-lg bg-secondary/30 px-4 py-3">
+          <div className="min-w-0 flex-1">
+            <div className="flex items-baseline justify-between gap-3">
+              <span className="truncate text-sm font-medium text-foreground">{stage?.name}</span>
+              <span className="num-mono shrink-0 text-xs text-muted-foreground">{doneCount} of {stage?.items.length ?? 0} completed</span>
+            </div>
+            <Progress value={stage?.items.length ? (doneCount / stage.items.length) * 100 : 0} className={cn("mt-2 h-1.5", stageComplete(stage) ? "[&>div]:bg-rag-green" : "[&>div]:bg-accent")} />
+          </div>
+          <span className={cn("num-mono shrink-0 text-lg font-semibold", stageComplete(stage) ? "text-rag-green" : "text-accent")}>
+            {stage?.items.length ? Math.round((doneCount / stage.items.length) * 100) : 0}%
+          </span>
+        </div>
+
+        <div className="overflow-hidden rounded-lg border border-border">
+        <div className="h-[224px] divide-y divide-border overflow-y-auto">
+          {stage?.items.length === 0 && <p className="flex h-full items-center justify-center text-xs text-muted-foreground">No checklist items yet.</p>}
           {stage?.items.map((item, ii) => (
-            <div key={ii} className="flex items-center gap-3 rounded-md border border-border/60 bg-secondary/20 px-3 py-2">
+            <div key={ii} className="flex h-14 items-center gap-3 px-4 transition-colors hover:bg-secondary/20">
               <Checkbox
                 checked={item.done}
                 disabled={!canEdit || !unlocked}
@@ -6283,18 +6297,8 @@ function StageGatesDialog({
           ))}
         </div>
 
-        <div className="space-y-1">
-          <div className="flex justify-between text-xs text-muted-foreground">
-            <span>{stage?.name} progress</span>
-            <span className="num-mono">{doneCount}/{stage?.items.length ?? 0}</span>
-          </div>
-          <div className="h-1.5 w-full overflow-hidden rounded-full bg-secondary/50">
-            <div className="h-full rounded-full bg-accent transition-all" style={{ width: stage?.items.length ? `${(doneCount / stage.items.length) * 100}%` : "0%" }} />
-          </div>
-        </div>
-
         {canEdit && (
-          <div className="flex gap-2 border-t border-border pt-3">
+          <div className="flex gap-2 border-t border-border bg-secondary/10 p-3">
             <Input
               value={newTask}
               onChange={(e) => setNewTask(e.target.value)}
@@ -6310,6 +6314,8 @@ function StageGatesDialog({
             </Button>
           </div>
         )}
+
+        </div>
 
         <DialogFooter>
           {readOnly ? (

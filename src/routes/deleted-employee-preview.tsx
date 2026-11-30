@@ -1,7 +1,9 @@
 import { createFileRoute } from "@tanstack/react-router";
 import type { ReactNode } from "react";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
-import { ChevronDown, Lock, Plus, Trash2, X } from "@/lib/icons";
+import { Checkbox } from "@/components/ui/checkbox";
+import { Button } from "@/components/ui/button";
+import { ChevronDown, ChevronRight, Pencil, Plus, Trash2, X } from "@/lib/icons";
 import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/deleted-employee-preview")({
@@ -20,24 +22,20 @@ export const Route = createFileRoute("/deleted-employee-preview")({
 });
 
 const initials = (n: string) => n.split(" ").map((p) => p[0]).join("").slice(0, 2);
-const ACTIVE = "Sara Al-Rashid";
-const DELETED = "Omar Khalil";
+const DELETED = "Omar Haddad";
 const READ_ONLY = "Deleted employee · read only";
 
-/** Avatar: deleted = desaturated + small trash badge. */
-function Person({ name, deleted, size = "h-8 w-8" }: { name: string; deleted?: boolean; size?: string }) {
+/** The one deleted marker used everywhere: muted name + small red trash icon, hover explains it. */
+function DeletedName({ name, className }: { name: string; className?: string }) {
   return (
-    <span className="relative inline-flex shrink-0">
-      <Avatar className={cn(size, deleted && "opacity-50 grayscale")}>
-        <AvatarFallback className={cn("text-xs font-medium", deleted ? "bg-secondary text-muted-foreground" : "bg-accent-dim text-accent")}>{initials(name)}</AvatarFallback>
-      </Avatar>
-      {deleted && <span className="absolute -bottom-0.5 -end-0.5 grid h-4 w-4 place-items-center rounded-full border-2 border-card bg-rag-red text-white"><Trash2 size={9} /></span>}
+    <span title={READ_ONLY} className={cn("inline-flex min-w-0 items-center gap-1 text-muted-foreground", className)}>
+      <span className="truncate">{name}</span>
+      <Trash2 size={12} className="shrink-0 text-rag-red" />
     </span>
   );
 }
-const DeletedPill = () => <span className="inline-flex h-7 shrink-0 items-center rounded-full border border-rag-red/40 bg-rag-red/10 px-3 text-xs text-rag-red">Deleted</span>;
-function Name({ name, deleted }: { name: string; deleted?: boolean }) {
-  return <span title={deleted ? READ_ONLY : undefined} className={cn("truncate text-sm", deleted ? "text-muted-foreground" : "text-foreground underline-offset-2 hover:underline cursor-pointer")}>{name}</span>;
+function Av({ name, deleted, size }: { name: string; deleted?: boolean; size: string }) {
+  return <Avatar className={cn(size, "shrink-0", deleted && "opacity-50 grayscale")}><AvatarFallback className={cn("text-xs font-medium", deleted ? "bg-secondary text-muted-foreground" : "bg-accent-dim text-accent")}>{initials(name)}</AvatarFallback></Avatar>;
 }
 
 function Section({ title, note, active, deleted }: { title: string; note: string; active: ReactNode; deleted: ReactNode }) {
@@ -45,7 +43,7 @@ function Section({ title, note, active, deleted }: { title: string; note: string
     <section className="rounded-xl border border-border bg-card p-5">
       <h2 className="text-base font-semibold text-foreground">{title}</h2>
       <p className="mt-1 text-xs text-muted-foreground">{note}</p>
-      <div className="mt-4 grid gap-4 md:grid-cols-2">
+      <div className="mt-4 grid gap-6 md:grid-cols-2">
         <div><div className="mb-2 text-xs text-muted-foreground">Active employee</div>{active}</div>
         <div><div className="mb-2 text-xs text-rag-red">Deleted employee (read only)</div>{deleted}</div>
       </div>
@@ -53,58 +51,129 @@ function Section({ title, note, active, deleted }: { title: string; note: string
   );
 }
 
-const Field = ({ label, children, locked }: { label: string; children: ReactNode; locked?: boolean }) => (
-  <label className="block">
-    <span className="mb-1.5 block text-xs text-muted-foreground">{label}</span>
-    <div className={cn("flex h-9 items-center gap-2 rounded-lg border px-3", locked ? "cursor-not-allowed border-border bg-secondary/40" : "border-border bg-background")}>{children}</div>
-    {locked && <span className="mt-1 flex items-center gap-1 text-[11px] text-muted-foreground"><Lock size={12} />This employee was deleted. The assignment is kept as a record and can't be changed.</span>}
-  </label>
-);
-
-function AssigneeCell({ name, deleted }: { name: string; deleted?: boolean }) {
-  return <div className="flex h-12 items-center gap-2 rounded-lg border border-border px-3"><Person name={name} deleted={deleted} size="h-7 w-7" /><Name name={name} deleted={deleted} />{deleted && <Lock size={14} className="ms-auto text-muted-foreground" />}</div>;
-}
-function Chip({ name, deleted }: { name: string; deleted?: boolean }) {
+/* WBS Assignee column — two text lines, no avatar */
+function WbsColumn({ deleted }: { deleted?: boolean }) {
+  const rows = [
+    { name: "Sara Al-Rashid", role: "Business Analyst" },
+    { name: deleted ? DELETED : "John Smith", role: deleted ? "Field Engineer" : "Business Analyst", del: !!deleted },
+    { name: "Mei Chen", role: "Security Lead" },
+  ];
   return (
-    <span title={deleted ? READ_ONLY : undefined} className={cn("inline-flex h-7 items-center gap-1.5 rounded-full border ps-1 pe-2 text-xs", deleted ? "border-border bg-secondary/40 text-muted-foreground" : "border-accent/40 bg-accent-dim text-foreground")}>
-      <Person name={name} deleted={deleted} size="h-5 w-5" />{name}
-      {deleted ? <Lock size={12} /> : <X size={12} className="cursor-pointer" />}
-    </span>
-  );
-}
-function TeamCard({ name, deleted }: { name: string; deleted?: boolean }) {
-  return (
-    <div className={cn("flex items-center gap-3 rounded-xl border border-border p-4", deleted && "bg-secondary/30")}>
-      <Person name={name} deleted={deleted} size="h-12 w-12" />
-      <div className="min-w-0 flex-1">
-        <Name name={name} deleted={deleted} />
-        <div className="text-xs text-muted-foreground">Backend Developer · Full time</div>
-        <div className="text-[11px] text-muted-foreground">01 Oct 2026 → 30 Nov 2026</div>
-      </div>
-      {deleted ? <DeletedPill /> : <span className="inline-flex h-7 items-center rounded-full border border-rag-green/40 bg-rag-green/10 px-3 text-xs text-rag-green">Assigned</span>}
-    </div>
-  );
-}
-function ChecklistRow({ name, deleted }: { name: string; deleted?: boolean }) {
-  return (
-    <div className="flex h-12 items-center gap-3 rounded-lg border border-border px-3">
-      <span className="h-4 w-4 rounded border border-border" />
-      <span className="flex-1 truncate text-sm text-foreground">Sign-off on requirements</span>
-      <span title={deleted ? READ_ONLY : undefined} className={cn("inline-flex h-7 items-center gap-1.5 rounded-lg border px-2 text-xs", deleted ? "cursor-not-allowed border-border bg-secondary/40 text-muted-foreground" : "border-border")}>
-        <Person name={name} deleted={deleted} size="h-5 w-5" />{name}{deleted ? <Lock size={12} /> : <ChevronDown size={12} />}
-      </span>
-      {!deleted && <Trash2 size={14} className="text-muted-foreground" />}
-    </div>
-  );
-}
-function TravelerPopup({ deleted }: { deleted?: boolean }) {
-  const list = deleted ? [ACTIVE, DELETED] : [ACTIVE, "Mei Chen"];
-  return (
-    <div className="w-64 rounded-xl border border-border bg-popover p-3 shadow-lg">
-      <div className="mb-2 text-xs text-muted-foreground">Travelers (2)</div>
-      {list.map((n) => (
-        <div key={n} className="flex items-center gap-2 py-1.5"><Person name={n} deleted={n === DELETED} size="h-6 w-6" /><Name name={n} deleted={n === DELETED} />{n === DELETED && <span className="ms-auto text-[11px] text-rag-red">Deleted</span>}</div>
+    <div className="w-52 overflow-hidden rounded-lg border border-border">
+      <div className="bg-(--table-header-bg) px-3 py-3 text-xs font-medium text-foreground">Assignee</div>
+      {rows.map((r) => (
+        <div key={r.name} className="flex h-14 items-center border-t border-border px-3">
+          <div className="flex min-w-0 flex-col leading-tight">
+            {r.del ? <DeletedName name={r.name} className="text-[11px]" /> : <span className="truncate text-[11px] text-foreground/80">{r.name}</span>}
+            <span className="truncate text-[10px] text-muted-foreground">{r.role}</span>
+          </div>
+        </div>
       ))}
+    </div>
+  );
+}
+
+/* EmployeeSingleSelect trigger — same field, no chevron, not clickable */
+function SelectField({ deleted, label = "Assignee" }: { deleted?: boolean; label?: string }) {
+  return (
+    <div>
+      <span className="text-xs text-muted-foreground">{label}</span>
+      <div title={deleted ? READ_ONLY : undefined} className={cn("mt-1 flex h-9 w-full items-center justify-between gap-2 rounded-lg border border-input px-3 text-sm", deleted ? "cursor-not-allowed bg-secondary/40" : "bg-background")}>
+        {deleted ? <DeletedName name={DELETED} /> : <span className="truncate text-foreground">Sara Al-Rashid</span>}
+        {!deleted && <ChevronDown className="h-4 w-4 shrink-0 text-muted-foreground" />}
+      </div>
+    </div>
+  );
+}
+
+/* Meeting attendees bar — chips exactly as MeetingAttendeesField */
+function Chip({ name, deleted }: { name: string; deleted?: boolean }) {
+  if (deleted) return <div title={READ_ONLY} className="flex h-7 items-center gap-1 rounded-full border border-border bg-secondary/40 px-3 text-xs text-muted-foreground"><span className="truncate">{name}</span><Trash2 size={12} className="text-rag-red" /></div>;
+  return <div className="flex h-7 items-center gap-2 rounded-full border border-primary/50 bg-primary/15 px-3 text-xs text-primary"><span className="truncate">{name}</span><span className="grid h-5 w-5 place-items-center"><X size={12} /></span></div>;
+}
+function AttendeesBar({ deleted }: { deleted?: boolean }) {
+  return (
+    <div className="min-h-11 rounded-lg border border-dashed border-input bg-background/40 p-2">
+      <div className="flex flex-wrap gap-2">
+        <Chip name="Sara Al-Rashid" />
+        {deleted ? <Chip name={DELETED} deleted /> : <Chip name="Mei Chen" />}
+        <div className="flex h-7 items-center gap-2 rounded-full border border-rag-teal/40 bg-rag-teal/10 px-3 text-xs text-rag-teal">Khaled Nasser · Acme<span className="grid h-5 w-5 place-items-center"><X size={12} /></span></div>
+      </div>
+    </div>
+  );
+}
+
+/* Trip travelers dialog list — row loses its link + chevron */
+function TravelersList({ deleted }: { deleted?: boolean }) {
+  const list = [{ n: "Sara Al-Rashid", r: "Business Analyst" }, deleted ? { n: DELETED, r: "Field Engineer", d: true } : { n: "Mei Chen", r: "Security Lead" }];
+  return (
+    <div className="max-w-md rounded-xl border border-border bg-popover p-5">
+      <div className="text-base font-semibold text-foreground">Travelers</div>
+      <div className="mb-3 text-sm text-muted-foreground">2</div>
+      {list.map((v) => (
+        <div key={v.n} className={cn("flex items-center gap-3 rounded-lg px-2 py-2", !v.d && "hover:bg-secondary")}>
+          <Av name={v.n} deleted={v.d} size="h-9 w-9" />
+          <div className="min-w-0 flex-1">
+            {v.d ? <DeletedName name={v.n} className="text-sm font-medium" /> : <div className="truncate text-sm font-medium text-foreground">{v.n}</div>}
+            <div className="truncate text-xs text-muted-foreground">{v.r}</div>
+          </div>
+          {!v.d && <ChevronRight className="h-4 w-4 shrink-0 text-muted-foreground" />}
+        </div>
+      ))}
+    </div>
+  );
+}
+
+/* Team member card — same card, no link, no "+" assign */
+function TeamCard({ deleted }: { deleted?: boolean }) {
+  const name = deleted ? DELETED : "Sara Al-Rashid";
+  return (
+    <div className="flex w-72 flex-col rounded-lg border border-border bg-card p-4">
+      <div className="flex items-center gap-3">
+        <Av name={name} deleted={deleted} size="h-12 w-12" />
+        <div className="min-w-0 flex-1">
+          {deleted ? <DeletedName name={name} className="font-medium" /> : <div className="truncate font-medium text-foreground">{name}</div>}
+          <div className="truncate text-xs text-muted-foreground">{deleted ? "Field Engineer" : "Business Analyst"}</div>
+          <div className="truncate text-[11px] text-muted-foreground">01 Oct 2026 → 30 Nov 2026</div>
+        </div>
+      </div>
+      <div className="mt-4 flex items-center justify-between gap-2">
+        <span className="text-xs text-muted-foreground">Full time</span>
+        <span className="inline-flex h-7 items-center rounded-full border border-rag-blue/40 bg-rag-blue/10 px-2.5 text-[11px] text-rag-blue">Period of time</span>
+      </div>
+      <div className="mt-auto flex items-center justify-between gap-2 pt-3">
+        <span className="inline-flex h-7 items-center rounded-full border border-border px-3 text-xs text-muted-foreground">Inactive</span>
+        <div className="flex h-8 items-center gap-1">
+          <span className="px-2 py-1 text-xs text-muted-foreground"><span className="num-mono text-foreground">3</span> Tasks</span>
+          {!deleted && <Button size="icon" variant="secondary" className="h-8 w-8" aria-label="Assign task"><Plus className="h-4 w-4" /></Button>}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/* Stage gate checklist row */
+function ChecklistRow({ deleted }: { deleted?: boolean }) {
+  return (
+    <div className="flex h-14 items-center gap-3 rounded-lg border border-border px-4">
+      <Checkbox className="shrink-0" aria-label="Sign-off on requirements" />
+      <span className="min-w-0 flex-1 truncate text-sm text-foreground">Sign-off on requirements</span>
+      <div className="w-[180px] shrink-0"><div title={deleted ? READ_ONLY : undefined} className={cn("flex h-9 items-center justify-between gap-2 rounded-lg border border-input px-3 text-sm", deleted ? "cursor-not-allowed bg-secondary/40" : "bg-background")}>
+        {deleted ? <DeletedName name={DELETED} /> : <span className="truncate text-foreground">Sara Al-Rashid</span>}
+        {!deleted && <ChevronDown className="h-4 w-4 shrink-0 text-muted-foreground" />}
+      </div></div>
+      <Button variant="ghost" size="icon" className="h-8 w-8 shrink-0" aria-label="Edit item"><Pencil className="h-4 w-4" /></Button>
+      {!deleted && <Button variant="ghost" size="icon" className="h-8 w-8 shrink-0 text-rag-red" aria-label="Delete item"><Trash2 className="h-4 w-4" /></Button>}
+    </div>
+  );
+}
+
+/* Action Tracker owner cell — plain text */
+function OwnerCell({ deleted }: { deleted?: boolean }) {
+  return (
+    <div className="w-52 overflow-hidden rounded-lg border border-border">
+      <div className="bg-(--table-header-bg) px-3 py-3 text-xs font-medium text-foreground">Owner</div>
+      <div className="flex h-12 items-center border-t border-border px-3 text-sm">{deleted ? <DeletedName name={DELETED} /> : <span className="text-foreground">Sara Al-Rashid</span>}</div>
     </div>
   );
 }
@@ -114,31 +183,15 @@ function Page() {
     <div className="mx-auto max-w-5xl space-y-5 p-8">
       <header>
         <h1 className="text-xl font-semibold text-foreground">Deleted employee — read-only states</h1>
-        <p className="mt-1 text-sm text-muted-foreground">Same layout as an active employee, with no selection, remove or edit controls. A grey avatar with a red trash badge marks the person as deleted; hover shows “{READ_ONLY}”. Names and dates here are sample data.</p>
+        <p className="mt-1 text-sm text-muted-foreground">Each place keeps its real layout. A deleted person shows a greyed name with a small red trash icon (hover: “{READ_ONLY}”), and loses every select, remove, link and assign control. Names and dates are sample data.</p>
       </header>
-
-      <Section title="WBS / Gantt — Assignee cell" note="Name is plain text, not a profile link. Lock replaces the dropdown."
-        active={<AssigneeCell name={ACTIVE} />} deleted={<AssigneeCell name={DELETED} deleted />} />
-
-      <Section title="Task form — Assignee field" note="Field is disabled with a short reason below it. Reassigning is the only way out (Change Plan)."
-        active={<Field label="Assignee"><Person name={ACTIVE} size="h-6 w-6" /><span className="flex-1 text-sm">{ACTIVE}</span><ChevronDown size={14} /></Field>}
-        deleted={<Field label="Assignee" locked><Person name={DELETED} deleted size="h-6 w-6" /><span className="flex-1 text-sm text-muted-foreground">{DELETED}</span><DeletedPill /></Field>} />
-
-      <Section title="Meeting — Attendees bar" note="Chip loses its X, so it can't be removed. Other attendees stay editable."
-        active={<div className="flex flex-wrap gap-2 rounded-lg border border-border p-3"><Chip name={ACTIVE} /><Chip name="Mei Chen" /><span className="grid h-7 w-7 place-items-center rounded-full border border-border"><Plus size={14} /></span></div>}
-        deleted={<div className="flex flex-wrap gap-2 rounded-lg border border-border p-3"><Chip name={ACTIVE} /><Chip name={DELETED} deleted /><span className="grid h-7 w-7 place-items-center rounded-full border border-border"><Plus size={14} /></span></div>} />
-
-      <Section title="Trip — Travelers popup & traveler row" note="Deleted traveler stays listed with costs; the row has no remove action."
-        active={<TravelerPopup />} deleted={<TravelerPopup deleted />} />
-
-      <Section title="Project Team — Member card" note="Status pill becomes Deleted; card can't be released or edited."
-        active={<TeamCard name={ACTIVE} />} deleted={<TeamCard name={DELETED} deleted />} />
-
-      <Section title="Stage Gate — Checklist assignee" note="Assignee picker locked, row delete hidden while the deleted person is assigned."
-        active={<ChecklistRow name={ACTIVE} />} deleted={<ChecklistRow name={DELETED} deleted />} />
-
-      <Section title="Action Tracker — Owner" note="Same treatment as the WBS assignee cell."
-        active={<AssigneeCell name={ACTIVE} />} deleted={<AssigneeCell name={DELETED} deleted />} />
+      <Section title="WBS — Assignee column" note="Same two-line cell (name, role). Clicking it doesn't open the assignee picker." active={<WbsColumn />} deleted={<WbsColumn deleted />} />
+      <Section title="Task form — Assignee field" note="Same field, no chevron, can't be opened. Reassigning is the only way to change it." active={<SelectField />} deleted={<SelectField deleted />} />
+      <Section title="Meeting — Attendees bar" note="The deleted chip has no X and turns grey; other chips stay removable." active={<AttendeesBar />} deleted={<AttendeesBar deleted />} />
+      <Section title="Trip — Travelers popup" note="Row stays, without the link and chevron. Costs still count." active={<TravelersList />} deleted={<TravelersList deleted />} />
+      <Section title="Project Team — Member card" note="Card doesn't open the profile, and the “+” assign button is hidden." active={<TeamCard />} deleted={<TeamCard deleted />} />
+      <Section title="Stage Gate — Checklist assignee" note="Assignee picker locked; row delete hidden while the deleted person is assigned." active={<ChecklistRow />} deleted={<ChecklistRow deleted />} />
+      <Section title="Action Tracker — Owner cell" note="Plain text cell, same marker." active={<OwnerCell />} deleted={<OwnerCell deleted />} />
     </div>
   );
 }

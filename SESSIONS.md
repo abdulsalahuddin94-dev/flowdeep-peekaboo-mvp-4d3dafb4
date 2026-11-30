@@ -1,3 +1,5 @@
+## 2026-11-30 — Stage Gate tabs use DS02 underline Tabs, no scroll
+
 ## 2026-11-30 — Removed stage-locked hint line from Stage Gate popup
 
 ## 2026-11-30 — Stage Gate Checklists refinements

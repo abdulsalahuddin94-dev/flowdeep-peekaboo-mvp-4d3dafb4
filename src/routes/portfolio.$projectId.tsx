@@ -6219,27 +6219,23 @@ function StageGatesDialog({
           </div>
         )}
 
-        <div className="flex gap-1 overflow-x-auto border-b border-border pb-2">
-          {draft.map((s, i) => {
-            const done = s.items.filter((x) => x.done).length;
-            const total = s.items.length;
-            return (
-              <button
-                key={s.name}
-                onClick={() => { setActiveStage(i); setEditIdx(null); }}
-                className={`flex shrink-0 items-center gap-1.5 rounded-md px-3 py-1.5 text-xs transition-colors ${
-                  i === activeStage ? "bg-accent text-accent-foreground" : "text-muted-foreground hover:bg-secondary/60"
-                }`}
-              >
-                {!stageUnlocked(draft, i) && <Lock className="h-3 w-3" />}
-                {s.name}
-                <span className={`num-mono rounded-full px-1.5 py-0.5 text-[10px] ${
-                  i === activeStage ? "bg-accent-foreground/15 text-accent-foreground" : total > 0 && done === total ? "bg-rag-green/20 text-rag-green" : "bg-secondary/60"
-                }`}>{done}/{total}</span>
-              </button>
-            );
-          })}
-        </div>
+        <Tabs className="min-w-0" value={String(activeStage)} onValueChange={(v) => { setActiveStage(Number(v)); setEditIdx(null); }}>
+          <TabsList className="min-w-0 justify-between gap-0">
+            {draft.map((s, i) => {
+              const done = s.items.filter((x) => x.done).length;
+              const total = s.items.length;
+              return (
+                <TabsTrigger key={s.name} value={String(i)} className="gap-1 px-1.5 text-[13px]">
+                  {!stageUnlocked(draft, i) && <Lock className="h-3 w-3" />}
+                  {s.name}
+                  <span className={`num-mono rounded-full px-1.5 py-0.5 text-[10px] font-medium ${
+                    total > 0 && done === total ? "bg-rag-green/20 text-rag-green" : "bg-secondary/60 text-muted-foreground"
+                  }`}>{done}/{total}</span>
+                </TabsTrigger>
+              );
+            })}
+          </TabsList>
+        </Tabs>
 
 
         <div className="h-[232px] space-y-1 overflow-y-auto pr-1">

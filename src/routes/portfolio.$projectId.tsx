@@ -6241,12 +6241,6 @@ function StageGatesDialog({
           })}
         </div>
 
-        {!unlocked && (
-          <p className="flex items-center gap-2 text-xs text-muted-foreground">
-            <Lock className="h-3.5 w-3.5 shrink-0" />
-            Complete {draft[activeStage - 1]?.name} before checking items in {stage?.name}.
-          </p>
-        )}
 
         <div className="h-[232px] space-y-1 overflow-y-auto pr-1">
           {stage?.items.length === 0 && <p className="py-6 text-center text-xs text-muted-foreground">No checklist items yet.</p>}

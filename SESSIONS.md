@@ -1,3 +1,5 @@
+## 2026-11-30 — Removed stage-locked hint line from Stage Gate popup
+
 ## 2026-11-30 — Stage Gate Checklists refinements
 - Assignees are people, Next stage (secondary) sits beside Save, selected-complete tab contrast fixed, fixed list height scrolling after 4 items.
 

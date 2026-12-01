@@ -397,3 +397,6 @@
 
 ## 2026-11-30 — Deleted employee preview page
 - Added temporary hidden route `/deleted-employee-preview` showing read-only deleted-employee states (WBS assignee, task field, meeting attendees, trip travelers, team card, stage-gate assignee, action owner).
+
+## 2026-12-01 — Task date error messages preview
+- Added temporary /task-date-errors-preview page showing trip, inactive and deleted assignee blocking popups with descriptions.

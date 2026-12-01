@@ -20,6 +20,7 @@ import { Route as MeetingsRouteImport } from './routes/meetings'
 import { Route as OrganizationRouteImport } from './routes/organization'
 import { Route as ResourcesRouteImport } from './routes/resources'
 import { Route as RisksRouteImport } from './routes/risks'
+import { Route as TaskDateErrorsPreviewRouteImport } from './routes/task-date-errors-preview'
 import { Route as ActionsActionIdRouteImport } from './routes/actions_.$actionId'
 import { Route as ActionsNewRouteImport } from './routes/actions_.new'
 import { Route as ChangeRequestsApprovalIdRouteImport } from './routes/change-requests_.$approvalId'
@@ -91,6 +92,11 @@ const ResourcesRoute = ResourcesRouteImport.update({
 const RisksRoute = RisksRouteImport.update({
   id: '/risks',
   path: '/risks',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const TaskDateErrorsPreviewRoute = TaskDateErrorsPreviewRouteImport.update({
+  id: '/task-date-errors-preview',
+  path: '/task-date-errors-preview',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ActionsActionIdRoute = ActionsActionIdRouteImport.update({
@@ -193,6 +199,7 @@ export interface FileRoutesByFullPath {
   '/organization': typeof OrganizationRoute
   '/resources': typeof ResourcesRoute
   '/risks': typeof RisksRoute
+  '/task-date-errors-preview': typeof TaskDateErrorsPreviewRoute
   '/actions/$actionId': typeof ActionsActionIdRoute
   '/actions/new': typeof ActionsNewRoute
   '/change-requests/$approvalId': typeof ChangeRequestsApprovalIdRoute
@@ -223,6 +230,7 @@ export interface FileRoutesByTo {
   '/organization': typeof OrganizationRoute
   '/resources': typeof ResourcesRoute
   '/risks': typeof RisksRoute
+  '/task-date-errors-preview': typeof TaskDateErrorsPreviewRoute
   '/actions/$actionId': typeof ActionsActionIdRoute
   '/actions/new': typeof ActionsNewRoute
   '/change-requests/$approvalId': typeof ChangeRequestsApprovalIdRoute
@@ -254,6 +262,7 @@ export interface FileRoutesById {
   '/organization': typeof OrganizationRoute
   '/resources': typeof ResourcesRoute
   '/risks': typeof RisksRoute
+  '/task-date-errors-preview': typeof TaskDateErrorsPreviewRoute
   '/actions_/$actionId': typeof ActionsActionIdRoute
   '/actions_/new': typeof ActionsNewRoute
   '/change-requests_/$approvalId': typeof ChangeRequestsApprovalIdRoute
@@ -286,6 +295,7 @@ export interface FileRouteTypes {
     | '/organization'
     | '/resources'
     | '/risks'
+    | '/task-date-errors-preview'
     | '/actions/$actionId'
     | '/actions/new'
     | '/change-requests/$approvalId'
@@ -316,6 +326,7 @@ export interface FileRouteTypes {
     | '/organization'
     | '/resources'
     | '/risks'
+    | '/task-date-errors-preview'
     | '/actions/$actionId'
     | '/actions/new'
     | '/change-requests/$approvalId'
@@ -346,6 +357,7 @@ export interface FileRouteTypes {
     | '/organization'
     | '/resources'
     | '/risks'
+    | '/task-date-errors-preview'
     | '/actions_/$actionId'
     | '/actions_/new'
     | '/change-requests_/$approvalId'
@@ -377,6 +389,7 @@ export interface RootRouteChildren {
   OrganizationRoute: typeof OrganizationRoute
   ResourcesRoute: typeof ResourcesRoute
   RisksRoute: typeof RisksRoute
+  TaskDateErrorsPreviewRoute: typeof TaskDateErrorsPreviewRoute
   ActionsActionIdRoute: typeof ActionsActionIdRoute
   ActionsNewRoute: typeof ActionsNewRoute
   ChangeRequestsApprovalIdRoute: typeof ChangeRequestsApprovalIdRoute
@@ -473,6 +486,13 @@ declare module '@tanstack/react-router' {
       path: '/risks'
       fullPath: '/risks'
       preLoaderRoute: typeof RisksRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/task-date-errors-preview': {
+      id: '/task-date-errors-preview'
+      path: '/task-date-errors-preview'
+      fullPath: '/task-date-errors-preview'
+      preLoaderRoute: typeof TaskDateErrorsPreviewRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/actions_/$actionId': {
@@ -609,6 +629,7 @@ const rootRouteChildren: RootRouteChildren = {
   OrganizationRoute: OrganizationRoute,
   ResourcesRoute: ResourcesRoute,
   RisksRoute: RisksRoute,
+  TaskDateErrorsPreviewRoute: TaskDateErrorsPreviewRoute,
   ActionsActionIdRoute: ActionsActionIdRoute,
   ActionsNewRoute: ActionsNewRoute,
   ChangeRequestsApprovalIdRoute: ChangeRequestsApprovalIdRoute,

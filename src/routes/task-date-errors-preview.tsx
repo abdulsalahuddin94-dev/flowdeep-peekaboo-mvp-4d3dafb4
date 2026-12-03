@@ -79,6 +79,7 @@ function UnifiedErrorPopup({ groups }: { groups: IssueGroup[] }) {
               {group.items.map((item) => (
                 <li key={`${item.task}-${item.detail}`} className="py-2 first:pt-2 last:pb-0">
                   <div className="text-xs font-medium text-foreground">
+                    <span className="font-normal text-muted-foreground">Task: </span>
                     {item.task}
                     {item.dependent ? (
                       <span className="ml-1.5 font-normal text-muted-foreground">· dependent</span>

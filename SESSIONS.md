@@ -1,3 +1,4 @@
+- 2026-12-03: Updated `/task-date-errors-preview` to a unified Task dates can't be changed popup template covering single, dual, and all-three combined blocking cases across dependent tasks.
 - 2026-11-30: Project edit form Stage field disabled; stage changes only via Stage Gates.
 ## 2026-11-30 — Overview "Complete stage" is now a text link with chevron
 

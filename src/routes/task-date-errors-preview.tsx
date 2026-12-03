@@ -1,8 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
-import type { ReactNode } from "react";
-import { Button } from "@/components/ui/button";
 import { ConfirmIcon } from "@/components/ui/confirm-dialog";
-import { X } from "@/lib/icons";
+import { Info, X } from "@/lib/icons";
 
 export const Route = createFileRoute("/task-date-errors-preview")({
   head: () => ({
@@ -15,69 +13,143 @@ export const Route = createFileRoute("/task-date-errors-preview")({
   component: Page,
 });
 
-function StaticPopup({ title, description, confirmLabel, children }: { title: string; description: ReactNode; confirmLabel: string; children?: ReactNode }) {
+interface IssueItem {
+  task: string;
+  detail: string;
+  dependent?: boolean;
+}
+
+interface IssueGroup {
+  title: string;
+  action: string;
+  items: IssueItem[];
+}
+
+const TRIP_GROUP: IssueGroup = {
+  title: "Business trip outside new dates",
+  action: "Remove these employees from their trips or reassign the tasks.",
+  items: [{ task: "Requirements workshop", detail: "Sara Al-Rashid · Riyadh trip (4–6 Apr)" }],
+};
+
+const TRIP_MULTI_GROUP: IssueGroup = {
+  title: "Business trip outside new dates",
+  action: "Remove these employees from their trips or reassign the tasks.",
+  items: [
+    { task: "Requirements workshop", detail: "Sara Al-Rashid · Riyadh trip (4–6 Apr)" },
+    { task: "Client sign-off", detail: "Nadia Mansour · Dubai trip (9–11 Apr)", dependent: true },
+  ],
+};
+
+const INACTIVE_GROUP: IssueGroup = {
+  title: "Inactive assignee",
+  action: "Activate the employee or reassign the task.",
+  items: [{ task: "API integration", detail: "Omar Khaled", dependent: true }],
+};
+
+const DELETED_GROUP: IssueGroup = {
+  title: "Deleted assignee",
+  action: "Reassign the task to an active employee.",
+  items: [{ task: "QA handoff", detail: "Mona Adel", dependent: true }],
+};
+
+function UnifiedErrorPopup({ groups }: { groups: IssueGroup[] }) {
   return (
     <div className="relative w-full max-w-md rounded-modal border border-modal-border bg-modal-bg p-7 text-center shadow-lg">
-      <span className="absolute right-4 top-4 flex h-9 w-9 items-center justify-center text-muted-foreground"><X className="h-7 w-7" /></span>
+      <span className="absolute right-4 top-4 flex h-9 w-9 items-center justify-center text-muted-foreground">
+        <X className="h-6 w-6" />
+      </span>
       <div className="flex flex-col items-center gap-3">
-        <ConfirmIcon tone="warning" />
-        <h3 className="text-lg font-semibold text-foreground">{title}</h3>
-        <p className="text-sm leading-relaxed text-muted-foreground">{description}</p>
+        <ConfirmIcon tone="danger" icon={Info} />
+        <h3 className="text-lg font-semibold text-foreground">Task dates can&apos;t be changed</h3>
+        <p className="text-sm leading-relaxed text-muted-foreground">
+          Resolve the following before changing these dates:
+        </p>
       </div>
-      {children ? <div className="mt-4 text-left">{children}</div> : null}
-      <div className="mt-6 flex items-center justify-center gap-3">
-        <Button variant="secondary">Cancel</Button>
-        <Button variant="warning">{confirmLabel}</Button>
+      <div className="mt-5 max-h-72 space-y-3 overflow-y-auto pr-1 text-left">
+        {groups.map((group) => (
+          <div key={group.title} className="rounded-lg border border-border bg-card p-3">
+            <div className="flex items-baseline justify-between gap-2">
+              <h4 className="text-xs font-semibold text-foreground">{group.title}</h4>
+              {group.items.length > 1 ? (
+                <span className="text-xs text-muted-foreground">{group.items.length} tasks</span>
+              ) : null}
+            </div>
+            <p className="mt-0.5 text-xs text-muted-foreground">{group.action}</p>
+            <ul className="mt-2.5 divide-y divide-[var(--table-row-separator)] border-t border-[var(--table-row-separator)]">
+              {group.items.map((item) => (
+                <li key={`${item.task}-${item.detail}`} className="py-2 first:pt-2 last:pb-0">
+                  <div className="text-xs font-medium text-foreground">
+                    {item.task}
+                    {item.dependent ? (
+                      <span className="ml-1.5 font-normal text-muted-foreground">· dependent</span>
+                    ) : null}
+                  </div>
+                  <div className="mt-0.5 text-xs text-muted-foreground">{item.detail}</div>
+                </li>
+              ))}
+            </ul>
+          </div>
+        ))}
       </div>
     </div>
   );
 }
 
-function Fake({ label }: { label: string }) {
-  return <div className="flex h-9 items-center rounded-lg border border-border bg-input px-3 text-sm text-muted-foreground">{label}</div>;
-}
-
-function Case({ name, when, children }: { name: string; when: string; children: ReactNode }) {
+function Case({ name, when, groups }: { name: string; when: string; groups: IssueGroup[] }) {
   return (
     <section className="space-y-3">
       <div>
         <h2 className="text-base font-semibold text-foreground">{name}</h2>
         <p className="mt-1 max-w-md text-sm text-muted-foreground">{when}</p>
       </div>
-      {children}
+      <UnifiedErrorPopup groups={groups} />
     </section>
   );
 }
 
 function Page() {
   return (
-    <div className="space-y-8 p-6">
+    <div className="space-y-10 p-6">
       <div>
-        <h1 className="text-xl font-semibold text-foreground">Project Schedule: task date error messages</h1>
-        <p className="mt-1 text-sm text-muted-foreground">Internal preview. Each popup blocks the date change until the user resolves it. Names and dates are examples.</p>
+        <h1 className="text-xl font-semibold text-foreground">Project Schedule: task date error popup (unified)</h1>
+        <p className="mt-1 text-sm text-muted-foreground">
+          Internal preview. One popup template handles 1, 2, or all 3 blocking reasons on the edited task and its dependent tasks. Names and dates are examples.
+        </p>
       </div>
-      <div className="grid grid-cols-1 gap-8 lg:grid-cols-2">
-        <Case name="Blocked — business trip outside new dates"
-          when="When it shows: the assignee is requested only for this task (Specific task) or for a Period of time, and the new dates would move this task or its dependent tasks outside a business trip this employee travels on. The date change does not happen.">
-          <StaticPopup title="Task dates can't be changed" confirmLabel="Reassign task"
-            description="Changing these dates moves this task or its dependent tasks outside the business trip dates of their assigned employees. Remove these employees from their trips, or reassign the tasks, to proceed.">
-            <div className="rounded-lg border border-border px-3 py-2 text-xs text-muted-foreground">Sara Al-Rashid · Requirements workshop · Riyadh trip (4–6 Apr)</div>
-          </StaticPopup>
-        </Case>
-        <Case name="Locked — assignee inactive"
-          when="When it shows: the user changes the dates of a task whose assignee is deactivated (Start / End in the table, dragging the Gantt bar, or editing in Change Plan). The date change does not happen.">
-          <StaticPopup title="Task dates are locked" confirmLabel="Reassign task"
-            description="This task has an inactive assignee. Activate the employee or reassign the task to proceed.">
-            <div className="space-y-3"><Fake label="Reassign to…" /><Button variant="outline" className="w-full">Activate Sara Al-Rashid</Button></div>
-          </StaticPopup>
-        </Case>
-        <Case name="Locked — assignee deleted"
-          when="When it shows: same trigger when the assignee was deleted. The Activate button is hidden; only Reassign is possible.">
-          <StaticPopup title="Task dates are locked" confirmLabel="Reassign task"
-            description="This task's assignee Sara Al-Rashid is deleted. Reassign the task to someone else before changing its dates.">
-            <Fake label="Reassign to…" />
-          </StaticPopup>
-        </Case>
+      <div className="space-y-4">
+        <h2 className="text-sm font-semibold text-muted-foreground">Single issue (1 group shown)</h2>
+        <div className="grid grid-cols-1 gap-8 xl:grid-cols-3">
+          <Case
+            name="Case 1 — Business trip outside new dates"
+            when="Assignee is requested for this task or a period of time, and new dates fall outside their business trip."
+            groups={[TRIP_GROUP]}
+          />
+          <Case
+            name="Case 2 — Inactive assignee"
+            when="The edited task or a dependent task has a deactivated assignee."
+            groups={[{ ...INACTIVE_GROUP, items: [{ task: "Requirements workshop", detail: "Sara Al-Rashid" }] }]}
+          />
+          <Case
+            name="Case 3 — Deleted assignee"
+            when="The edited task or a dependent task has a deleted assignee (only reassign is possible)."
+            groups={[{ ...DELETED_GROUP, items: [{ task: "Requirements workshop", detail: "Sara Al-Rashid" }] }]}
+          />
+        </div>
+      </div>
+      <div className="space-y-4">
+        <h2 className="text-sm font-semibold text-muted-foreground">Combined issues across dependent tasks (2 or 3 groups shown)</h2>
+        <div className="grid grid-cols-1 gap-8 xl:grid-cols-2">
+          <Case
+            name="Case 4a — Two issues combined"
+            when="Changing one task triggers a business trip conflict on the edited task and hits an inactive assignee on a dependent task."
+            groups={[TRIP_GROUP, INACTIVE_GROUP]}
+          />
+          <Case
+            name="Case 4b — All three issues combined (scrollable)"
+            when="Changing one task triggers trip conflicts, an inactive assignee, and a deleted assignee across affected tasks. The list scrolls inside a fixed height."
+            groups={[TRIP_MULTI_GROUP, INACTIVE_GROUP, DELETED_GROUP]}
+          />
+        </div>
       </div>
     </div>
   );

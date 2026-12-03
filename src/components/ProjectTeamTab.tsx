@@ -13,6 +13,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog";
 import { StyledTable, StyledTableBody, StyledTableCell, StyledTableHead, StyledTableHeader, StyledTableHeaderRow, StyledTableRow } from "@/components/StyledTable";
 import { EmptyState } from "@/components/ds/EmptyState";
+import { EmptyRegion } from "@/lib/empty-preview";
 import { Pill } from "@/components/Pill";
 import { StatusPill } from "@/components/TableRowActions";
 import { Link } from "@tanstack/react-router";
@@ -130,6 +131,7 @@ export function ProjectTeamTab({ project, projectId, pm, items, lang = "en", onA
         <h3 className="flex items-center gap-2 text-base font-medium text-foreground">{t.team}<span className="inline-flex h-7 min-w-7 items-center justify-center rounded-full bg-accent-dim px-3 text-xs num-mono text-accent">{team.length}</span></h3>
         <Button variant="primary" onClick={() => setOpen(true)}><Plus className="h-4 w-4" />{t.request}</Button>
       </div>
+      <EmptyRegion id={waiting ? "project-team-waiting" : "project-team-members"}>
       {!team.length ? <EmptyState
         art={waiting ? "clock" : "people"}
         title={waiting ? t.waitingT : t.emptyT}
@@ -174,6 +176,7 @@ export function ProjectTeamTab({ project, projectId, pm, items, lang = "en", onA
           })}
         </div>
       )}
+      </EmptyRegion>
         </TabsContent>
 
         <TabsContent value="requests" className="mt-0 space-y-3">
@@ -181,6 +184,7 @@ export function ProjectTeamTab({ project, projectId, pm, items, lang = "en", onA
         <h3 className="flex items-center gap-2 text-base font-medium text-foreground">{t.requests}<span className="inline-flex h-7 min-w-7 items-center justify-center rounded-full bg-accent-dim px-3 text-xs num-mono text-accent">{reqs.length}</span></h3>
         <Button variant="primary" onClick={() => setOpen(true)}><Plus className="h-4 w-4" />{t.request}</Button>
       </div>
+      <EmptyRegion id="project-team-requests">
       {!reqs.length ? <EmptyState art="note" title={t.noReqT} description={t.reqEmptyD} ctaLabel={t.request} onCta={() => setOpen(true)} /> : (
         <div className="space-y-3">
           <StyledTable>
@@ -206,6 +210,7 @@ export function ProjectTeamTab({ project, projectId, pm, items, lang = "en", onA
           </StyledTable>
         </div>
       )}
+      </EmptyRegion>
         </TabsContent>
       </Tabs>
 

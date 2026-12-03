@@ -43,6 +43,9 @@ export const EMPTY_STATES: EmptyStateEntry[] = [
   // Resources
   { id: "resources-capacity", module: "Resources", page: "Capacity", path: "/resources", art: "people", title: "No Resources added yet", description: "Start by adding the first resource", ctaLabel: "Add Resource" },
   { id: "resources-requests", module: "Resources", page: "Requests", path: "/resources", art: "role", title: "No Resource Requests yet", description: "Requests raised from project schedules land here" },
+  { id: "resources-heatmap", module: "Resources", page: "Utilization Heatmap", path: "/resources", art: "charts", title: "No utilization data yet", description: "The heatmap fills in once employees have project allocations." },
+  { id: "resources-planning", module: "Resources", page: "Manpower Planning", path: "/resources", art: "charts", title: "No manpower plan yet", description: "Demand and supply by period will appear here." },
+  { id: "resources-skills", module: "Resources", page: "Skill Demand", path: "/resources", art: "role", title: "No skill demand yet", description: "Skill demand is derived from open resource requests." },
   { id: "employee-info", module: "Resources", page: "Employee Details — Employee Info", path: "/resources/employees/", art: "people", title: "No employee information yet", description: "Employee details will appear here once they are added." },
   { id: "employee-salary", module: "Resources", page: "Employee Details — Salary", path: "/resources/employees/", art: "coins", title: "No salary data yet", description: "Set a monthly salary plan to see salary distribution and project charges.", ctaLabel: "Set plan" },
   { id: "employee-capacity", module: "Resources", page: "Employee Details — Capacity", path: "/resources/employees/", art: "charts", title: "No capacity data yet", description: "Set a monthly capacity plan to track availability and utilization.", ctaLabel: "Set capacity" },
@@ -50,6 +53,7 @@ export const EMPTY_STATES: EmptyStateEntry[] = [
   { id: "employee-allocation", module: "Resources", page: "Employee Details — Projects & allocation", path: "/resources/employees/", art: "calendar", title: "No project allocations yet", description: "Assigned project work for this period will appear here." },
   { id: "employee-tasks", module: "Resources", page: "Employee Details — Assigned tasks", path: "/resources/employees/", art: "note", title: "No tasks assigned yet", description: "Tasks assigned to this employee will appear here." },
   { id: "employee-trips", module: "Resources", page: "Employee Details — Trips", path: "/resources/employees/", art: "map", title: "No trips yet", description: "Business trips and training for this year will appear here." },
+  { id: "employee-actions", module: "Resources", page: "Employee Details — Actions", path: "/resources/employees/", art: "note", title: "No actions yet", description: "Actions linked to this employee's tasks and issues will appear here." },
 
   // Clients & Vendors
   { id: "clients", module: "Clients & Vendors", page: "Clients", path: "/clients-vendors", art: "handshake", title: "No Clients added yet", description: "Start by adding the first client", ctaLabel: "Add Client" },
@@ -79,6 +83,7 @@ export const EMPTY_STATES: EmptyStateEntry[] = [
   { id: "org-roles", module: "Organization", page: "Roles & Skills — Job Roles", path: "/organization", art: "role", title: "No Job Roles added yet", description: "Start by adding the first Job Role", ctaLabel: "Add Job Role" },
   { id: "org-skills", module: "Organization", page: "Roles & Skills — Skills", path: "/organization", art: "note", title: "No Skills added yet", description: "Start by adding the first Skill", ctaLabel: "Add Skill" },
   { id: "org-calendars", module: "Organization", page: "Calendars", path: "/organization", art: "calendar", title: "No Calendars added yet", description: "Start by adding the first calendar", ctaLabel: "Add Calendar" },
+  { id: "org-responsibility-types", module: "Organization", page: "Responsibility Types", path: "/organization", art: "note", title: "No Responsibility Types added yet", description: "Start by adding the first Responsibility Type", ctaLabel: "Add Responsibility Type" },
 
   // Approvals
   { id: "change-requests-inbox", module: "Change Requests", page: "Change Requests", path: "/change-requests", art: "shield", title: "Nothing to decide", description: "Change requests assigned to you will appear here" },

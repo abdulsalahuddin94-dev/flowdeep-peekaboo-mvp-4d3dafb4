@@ -123,3 +123,7 @@
 - [x] Trip creation: Country and City dropdowns.
 - [x] Write a Figma-ready summary of all changes from 2026-11-25 to 2026-11-26
 - [x] Team card / request period: cover every time case (hours in one day, 2-3 days + hours, days only)
+
+- [x] Empty states: make the topbar wand toggle show an empty state on every page that has none yet (Utilization Heatmap, Financials overview, Portfolio search, Project Team tabs); verify in the browser and log.
+- [x] Utilization Heatmap: add an "Over Allocated" example for an employee with zero capacity (assigned hours but no available capacity); verify and log.
+- [x] Utilization Heatmap: recolor buckets — under 100% yellow #FFBC1C, exactly 100% green #007D6C, over 100% red #C7222E; update legend and verify.

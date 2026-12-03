@@ -146,6 +146,7 @@ function AllProjectsTab({ restrict, projectList, initialView = "grid" }: { restr
   const pendingTotal = projectsAwaiting.reduce((s, p) => s + (pendingByProject.get(p.name) ?? 0), 0);
 
   function clearAll() { setRagFilter([]); setStageFilter([]); setTagFilter([]); setDeptFilter([]); setClientFilter(""); setYearFilter(""); setBaseFilter(""); setTypeFilter([]); }
+  const filtersActive = Boolean(query || onlyPending || ragFilter.length || stageFilter.length || tagFilter.length || deptFilter.length || clientFilter || yearFilter || baseFilter || typeFilter.length);
 
   const panelActiveCount = typeFilter.length + ragFilter.length + stageFilter.length + tagFilter.length
     + deptFilter.length + (clientFilter ? 1 : 0) + (yearFilter ? 1 : 0) + (baseFilter ? 1 : 0);
@@ -320,7 +321,7 @@ function AllProjectsTab({ restrict, projectList, initialView = "grid" }: { restr
         </div>
       )}
 
-      <EmptyRegion id="portfolio-projects">
+      <EmptyRegion id={filtersActive ? "portfolio-search" : "portfolio-projects"}>
       {list.length === 0 && (
         <div className="flex flex-col items-center justify-center gap-2 rounded-lg border border-dashed border-border py-16 text-center">
           <Filter className="h-8 w-8 text-muted-foreground/40" />

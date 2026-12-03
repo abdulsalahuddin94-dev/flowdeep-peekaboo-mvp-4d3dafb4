@@ -1,7 +1,7 @@
 import { useEmployeeLifecycle, guardDeletedEmployee } from "@/components/EmployeeLifecycle";
 import { isEmployeeAvailable } from "@/lib/employee-links";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
-import { useMemo, useRef, useState } from "react";
+import { Fragment, useMemo, useRef, useState } from "react";
 import { PageHeader } from "@/components/PageHeader";
 import { RequestPeriod } from "@/components/RequestPeriod";
 import { PeriodStepper } from "@/components/PeriodStepper";
@@ -42,9 +42,10 @@ import type { ResourceRequest } from "@/lib/projects-store";
 import { Upload, Plus, CheckCircle2, XCircle, Clock, AlertTriangle, UserCheck, ChevronLeft, ChevronRight } from "@/lib/icons";
 import { toast } from "@/lib/toast";
 import { formatDateWithYear } from "@/lib/date-format";
-import { useEmployees, type Employee, SENIORITY_LEVELS, currentUtilization, periodUtilization, allocationPercent, monthRange, employeeShortTitle } from "@/lib/employees-store";
+import { useEmployees, type Employee, SENIORITY_LEVELS, currentUtilization, periodUtilization, monthRange, employeeShortTitle } from "@/lib/employees-store";
 import { averageUtilization } from "@/lib/employee-finance";
-import { filterHeatmapMembers, HEATMAP_PAGE_SIZE } from "@/lib/resource-heatmap";
+import { filterHeatmapMembers, heatmapCellState, HEATMAP_PAGE_SIZE } from "@/lib/resource-heatmap";
+import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 
 /** Yearly average utilization (hours vs available capacity) — same formula as the employee profile KPI. */
 const yearlyUtilization = (r: Employee) => averageUtilization(r, String(new Date().getFullYear()));
@@ -176,13 +177,19 @@ function ResourcesPage() {
           <PeopleTable pool={pool} setPool={setPool} />
         </TabsContent>
         <TabsContent value="heatmap" className="mt-0">
-          <HeatmapView pool={pool} />
+          <EmptyRegion id="resources-heatmap">
+            <HeatmapView pool={pool} />
+          </EmptyRegion>
         </TabsContent>
         <TabsContent value="planning" className="mt-0">
-          <PlanningTable rows={manpower} />
+          <EmptyRegion id="resources-planning">
+            <PlanningTable rows={manpower} />
+          </EmptyRegion>
         </TabsContent>
         <TabsContent value="skills" className="mt-0">
-          <SkillsTable rows={skillDemand} />
+          <EmptyRegion id="resources-skills">
+            <SkillsTable rows={skillDemand} />
+          </EmptyRegion>
         </TabsContent>
       </Tabs>
     </div>
@@ -819,10 +826,10 @@ function Heatmap({ pool }: { pool: PoolResource[] }) {
       </div>
       <div className="mb-3 flex flex-wrap gap-4 text-xs text-muted-foreground">
         <span className="inline-flex items-center gap-2"><span className="h-3 w-3 rounded-full bg-secondary/40" />Not allocated</span>
-        <span className="inline-flex items-center gap-2"><span className="h-3 w-3 rounded-full bg-rag-green/50" />&le;60%</span>
-        <span className="inline-flex items-center gap-2"><span className="h-3 w-3 rounded-full bg-rag-amber" />60–80%</span>
-        <span className="inline-flex items-center gap-2"><span className="h-3 w-3 rounded-full bg-orange-500" />80–100%</span>
-        <span className="inline-flex items-center gap-2"><span className="h-3 w-3 rounded-full bg-rag-red" />Over</span>
+        <span className="inline-flex items-center gap-2"><span className="h-3 w-3 rounded-full bg-heat-under" />Under 100%</span>
+        <span className="inline-flex items-center gap-2"><span className="h-3 w-3 rounded-full bg-heat-full" />100%</span>
+        <span className="inline-flex items-center gap-2"><span className="h-3 w-3 rounded-full bg-heat-over" />Over 100%</span>
+        <span className="inline-flex items-center gap-2"><AlertTriangle className="h-3 w-3 shrink-0 text-heat-over" />No capacity</span>
       </div>
       <div className="ml-32 mb-1 grid grid-cols-12 gap-1 text-[10px] text-muted-foreground">
         {months.map((m) => <div key={m} className="text-center">{new Date(`${m}-01T00:00:00Z`).toLocaleString("en", { month: "short", timeZone: "UTC" })}</div>)}
@@ -833,9 +840,29 @@ function Heatmap({ pool }: { pool: PoolResource[] }) {
             <div className="w-32 truncate text-xs text-muted-foreground">{r.name}</div>
             <div className="grid flex-1 grid-cols-12 gap-1">
               {months.map((m) => {
-                const v = allocationPercent(r.allocations, m);
-                const bg = v > 100 ? "bg-rag-red" : v > 80 ? "bg-orange-500" : v > 60 ? "bg-rag-amber" : v > 0 ? "bg-rag-green/50" : "bg-secondary/40";
-                return <div key={m} className={`flex h-6 items-center justify-center rounded text-[10px] num-mono text-foreground ${bg}`} aria-label={`${r.name} ${m}: ${v}%`}>{v > 0 ? `${v}%` : ""}</div>;
+                const cell = heatmapCellState(r, m);
+                const toneClass = cell.tone === "over" ? "bg-heat-over text-foreground"
+                  : cell.tone === "full" ? "bg-heat-full text-foreground"
+                  : cell.tone === "under" ? "bg-heat-under text-heat-ink"
+                  : "bg-secondary/40 text-foreground";
+                const label = `${r.name} ${m}: ${cell.percent}%${cell.noCapacity ? ", no capacity" : ""}`;
+                const node = (
+                  <div className={`flex h-6 items-center justify-center rounded text-[10px] num-mono ${toneClass}`} aria-label={label}>
+                    {cell.percent > 0 ? (
+                      cell.noCapacity
+                        ? <span className="inline-flex items-center gap-1"><AlertTriangle className="h-2.5 w-2.5 shrink-0" />{cell.percent}%</span>
+                        : `${cell.percent}%`
+                    ) : ""}
+                  </div>
+                );
+                if (!cell.noCapacity) return <Fragment key={m}>{node}</Fragment>;
+                const monthLabel = new Date(`${m}-01T00:00:00Z`).toLocaleString("en", { month: "short", year: "numeric", timeZone: "UTC" });
+                return (
+                  <Tooltip key={m}>
+                    <TooltipTrigger asChild>{node}</TooltipTrigger>
+                    <TooltipContent side="top">No capacity in {monthLabel} · {cell.percent}% assigned</TooltipContent>
+                  </Tooltip>
+                );
               })}
             </div>
           </div>

@@ -3,7 +3,8 @@ import assert from "node:assert/strict";
 import { createElement } from "react";
 import { renderToString } from "react-dom/server";
 import { usePagination } from "../components/TablePagination";
-import { filterHeatmapMembers, HEATMAP_PAGE_SIZE } from "./resource-heatmap";
+import { filterHeatmapMembers, heatmapCellState, HEATMAP_PAGE_SIZE } from "./resource-heatmap";
+import type { Employee } from "./employees-store";
 
 const members = [
   { name: "Sara Al-Rashid", role: "Project Manager", dept: "PMO" },
@@ -40,4 +41,33 @@ test("role filter combines with department and name search; no role selection in
   assert.deepEqual(filterHeatmapMembers(members, "", "all", ["Engineer"]), members.slice(1));
   assert.deepEqual(filterHeatmapMembers(members, "john", "PMO", ["Engineer"]), [members[2]]);
   assert.deepEqual(filterHeatmapMembers(members, "mei", "PMO", ["Engineer"]), []);
+});
+const employee = (over: Partial<Employee>): Employee => ({
+  id: "EMP-T1", name: "Test Member", role: "Engineer", dept: "PMO", email: "t@company.com",
+  salary: 10000, capacity: 160, util: 0, employmentTypeId: "ET-1", joinedOn: "2020-01-01",
+  projects: [], tasks: [], allocations: [], leave: [], trips: [], monthly: {},
+  vacationEntitlement: 24, demo: true, ...over,
+});
+
+const allocated = (percent: number, from: string, until: string) =>
+  [{ id: "a1", project: "Alpha", role: "Engineer", percent, from, until }];
+
+test("a month with assigned hours but zero capacity reads as over allocated", () => {
+  const cell = heatmapCellState(
+    employee({ monthly: { "2026-02": { capacity: 0 } }, allocations: allocated(100, "2026-02", "2026-02") }),
+    "2026-02",
+  );
+  assert.equal(cell.percent, 100);
+  assert.equal(cell.noCapacity, true);
+  assert.equal(cell.tone, "over");
+});
+
+test("allocation buckets follow the utilization thresholds", () => {
+  assert.deepEqual(heatmapCellState(employee({}), "2026-03"), { percent: 0, noCapacity: false, tone: "empty" });
+  assert.deepEqual(heatmapCellState(employee({ allocations: allocated(50, "2026-03", "2026-03") }), "2026-03"),
+    { percent: 50, noCapacity: false, tone: "under" });
+  assert.deepEqual(heatmapCellState(employee({ allocations: allocated(100, "2026-03", "2026-03") }), "2026-03"),
+    { percent: 100, noCapacity: false, tone: "full" });
+  assert.deepEqual(heatmapCellState(employee({ allocations: allocated(150, "2026-03", "2026-03") }), "2026-03"),
+    { percent: 150, noCapacity: false, tone: "over" });
 });

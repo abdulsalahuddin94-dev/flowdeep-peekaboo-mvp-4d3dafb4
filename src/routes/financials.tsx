@@ -349,6 +349,7 @@ function FinancialsPage() {
             </div>
           </div>
 
+          <EmptyRegion id="financials-overview">
           {/* Income-statement headline */}
           <div className="mb-5 grid grid-cols-2 gap-3 md:grid-cols-5">
             {kpis.map((k) => {
@@ -611,6 +612,7 @@ function FinancialsPage() {
           </Table>
           </>
           )}
+          </EmptyRegion>
         </TabsContent>
 
         <TabsContent value="cost" className="mt-5">

@@ -831,7 +831,7 @@ function Heatmap({ pool }: { pool: PoolResource[] }) {
         <span className="inline-flex items-center gap-2"><span className="h-3 w-3 rounded-full bg-heat-over" />Over 100%</span>
         <span className="inline-flex items-center gap-2"><AlertTriangle className="h-3 w-3 shrink-0 text-heat-over" />No capacity</span>
       </div>
-      <div className="ml-32 mb-1 grid grid-cols-12 gap-1 text-[10px] text-muted-foreground">
+      <div className="ml-34 mb-2 grid grid-cols-12 gap-1 text-xs text-muted-foreground">
         {months.map((m) => <div key={m} className="text-center">{new Date(`${m}-01T00:00:00Z`).toLocaleString("en", { month: "short", timeZone: "UTC" })}</div>)}
       </div>
       <div className="space-y-1">
@@ -841,16 +841,16 @@ function Heatmap({ pool }: { pool: PoolResource[] }) {
             <div className="grid flex-1 grid-cols-12 gap-1">
               {months.map((m) => {
                 const cell = heatmapCellState(r, m);
-                const toneClass = cell.tone === "over" ? "bg-heat-over text-foreground"
-                  : cell.tone === "full" ? "bg-heat-full text-foreground"
-                  : cell.tone === "under" ? "bg-heat-under text-heat-ink"
-                  : "bg-secondary/40 text-foreground";
+                const toneClass = cell.tone === "over" ? "border-heat-over/40 bg-heat-over/15 text-foreground"
+                  : cell.tone === "full" ? "border-heat-full/40 bg-heat-full/15 text-foreground"
+                  : cell.tone === "under" ? "border-heat-under/40 bg-heat-under/15 text-foreground"
+                  : "border-border/40 bg-secondary/20 text-muted-foreground";
                 const label = `${r.name} ${m}: ${cell.percent}%${cell.noCapacity ? ", no capacity" : ""}`;
                 const node = (
-                  <div className={`flex h-6 items-center justify-center rounded text-[10px] num-mono ${toneClass}`} aria-label={label}>
+                  <div className={`flex h-7 items-center justify-center rounded border text-xs font-medium num-mono ${toneClass}`} aria-label={label}>
                     {cell.percent > 0 ? (
                       cell.noCapacity
-                        ? <span className="inline-flex items-center gap-1"><AlertTriangle className="h-2.5 w-2.5 shrink-0" />{cell.percent}%</span>
+                        ? <span className="inline-flex items-center gap-1"><AlertTriangle className="h-3 w-3 shrink-0 text-heat-over" />{cell.percent}%</span>
                         : `${cell.percent}%`
                     ) : ""}
                   </div>

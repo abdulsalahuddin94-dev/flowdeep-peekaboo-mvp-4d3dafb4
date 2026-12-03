@@ -43,6 +43,7 @@ import { toast } from "@/lib/toast";
 import { formatDateWithYear } from "@/lib/date-format";
 import { useEmployees, type Employee, SENIORITY_LEVELS, currentUtilization, periodUtilization, allocationPercent, monthRange, employeeShortTitle } from "@/lib/employees-store";
 import { averageUtilization } from "@/lib/employee-finance";
+import { filterHeatmapMembers, HEATMAP_PAGE_SIZE } from "@/lib/resource-heatmap";
 
 /** Yearly average utilization (hours vs available capacity) — same formula as the employee profile KPI. */
 const yearlyUtilization = (r: Employee) => averageUtilization(r, String(new Date().getFullYear()));
@@ -591,8 +592,24 @@ function PlanningTable({ rows }: { rows: ReturnType<typeof buildManpowerPlan> })
 function HeatmapView({ pool }: { pool: PoolResource[] }) {
   const [query, setQuery] = useState("");
   const [department, setDepartment] = useState("all");
-  const filtered = useMemo(() => { const q = query.trim().toLowerCase(); return pool.filter((r) => !q || r.name.toLowerCase().includes(q) || r.role.toLowerCase().includes(q)).filter((r) => department === "all" || r.dept === department); }, [department, pool, query]);
-  return <><PageToolbar query={query} onQueryChange={setQuery} placeholder="Search member or role…" filterGroups={[{ key: "department", label: "Department", value: department, onChange: setDepartment, options: [{ value: "all", label: "All departments" }, ...departments.map((d) => ({ value: d.name, label: d.name }))] }]} /><div className="rounded-lg border border-border bg-surface p-5"><Heatmap pool={filtered} /></div></>;
+  const [roles, setRoles] = useState<string[]>([]);
+  const { jobRoles } = useJobRoles();
+  const t = {
+    en: { search: "Search member name", role: "Job role", allRoles: "All job roles", department: "Department", allDepartments: "All departments", members: "members" },
+    ar: { search: "ابحث باسم الموظف", role: "الدور الوظيفي", allRoles: "كل الأدوار الوظيفية", department: "القسم", allDepartments: "كل الأقسام", members: "موظفين" },
+  }.en;
+  const roleOptions = [...new Set([...jobRoles.map((role) => role.title), ...pool.map((member) => member.role)])].filter(Boolean).sort();
+  const filtered = useMemo(() => filterHeatmapMembers(pool, query, department, roles), [department, pool, query, roles]);
+  const pagination = usePagination(filtered, HEATMAP_PAGE_SIZE);
+  const resetPage = () => pagination.setPage(1);
+  return <>
+    <PageToolbar query={query} onQueryChange={(value) => { setQuery(value); resetPage(); }} placeholder={t.search} filterGroups={[
+      { key: "department", label: t.department, value: department, onChange: (value) => { setDepartment(value); resetPage(); }, options: [{ value: "all", label: t.allDepartments }, ...departments.map((d) => ({ value: d.name, label: d.name }))] },
+      { ...jobRoleGroup(roles, (value) => { setRoles(value); resetPage(); }, roleOptions), label: t.role, searchable: true, showAll: true, options: [{ value: "all", label: t.allRoles }, ...roleOptions.map((role) => ({ value: role, label: role }))] },
+    ]} />
+    <div className="rounded-lg border border-border bg-surface p-5"><Heatmap pool={pagination.pageItems} /></div>
+    <TablePagination {...pagination} itemLabel={t.members} demoPages={0} />
+  </>;
 }
 
 function FulfillDialog({

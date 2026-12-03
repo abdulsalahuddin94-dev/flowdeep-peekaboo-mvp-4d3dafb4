@@ -4,6 +4,7 @@ import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useMemo, useRef, useState } from "react";
 import { PageHeader } from "@/components/PageHeader";
 import { RequestPeriod } from "@/components/RequestPeriod";
+import { PeriodStepper } from "@/components/PeriodStepper";
 import { matchesRequestEmployees } from "@/lib/request-employee-filter";
 import { PageToolbar, EmptyRow } from "@/components/ds/PageToolbar";
 import { EmptyRegion } from "@/lib/empty-preview";
@@ -806,14 +807,15 @@ function DeclineDialog({
 function Heatmap({ pool }: { pool: PoolResource[] }) {
   const [year, setYear] = useState(new Date().getFullYear());
   const months = monthRange(`${year}-01`, 12);
+  const t = {
+    en: { title: "Team utilization", previous: "Previous year", next: "Next year" },
+    ar: { title: "استغلال الفريق", previous: "السنة السابقة", next: "السنة التالية" },
+  }.en;
   return (
     <>
       <div className="mb-3 flex items-center justify-between">
-        <div className="label-eyebrow">Team utilization · {year}</div>
-        <Select value={String(year)} onValueChange={(v) => setYear(Number(v))}>
-          <SelectTrigger className="w-28"><SelectValue /></SelectTrigger>
-          <SelectContent>{[2025, 2026, 2027].map((y) => <SelectItem key={y} value={String(y)}>{y}</SelectItem>)}</SelectContent>
-        </Select>
+        <div className="label-eyebrow">{t.title}</div>
+        <PeriodStepper label={String(year)} onPrev={() => setYear((value) => value - 1)} onNext={() => setYear((value) => value + 1)} prevDisabled={year <= 2025} nextDisabled={year >= 2027} prevLabel={t.previous} nextLabel={t.next} />
       </div>
       <div className="ml-32 mb-1 grid grid-cols-12 gap-1 text-[10px] text-muted-foreground">
         {months.map((m) => <div key={m} className="text-center">{new Date(`${m}-01T00:00:00Z`).toLocaleString("en", { month: "short", timeZone: "UTC" })}</div>)}

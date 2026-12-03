@@ -817,6 +817,13 @@ function Heatmap({ pool }: { pool: PoolResource[] }) {
         <div className="label-eyebrow">{t.title}</div>
         <PeriodStepper label={String(year)} onPrev={() => setYear((value) => value - 1)} onNext={() => setYear((value) => value + 1)} prevDisabled={year <= 2025} nextDisabled={year >= 2027} prevLabel={t.previous} nextLabel={t.next} />
       </div>
+      <div className="mb-3 flex flex-wrap gap-4 text-xs text-muted-foreground">
+        <span className="inline-flex items-center gap-2"><span className="h-3 w-3 rounded-full bg-secondary/40" />Not allocated</span>
+        <span className="inline-flex items-center gap-2"><span className="h-3 w-3 rounded-full bg-rag-green/50" />&le;60%</span>
+        <span className="inline-flex items-center gap-2"><span className="h-3 w-3 rounded-full bg-rag-amber" />60–80%</span>
+        <span className="inline-flex items-center gap-2"><span className="h-3 w-3 rounded-full bg-orange-500" />80–100%</span>
+        <span className="inline-flex items-center gap-2"><span className="h-3 w-3 rounded-full bg-rag-red" />Over</span>
+      </div>
       <div className="ml-32 mb-1 grid grid-cols-12 gap-1 text-[10px] text-muted-foreground">
         {months.map((m) => <div key={m} className="text-center">{new Date(`${m}-01T00:00:00Z`).toLocaleString("en", { month: "short", timeZone: "UTC" })}</div>)}
       </div>
@@ -833,13 +840,6 @@ function Heatmap({ pool }: { pool: PoolResource[] }) {
             </div>
           </div>
         ))}
-      </div>
-      <div className="mt-4 flex items-center gap-3 text-[11px] text-muted-foreground">
-        <span className="inline-flex items-center gap-1"><span className="h-3 w-3 rounded bg-secondary/40" />Not allocated</span>
-        <span className="inline-flex items-center gap-1"><span className="h-3 w-3 rounded bg-rag-green/50" />&le;60%</span>
-        <span className="inline-flex items-center gap-1"><span className="h-3 w-3 rounded bg-rag-amber" />60–80%</span>
-        <span className="inline-flex items-center gap-1"><span className="h-3 w-3 rounded bg-orange-500" />80–100%</span>
-        <span className="inline-flex items-center gap-1"><span className="h-3 w-3 rounded bg-rag-red" />Over</span>
       </div>
     </>
   );

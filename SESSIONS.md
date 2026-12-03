@@ -1,3 +1,5 @@
+- 2026-12-03: Utilization Heatmap legend moved above the month grid to match other flows, with circle markers and calendar-legend spacing/typography.
+
 - 2026-12-03: Utilization Heatmap year dropdown replaced with the shared PeriodStepper year navigator; retains the existing 2025–2027 range and removes the duplicate year from the chart heading.
 - 2026-12-03: Resources Utilization Heatmap now shows 20 members per page with real DS02 numbered pagination, a searchable Job role filter combined with Department, and name-only search labeled "Search member name". Search/filter changes reset to page 1; utilization calculations remain unchanged.
 - 2026-12-03: Added generic no-details variant (Case 5) to `/task-date-errors-preview`: one short message covering trip/inactive/deleted reasons without listing tasks or employees.

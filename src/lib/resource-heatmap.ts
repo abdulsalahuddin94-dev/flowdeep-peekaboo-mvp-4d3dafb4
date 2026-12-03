@@ -1,7 +1,7 @@
 import { employeeMonth } from "@/lib/employee-finance";
 import type { Employee } from "@/lib/employees-store";
 
-export const HEATMAP_PAGE_SIZE = 20;
+export const HEATMAP_PAGE_SIZE = 16;
 
 export function filterHeatmapMembers<T extends { name: string; role: string; dept: string }>(
   members: T[], query: string, department: string, roles: string[],

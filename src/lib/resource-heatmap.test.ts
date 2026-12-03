@@ -12,7 +12,7 @@ const members = [
   { name: "John Smith", role: "Engineer", dept: "PMO" },
 ];
 
-test("heatmap pages contain 20 members with the remainder on the last page", () => {
+test("heatmap pages contain 16 members with the remainder on the last page", () => {
   const items = Array.from({ length: 43 }, (_, id) => ({ id }));
   function Probe({ requestedPage }: { requestedPage: number }) {
     const pagination = usePagination(items, HEATMAP_PAGE_SIZE);
@@ -20,11 +20,11 @@ test("heatmap pages contain 20 members with the remainder on the last page", () 
       pagination.setPage(requestedPage);
       return null;
     }
-    assert.equal(pagination.pageSize, 20);
+    assert.equal(pagination.pageSize, 16);
     assert.equal(pagination.pageCount, 3);
     assert.equal(pagination.total, 43);
     assert.deepEqual(pagination.pageItems.map((item) => item.id),
-      requestedPage === 1 ? Array.from({ length: 20 }, (_, i) => i) : [40, 41, 42]);
+      requestedPage === 1 ? Array.from({ length: 16 }, (_, i) => i) : Array.from({ length: 11 }, (_, i) => i + 32));
     return null;
   }
   renderToString(createElement(Probe, { requestedPage: 1 }));

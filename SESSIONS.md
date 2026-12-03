@@ -1,3 +1,4 @@
+- 2026-12-03: Added generic no-details variant (Case 5) to `/task-date-errors-preview`: one short message covering trip/inactive/deleted reasons without listing tasks or employees.
 - 2026-12-03: Prefixed task rows with "Task:" in `/task-date-errors-preview` so affected task names are clearly labeled.
 - 2026-12-03: Updated `/task-date-errors-preview` to a unified Task dates can't be changed popup template covering single, dual, and all-three combined blocking cases across dependent tasks.
 - 2026-11-30: Project edit form Stage field disabled; stage changes only via Stage Gates.

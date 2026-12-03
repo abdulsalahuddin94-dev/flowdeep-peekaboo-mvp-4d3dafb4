@@ -108,13 +108,28 @@ function Case({ name, when, groups }: { name: string; when: string; groups: Issu
   );
 }
 
+function GenericErrorPopup({ body }: { body: string }) {
+  return (
+    <div className="relative w-full max-w-md rounded-modal border border-modal-border bg-modal-bg p-7 text-center shadow-lg">
+      <span className="absolute right-4 top-4 flex h-9 w-9 items-center justify-center text-muted-foreground">
+        <X className="h-6 w-6" />
+      </span>
+      <div className="flex flex-col items-center gap-3">
+        <ConfirmIcon tone="danger" icon={Info} />
+        <h3 className="text-lg font-semibold text-foreground">Task dates can&apos;t be changed</h3>
+        <p className="text-sm leading-relaxed text-muted-foreground">{body}</p>
+      </div>
+    </div>
+  );
+}
+
 function Page() {
   return (
     <div className="space-y-10 p-6">
       <div>
         <h1 className="text-xl font-semibold text-foreground">Project Schedule: task date error popup (unified)</h1>
         <p className="mt-1 text-sm text-muted-foreground">
-          Internal preview. One popup template handles 1, 2, or all 3 blocking reasons on the edited task and its dependent tasks. Names and dates are examples.
+          Internal preview. One popup template handles 1, 2, or all 3 blocking reasons on the edited task and its dependent tasks, plus a generic variant with no per-issue details. Names and dates are examples.
         </p>
       </div>
       <div className="space-y-4">
@@ -150,6 +165,20 @@ function Page() {
             when="Changing one task triggers trip conflicts, an inactive assignee, and a deleted assignee across affected tasks. The list scrolls inside a fixed height."
             groups={[TRIP_MULTI_GROUP, INACTIVE_GROUP, DELETED_GROUP]}
           />
+        </div>
+      </div>
+      <div className="space-y-4">
+        <h2 className="text-sm font-semibold text-muted-foreground">Generic variant (no per-issue details)</h2>
+        <div className="grid grid-cols-1 gap-8 xl:grid-cols-2">
+          <section className="space-y-3">
+            <div>
+              <h2 className="text-base font-semibold text-foreground">Case 5 — Generic message</h2>
+              <p className="mt-1 max-w-md text-sm text-muted-foreground">
+                Same block, one short message. Does not claim all problems are present and does not list tasks or employees; works whether one, two, or three reasons apply.
+              </p>
+            </div>
+            <GenericErrorPopup body="Changing these dates may move this task or its dependent tasks outside their assigned employees' business trip dates, or conflict with inactive or deleted assignees. Please update the trips or reassign the employees to proceed." />
+          </section>
         </div>
       </div>
     </div>

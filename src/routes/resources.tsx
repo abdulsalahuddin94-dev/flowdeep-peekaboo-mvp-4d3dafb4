@@ -841,16 +841,16 @@ function Heatmap({ pool }: { pool: PoolResource[] }) {
             <div className="grid flex-1 grid-cols-12 gap-1">
               {months.map((m) => {
                 const cell = heatmapCellState(r, m);
-                const toneClass = cell.tone === "over" ? "border-heat-over/40 bg-heat-over/15 text-foreground"
-                  : cell.tone === "full" ? "border-heat-full/40 bg-heat-full/15 text-foreground"
-                  : cell.tone === "under" ? "border-heat-under/40 bg-heat-under/15 text-foreground"
+                const toneClass = cell.tone === "over" ? "border-heat-over/50 bg-heat-over/20 text-heat-over-ink"
+                  : cell.tone === "full" ? "border-heat-full/50 bg-heat-full/20 text-heat-full-ink"
+                  : cell.tone === "under" ? "border-heat-under/50 bg-heat-under/20 text-heat-under-ink"
                   : "border-border/40 bg-secondary/20 text-muted-foreground";
                 const label = `${r.name} ${m}: ${cell.percent}%${cell.noCapacity ? ", no capacity" : ""}`;
                 const node = (
                   <div className={`flex h-7 items-center justify-center rounded border text-xs font-medium num-mono ${toneClass}`} aria-label={label}>
                     {cell.percent > 0 ? (
                       cell.noCapacity
-                        ? <span className="inline-flex items-center gap-1"><AlertTriangle className="h-3 w-3 shrink-0 text-heat-over" />{cell.percent}%</span>
+                        ? <span className="inline-flex items-center gap-1"><AlertTriangle className="h-3 w-3 shrink-0 text-heat-over-ink" />{cell.percent}%</span>
                         : `${cell.percent}%`
                     ) : ""}
                   </div>

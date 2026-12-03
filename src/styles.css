@@ -690,6 +690,11 @@
   --color-heat-over:  #C7222E;
   /* Dark ink for text sitting on the bright yellow bucket. */
   --color-heat-ink:   #0B1120;
+  /* Brighter tints of each bucket, so the number carries its card's hue
+     without going muddy on the dark tinted fill. */
+  --color-heat-under-ink: #FFBC1C;
+  --color-heat-full-ink:  #2ED3A7;
+  --color-heat-over-ink:  #FF6B72;
 
   --color-role-exec:     var(--p-lavender-200);
   --color-role-director: var(--p-blue-500);

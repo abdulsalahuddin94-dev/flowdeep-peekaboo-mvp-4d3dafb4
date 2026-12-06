@@ -1,13 +1,40 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { currentStageIndex, stageComplete, stageUnlocked } from "./stage-gates";
+import { completeGateStage, currentStageIndex, stageComplete, stageUnlocked } from "./stage-gates";
 
-const s = (...d: boolean[]) => ({ items: d.map((done) => ({ done })) });
+const s = (completed: boolean, ...d: boolean[]) => ({ completed, items: d.map((done) => ({ done })) });
 
-test("a stage cannot be checked before the previous stage is fully done", () => {
-  const stages = [s(true, true), s(true, false), s(false)];
+test("checking every item does not unlock the next stage before Complete Stage", () => {
+  const stages = [s(true, true, true), s(false, true, true), s(false, false)];
   assert.equal(stageUnlocked(stages, 1), true);
   assert.equal(stageUnlocked(stages, 2), false);
 });
-test("an empty stage is not complete", () => assert.equal(stageComplete(s()), false));
-test("current stage is the first incomplete one", () => assert.equal(currentStageIndex([s(true), s(false), s(false)]), 1));
+
+test("Complete Stage checks every item, commits the stage and unlocks the next one", () => {
+  const stages = [s(true, true), s(false, true, false), s(false, false)];
+  const completed = completeGateStage(stages, 1);
+  assert.deepEqual(completed[1]?.items.map((item) => item.done), [true, true]);
+  assert.equal(stageComplete(completed[1]), true);
+  assert.equal(stageUnlocked(completed, 2), true);
+  assert.equal(completed[2], stages[2]);
+});
+
+test("a locked stage cannot be completed", () => {
+  const stages = [s(false, true), s(false, false)];
+  assert.equal(completeGateStage(stages, 1), stages);
+});
+
+test("an empty stage cannot be completed", () => {
+  const stages = [s(false)];
+  assert.equal(completeGateStage(stages, 0), stages);
+  assert.equal(stageComplete(stages[0]), false);
+});
+
+test("a completed stage cannot be completed or changed again", () => {
+  const stages = [s(true, true)];
+  assert.equal(completeGateStage(stages, 0), stages);
+});
+
+test("current stage remains the first stage not explicitly completed even at 100% checked", () => {
+  assert.equal(currentStageIndex([s(true, true), s(false, true), s(false, false)]), 1);
+});

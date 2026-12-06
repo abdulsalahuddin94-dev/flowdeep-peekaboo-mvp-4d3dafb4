@@ -98,6 +98,7 @@
 - [x] Employee profile: replace the lavender pill back button with the standard plain back link + breadcrumb used on other record pages; verify and log.
 
 ## Current
+- [x] Stage Gates: replace Next stage with Complete Stage bulk completion, automatic next-stage unlocking, completed-stage read-only mode and delete confirmation; test and browser-verify.
 - [x] Utilization Heatmap: 20 members per page, shared numbered pagination, role filter and member-name search; tested and browser-verified.
 - [x] Employee Salary: compact donut/breakdown layout, current-month default and monthly navigator updating the chart; test, verify and log.
 - [x] Team card Assign to task: allow selecting and assigning multiple tasks to the same member in one action; verify and log.

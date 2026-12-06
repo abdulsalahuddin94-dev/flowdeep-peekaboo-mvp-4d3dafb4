@@ -1,18 +1,27 @@
 export type GateItemLike = { done: boolean };
-export type GateStageLike = { items: GateItemLike[] };
+export type GateStageLike = { items: GateItemLike[]; completed: boolean };
 
-/** A stage is complete only when it has items and every one is checked. */
+/** A stage is complete only after Complete Stage commits it with every item checked. */
 export function stageComplete(s: GateStageLike | undefined): boolean {
-  return !!s && s.items.length > 0 && s.items.every((i) => i.done);
+  return !!s && s.completed && s.items.length > 0 && s.items.every((i) => i.done);
 }
 
-/** Items in a stage can be checked only once every earlier stage is complete. */
+/** Checking every item is not enough: each earlier stage must be explicitly completed. */
 export function stageUnlocked(stages: GateStageLike[], idx: number): boolean {
   return stages.slice(0, idx).every(stageComplete);
 }
 
-/** The current stage is the first one not yet complete (last stage when all are done). */
+/** The current stage is the first one not explicitly completed. */
 export function currentStageIndex(stages: GateStageLike[]): number {
   const i = stages.findIndex((s) => !stageComplete(s));
   return i === -1 ? Math.max(0, stages.length - 1) : i;
+}
+
+/** Bulk-check and commit the current stage; locked, empty and completed stages stay unchanged. */
+export function completeGateStage<T extends GateStageLike>(stages: T[], idx: number): T[] {
+  const stage = stages[idx];
+  if (!stage || stage.items.length === 0 || stageComplete(stage) || !stageUnlocked(stages, idx)) return stages;
+  return stages.map((s, i) => (i === idx
+    ? { ...s, completed: true, items: s.items.map((item) => ({ ...item, done: true })) }
+    : s) as T);
 }

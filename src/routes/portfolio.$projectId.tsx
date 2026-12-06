@@ -115,7 +115,7 @@ import { CollapseAllToggle } from "@/components/CollapseAllToggle";
 import { useEmployees } from "@/lib/employees-store";
 import { EmployeeSingleSelect } from "@/components/actions/EmployeePickers";
 import { isEmployeeAvailable, taskDateBlocked } from "@/lib/employee-links";
-import { currentStageIndex, stageComplete, stageUnlocked } from "@/lib/stage-gates";
+import { completeGateStage, currentStageIndex, stageComplete, stageUnlocked } from "@/lib/stage-gates";
 import { Select as BlockSelect, SelectContent as BlockSelectContent, SelectItem as BlockSelectItem, SelectTrigger as BlockSelectTrigger, SelectValue as BlockSelectValue } from "@/components/ui/select";
 import { money, toDollarInput, fromDollarInput } from "@/lib/money";
 
@@ -137,28 +137,28 @@ const PLANNING_CHECKLIST = [
 ];
 
 const INITIAL_GATE_DATA: GateStage[] = [
-  { name: "Initiation", items: [
+  { name: "Initiation", completed: true, items: [
     { task: "Define project objectives & scope", role: "John Smith", done: true },
     { task: "Identify key stakeholders", role: "John Smith", done: true },
     { task: "Obtain project charter approval", role: "Laila Hassan", done: true },
   ]},
-  { name: "Planning", items: [
+  { name: "Planning", completed: false, items: [
     { task: "Develop project management plan", role: "John Smith", done: true },
     { task: "Estimate resources and budget", role: "Priya Iyer", done: true },
     { task: "Risk assessment completed", role: "John Smith", done: false },
     { task: "Procurement plan approved", role: "Omar Haddad", done: false },
   ]},
-  { name: "Execution", items: [
+  { name: "Execution", completed: false, items: [
     { task: "Kick-off meeting conducted", role: "John Smith", done: false },
     { task: "All team members onboarded", role: "Nadia Farouk", done: false },
     { task: "First sprint review completed", role: "Mei Chen", done: false },
   ]},
-  { name: "Monitoring", items: [
+  { name: "Monitoring", completed: false, items: [
     { task: "Weekly status reports submitted", role: "John Smith", done: false },
     { task: "Budget variance within 5%", role: "Priya Iyer", done: false },
     { task: "RAID log up to date", role: "John Smith", done: false },
   ]},
-  { name: "Closure", items: [
+  { name: "Closure", completed: false, items: [
     { task: "All deliverables accepted by client / sponsor", role: "Laila Hassan", done: false },
     { task: "Project documentation complete and filed", role: "John Smith", done: false },
     { task: "Lessons learned documented", role: "John Smith", done: false },
@@ -1989,7 +1989,7 @@ function OverviewTab({
   const stages = gateData.map((g, idx) => {
     const completed = g.items.filter((i) => i.done).length;
     const total = g.items.length;
-    return { n: idx + 1, name: g.name, done: total > 0 && completed === total, completed, total };
+    return { n: idx + 1, name: g.name, done: stageComplete(g), completed, total };
   });
 
   const milestones = [
@@ -4194,7 +4194,7 @@ export type RevEntry = {
   actuals?: ActualEntry[];
 };
 type GateItem = { task: string; role: string; done: boolean };
-type GateStage = { name: string; items: GateItem[] };
+type GateStage = { name: string; completed: boolean; items: GateItem[] };
 type RaidItem = { id: string; title: string; kind: "Risk" | "Issue"; score: number; owner: string; status: string; rag: Rag };
 type StatusReport = { week: number; by: string; when: string; rag: Rag; text: string };
 type Stakeholder = { name: string; org: string; influence: "High" | "Medium" | "Low"; interest: "High" | "Medium" | "Low"; strategy: string };
@@ -6176,21 +6176,45 @@ function StageGatesDialog({
   const [newAssignee, setNewAssignee] = useState("");
   const [editIdx, setEditIdx] = useState<number | null>(null);
   const [editText, setEditText] = useState("");
+  const [pendingDelete, setPendingDelete] = useState<{ stageIdx: number; itemIdx: number; stageName: string; task: string } | null>(null);
+  const [completing, setCompleting] = useState(false);
 
   useEffect(() => {
-    if (open) { setDraft(gateData); setActiveStage(initialStage); setEditIdx(null); setNewTask(""); setNewAssignee(""); }
+    if (open) {
+      setDraft(gateData);
+      setActiveStage(initialStage);
+      setEditIdx(null);
+      setNewTask("");
+      setNewAssignee("");
+      setPendingDelete(null);
+      setCompleting(false);
+    }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [open]);
 
+  useEffect(() => {
+    if (!completing) return;
+    const timer = window.setTimeout(() => {
+      setActiveStage((current) => Math.min(current + 1, draft.length - 1));
+      setCompleting(false);
+      setEditIdx(null);
+    }, 550);
+    return () => window.clearTimeout(timer);
+  }, [completing, draft.length]);
+
   const dirty = JSON.stringify(draft) !== JSON.stringify(gateData);
   const unlocked = stageUnlocked(draft, activeStage);
-  const canEdit = !readOnly;
+  const stage = draft[activeStage];
+  const completed = stageComplete(stage);
+  const stageEditable = !readOnly && unlocked && !completed && !completing;
+  const doneCount = stage?.items.filter((i) => i.done).length ?? 0;
+  const canComplete = stageEditable && (stage?.items.length ?? 0) > 0;
 
   function patchStage(fn: (items: GateItem[]) => GateItem[]) {
     setDraft((prev) => prev.map((s, si) => (si !== activeStage ? s : { ...s, items: fn(s.items) })));
   }
   function addItem() {
-    if (!newTask.trim()) return;
+    if (!newTask.trim() || !stageEditable) return;
     patchStage((items) => [...items, { task: newTask.trim(), role: newAssignee, done: false }]);
     setNewTask("");
   }
@@ -6204,10 +6228,15 @@ function StageGatesDialog({
     setGateData(draft);
     toast.done("Stage gate checklist", "updated");
   }
-
-  const stage = draft[activeStage];
-  const doneCount = stage?.items.filter((i) => i.done).length ?? 0;
-  const showNext = !dirty && stageComplete(stage) && activeStage < draft.length - 1;
+  function completeCurrentStage() {
+    const next = completeGateStage(draft, activeStage);
+    if (next === draft) return;
+    setDraft(next);
+    setGateData(next);
+    setEditIdx(null);
+    setCompleting(true);
+    toast.done(stage?.name ?? "Stage", "completed");
+  }
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
@@ -6221,7 +6250,7 @@ function StageGatesDialog({
           </div>
         )}
 
-        <Tabs className="min-w-0" value={String(activeStage)} onValueChange={(v) => { setActiveStage(Number(v)); setEditIdx(null); }}>
+        <Tabs className="min-w-0" value={String(activeStage)} onValueChange={(v) => { if (!completing) { setActiveStage(Number(v)); setEditIdx(null); } }}>
           <TabsList className="min-w-0 justify-between gap-0">
             {draft.map((s, i) => {
               const done = s.items.filter((x) => x.done).length;
@@ -6239,101 +6268,111 @@ function StageGatesDialog({
           </TabsList>
         </Tabs>
 
-
         <div className="flex items-center gap-4 rounded-lg bg-secondary/30 px-4 py-3">
           <div className="min-w-0 flex-1">
             <div className="flex items-baseline justify-between gap-3">
               <span className="truncate text-sm font-medium text-foreground">{stage?.name}</span>
               <span className="num-mono shrink-0 text-xs text-muted-foreground">{doneCount} of {stage?.items.length ?? 0} completed</span>
             </div>
-            <Progress value={stage?.items.length ? (doneCount / stage.items.length) * 100 : 0} className={cn("mt-2 h-1.5", stageComplete(stage) ? "[&>div]:bg-rag-green" : "[&>div]:bg-accent")} />
+            <Progress value={stage?.items.length ? (doneCount / stage.items.length) * 100 : 0} className={cn("mt-2 h-1.5", completed ? "[&>div]:bg-rag-green" : "[&>div]:bg-accent")} />
           </div>
-          <span className={cn("num-mono shrink-0 text-lg font-semibold", stageComplete(stage) ? "text-rag-green" : "text-accent")}>
+          <span className={cn("num-mono shrink-0 text-lg font-semibold", completed ? "text-rag-green" : "text-accent")}>
             {stage?.items.length ? Math.round((doneCount / stage.items.length) * 100) : 0}%
           </span>
         </div>
 
         <div className="overflow-hidden rounded-lg border border-border">
-        <div className="h-[224px] divide-y divide-border overflow-y-auto">
-          {stage?.items.length === 0 && <p className="flex h-full items-center justify-center text-xs text-muted-foreground">No checklist items yet.</p>}
-          {stage?.items.map((item, ii) => (
-            <div key={ii} className="flex h-14 items-center gap-3 px-4 transition-colors hover:bg-secondary/20">
-              <Checkbox
-                checked={item.done}
-                disabled={!canEdit || !unlocked}
-                onCheckedChange={() => patchStage((items) => items.map((it, k) => (k === ii ? { ...it, done: !it.done } : it)))}
-                className="shrink-0"
-                aria-label={item.task}
-              />
-              {editIdx === ii ? (
-                <Input
-                  autoFocus
-                  value={editText}
-                  onChange={(e) => setEditText(e.target.value)}
-                  onBlur={commitEdit}
-                  onKeyDown={(e) => { if (e.key === "Enter") commitEdit(); if (e.key === "Escape") { e.stopPropagation(); setEditIdx(null); } }}
-                  className="h-8 flex-1 text-sm"
-                  aria-label="Checklist item"
+          <div className="h-[224px] divide-y divide-border overflow-y-auto">
+            {stage?.items.length === 0 && <p className="flex h-full items-center justify-center text-xs text-muted-foreground">No checklist items yet.</p>}
+            {stage?.items.map((item, ii) => (
+              <div key={ii} className="flex h-14 items-center gap-3 px-4 transition-colors hover:bg-secondary/20">
+                <Checkbox
+                  checked={item.done}
+                  disabled={!stageEditable}
+                  onCheckedChange={() => patchStage((items) => items.map((it, k) => (k === ii ? { ...it, done: !it.done } : it)))}
+                  className="shrink-0"
+                  aria-label={item.task}
                 />
-              ) : (
-                <span className={`min-w-0 flex-1 text-sm ${item.done ? "text-muted-foreground line-through" : "text-foreground"}`}>{item.task}</span>
-              )}
-              <div className={`w-[180px] shrink-0 [&>button]:mt-0 ${canEdit ? "" : "pointer-events-none opacity-70"}`}>
-                <EmployeeSingleSelect
-                  value={item.role}
-                  placeholder="Assign"
-                  onChange={(n) => patchStage((items) => items.map((it, k) => (k === ii ? { ...it, role: n } : it)))}
-                />
+                {editIdx === ii && stageEditable ? (
+                  <Input
+                    autoFocus
+                    value={editText}
+                    onChange={(e) => setEditText(e.target.value)}
+                    onBlur={commitEdit}
+                    onKeyDown={(e) => { if (e.key === "Enter") commitEdit(); if (e.key === "Escape") { e.stopPropagation(); setEditIdx(null); } }}
+                    className="h-8 flex-1 text-sm"
+                    aria-label="Checklist item"
+                  />
+                ) : (
+                  <span className={`min-w-0 flex-1 text-sm ${item.done ? "text-muted-foreground line-through" : "text-foreground"}`}>{item.task}</span>
+                )}
+                <div className={`w-[180px] shrink-0 [&>button]:mt-0 ${stageEditable ? "" : "pointer-events-none opacity-70"}`}>
+                  <EmployeeSingleSelect
+                    value={item.role}
+                    placeholder="Assign"
+                    onChange={(n) => patchStage((items) => items.map((it, k) => (k === ii ? { ...it, role: n } : it)))}
+                  />
+                </div>
+                {stageEditable && (
+                  <>
+                    <Button type="button" variant="ghost" size="icon" className="h-8 w-8 shrink-0" aria-label="Edit item" onClick={() => { setEditIdx(ii); setEditText(item.task); }}>
+                      <Pencil className="h-4 w-4" />
+                    </Button>
+                    <Button type="button" variant="ghost" size="icon" className="h-8 w-8 shrink-0 text-rag-red hover:text-rag-red" aria-label="Delete item" onClick={() => setPendingDelete({ stageIdx: activeStage, itemIdx: ii, stageName: stage?.name ?? "this stage", task: item.task })}>
+                      <DeleteAction className="h-4 w-4" />
+                    </Button>
+                  </>
+                )}
               </div>
-              {canEdit && (
-                <>
-                  <Button type="button" variant="ghost" size="icon" className="h-8 w-8 shrink-0" aria-label="Edit item" onClick={() => { setEditIdx(ii); setEditText(item.task); }}>
-                    <Pencil className="h-4 w-4" />
-                  </Button>
-                  <Button type="button" variant="ghost" size="icon" className="h-8 w-8 shrink-0 text-rag-red hover:text-rag-red" aria-label="Delete item" onClick={() => { patchStage((items) => items.filter((_, k) => k !== ii)); setEditIdx(null); }}>
-                    <DeleteAction className="h-4 w-4" />
-                  </Button>
-                </>
-              )}
-            </div>
-          ))}
-        </div>
-
-        {canEdit && (
-          <div className="flex gap-2 border-t border-border bg-secondary/10 p-3">
-            <Input
-              value={newTask}
-              onChange={(e) => setNewTask(e.target.value)}
-              placeholder="Add checklist item…"
-              className="flex-1"
-              onKeyDown={(e) => { if (e.key === "Enter") addItem(); }}
-            />
-            <div className="w-[180px] shrink-0 [&>button]:mt-0">
-              <EmployeeSingleSelect value={newAssignee} placeholder="Assign" onChange={setNewAssignee} />
-            </div>
-            <Button size="icon" className="shrink-0" variant="primary" aria-label="Add checklist item" onClick={addItem} disabled={!newTask.trim()}>
-              <Plus className="h-4 w-4" />
-            </Button>
+            ))}
           </div>
-        )}
 
+          {stageEditable && (
+            <div className="flex gap-2 border-t border-border bg-secondary/10 p-3">
+              <Input
+                value={newTask}
+                onChange={(e) => setNewTask(e.target.value)}
+                placeholder="Add checklist item…"
+                className="flex-1"
+                onKeyDown={(e) => { if (e.key === "Enter") addItem(); }}
+              />
+              <div className="w-[180px] shrink-0 [&>button]:mt-0">
+                <EmployeeSingleSelect value={newAssignee} placeholder="Assign" onChange={setNewAssignee} />
+              </div>
+              <Button size="icon" className="shrink-0" variant="primary" aria-label="Add checklist item" onClick={addItem} disabled={!newTask.trim()}>
+                <Plus className="h-4 w-4" />
+              </Button>
+            </div>
+          )}
         </div>
 
         <DialogFooter>
-          {readOnly ? (
+          {readOnly || completed || !unlocked ? (
             <Button variant="secondary" onClick={() => onOpenChange(false)}>Close</Button>
           ) : (
             <>
-              {showNext && (
-                <Button variant="secondary" onClick={() => setActiveStage(activeStage + 1)}>
-                  Next stage <ChevronRight className="h-4 w-4 rtl:rotate-180" />
-                </Button>
-              )}
-              <Button variant="primary" disabled={!dirty} onClick={save}>Save</Button>
+              <Button variant="secondary" disabled={!canComplete} onClick={completeCurrentStage}>
+                <CheckCircle2 className="h-4 w-4" />
+                Complete Stage
+              </Button>
+              <Button variant="primary" disabled={!dirty || completing} onClick={save}>Save</Button>
             </>
           )}
         </DialogFooter>
       </DialogContent>
+      <ConfirmDeleteDialog
+        label={pendingDelete?.task}
+        onCancel={() => setPendingDelete(null)}
+        description={`This checklist item will be removed from ${pendingDelete?.stageName ?? "this stage"}.`}
+        onConfirm={() => {
+          if (!pendingDelete) return;
+          setDraft((prev) => prev.map((s, si) => si === pendingDelete.stageIdx
+            ? { ...s, items: s.items.filter((_, ii) => ii !== pendingDelete.itemIdx) }
+            : s));
+          setPendingDelete(null);
+          setEditIdx(null);
+        }}
+      />
     </Dialog>
   );
 }

@@ -6179,7 +6179,9 @@ function StageGatesDialog({
   const [pendingDelete, setPendingDelete] = useState<{ stageIdx: number; itemIdx: number; stageName: string; task: string } | null>(null);
   const [completing, setCompleting] = useState(false);
   const [recentChecked, setRecentChecked] = useState<number[]>([]);
-  const [slideDir, setSlideDir] = useState<"forward" | "backward" | null>(null);
+  const tabsRef = useRef<HTMLDivElement>(null);
+  const [indicator, setIndicator] = useState({ left: 0, width: 0 });
+  const [rtl, setRtl] = useState(false);
   const timersRef = useRef<number[]>([]);
 
   function clearTimers() {
@@ -6200,10 +6202,32 @@ function StageGatesDialog({
       setPendingDelete(null);
       setCompleting(false);
       setRecentChecked([]);
-      setSlideDir(null);
+
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [open]);
+
+  useEffect(() => {
+    if (!open) return;
+    let observer: ResizeObserver | undefined;
+    const frame = window.requestAnimationFrame(() => {
+      const list = tabsRef.current;
+      if (!list) return;
+      const measure = () => {
+        const tab = list.querySelector<HTMLElement>('[data-state="active"]');
+        if (!tab) return;
+        setIndicator({ left: tab.offsetLeft, width: tab.offsetWidth });
+        setRtl(window.getComputedStyle(list).direction === "rtl");
+      };
+      measure();
+      observer = new ResizeObserver(measure);
+      observer.observe(list);
+    });
+    return () => {
+      window.cancelAnimationFrame(frame);
+      observer?.disconnect();
+    };
+  }, [open, activeStage]);
 
   const dirty = JSON.stringify(draft) !== JSON.stringify(gateData);
   const unlocked = stageUnlocked(draft, activeStage);
@@ -6215,7 +6239,6 @@ function StageGatesDialog({
 
   function switchStage(nextIdx: number) {
     if (completing || nextIdx === activeStage) return;
-    setSlideDir(nextIdx > activeStage ? "forward" : "backward");
     setActiveStage(nextIdx);
     setEditIdx(null);
   }
@@ -6274,7 +6297,6 @@ function StageGatesDialog({
 
     const advanceId = window.setTimeout(() => {
       if (targetStage < finalStages.length - 1) {
-        setSlideDir("forward");
         setActiveStage(targetStage + 1);
       }
       setRecentChecked([]);
@@ -6296,12 +6318,12 @@ function StageGatesDialog({
         )}
 
         <Tabs className="min-w-0" value={String(activeStage)} onValueChange={(v) => switchStage(Number(v))}>
-          <TabsList className="min-w-0 justify-between gap-0">
+          <TabsList ref={tabsRef} className="stage-tabs-list relative min-w-0 justify-between gap-0">
             {draft.map((s, i) => {
               const done = s.items.filter((x) => x.done).length;
               const total = s.items.length;
               return (
-                <TabsTrigger key={s.name} value={String(i)} className="gap-1.5 px-3">
+                <TabsTrigger key={s.name} value={String(i)} className="gap-1.5 px-3 data-[state=active]:border-transparent">
                   {!stageUnlocked(draft, i) && <Lock className="h-3 w-3" />}
                   {s.name}
                   <span className={`num-mono rounded-full px-1.5 py-0.5 text-[10px] font-medium ${
@@ -6310,18 +6332,18 @@ function StageGatesDialog({
                 </TabsTrigger>
               );
             })}
+            <span aria-hidden="true" className="stage-tab-indicator absolute -bottom-px left-0 h-0.5 bg-primary" style={{ width: indicator.width, transform: `translateX(${indicator.left}px)` }} />
           </TabsList>
         </Tabs>
 
         <div className="overflow-hidden">
-          <div
-            key={activeStage}
-            className={cn(
-              "space-y-5",
-              slideDir === "forward" && "stage-panel-enter-forward",
-              slideDir === "backward" && "stage-panel-enter-backward",
-            )}
-          >
+          <div className="stage-swipe-track flex items-start" style={{ transform: `translateX(${(rtl ? 1 : -1) * activeStage * 100}%)` }}>
+            {draft.map((stage, panelIdx) => {
+              const completed = stageComplete(stage);
+              const stageEditable = panelIdx === activeStage && !readOnly && stageUnlocked(draft, panelIdx) && !completed && !completing;
+              const doneCount = stage.items.filter((item) => item.done).length;
+              return (
+          <div key={stage.name} role="tabpanel" aria-label={stage.name} aria-hidden={panelIdx !== activeStage} inert={panelIdx !== activeStage} className="min-w-0 w-full shrink-0 space-y-5">
             <div className="flex items-center gap-4 rounded-lg bg-secondary/30 px-4 py-3">
               <div className="min-w-0 flex-1">
                 <div className="flex items-baseline justify-between gap-3">
@@ -6342,7 +6364,7 @@ function StageGatesDialog({
               <div className="min-h-0 flex-1 divide-y divide-border overflow-y-auto">
                 {stage?.items.length === 0 && <p className="flex h-full items-center justify-center text-xs text-muted-foreground">No checklist items yet.</p>}
                 {stage?.items.map((item, ii) => {
-                  const flashed = recentChecked.includes(ii);
+                  const flashed = panelIdx === activeStage && recentChecked.includes(ii);
                   return (
                     <div key={ii} className={cn("flex h-14 items-center gap-3 px-4 transition-colors duration-200 hover:bg-secondary/20", flashed && "stage-item-flash")}>
                       <Checkbox
@@ -6405,6 +6427,9 @@ function StageGatesDialog({
                 </div>
               )}
             </div>
+          </div>
+              );
+            })}
           </div>
         </div>
 

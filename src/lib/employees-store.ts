@@ -74,6 +74,20 @@ export function addMeiCalendarExamples(employee: Employee): Employee {
   };
 }
 
+/** Demo trips that start after today so the Closure check can list trips as well as tasks. */
+const ERP_CLOSURE_TRIP_BY_EMPLOYEE: Record<string, EmployeeTrip> = {
+  "EMP-001": { id: "trip-erp-cutover-riyadh", country: "Saudi Arabia", city: "Riyadh", from: "2027-01-12", until: "2027-01-16", workFrom: "2027-01-13", workUntil: "2027-01-15", days: 5, ticketsCost: 1200, visaCost: 0, perDiemCost: 1500, project: "ERP System Upgrade", purpose: "Cutover readiness review", groupId: "erp-closure-riyadh" },
+  "EMP-003": { id: "trip-erp-cutover-dubai", country: "United Arab Emirates", city: "Dubai", from: "2027-02-09", until: "2027-02-13", workFrom: "2027-02-10", workUntil: "2027-02-12", days: 5, ticketsCost: 900, visaCost: 0, perDiemCost: 1200, project: "ERP System Upgrade", purpose: "Vendor integration workshop", groupId: "erp-closure-dubai" },
+};
+
+/** Upgrade only the ERP demo team's trip list; never reset existing employee edits. */
+export function addErpClosureTrips(employee: Employee): Employee {
+  const trip = ERP_CLOSURE_TRIP_BY_EMPLOYEE[employee.id];
+  if (!trip || !employee.demo) return employee;
+  if (employee.trips.some((t) => t.id === trip.id || (t.groupId ?? t.id) === trip.groupId)) return employee;
+  return { ...employee, trips: [...employee.trips, trip] };
+}
+
 const initialEmployees: Employee[] = resources.map((r, i) => {
   const allocations: EmployeeAllocation[] = (seedAllocs[i] ?? []).map(([ref, percent, from, until, task], j) => ({ id: `seed-${i}-${j}`, project: projects.find((p) => p.id === ref)?.name ?? ref, role: r.role, percent, from, until, task }));
   const names = Array.from(new Set(allocations.map((a) => a.project)));
@@ -114,6 +128,7 @@ POOL_ROLES.forEach(([role, dept], ri) => {
     initialEmployees.push({ id: `EMP-${String(i + 1).padStart(3, "0")}`, name, role, seniority: SENIORITY_LEVELS[(n + ri) % SENIORITY_LEVELS.length], dept, email: `${name.toLowerCase().replace(/\s+/g, ".")}${n}@company.com`, salary: 9000 + (n % 6) * 1000, capacity: DEFAULT_MONTHLY_CAPACITY, util: currentUtilization(allocations), employmentTypeId: types[n % 3]?.id ?? "ET-1", joinedOn: `${2019 + n % 6}-0${(n % 9) + 1}-10`, projects: allocations.map((a) => a.project), tasks: [], allocations, leave: [], trips: [], monthly: {}, vacationEntitlement: 24, demo: true, employeeNumber: String(7300000 + n * 37), active: true, shortName: name.split(" ")[0], gender: n % 2 ? "Male" : "Female", tags: [] });
   }
 });
+initialEmployees.forEach((employee, i) => { initialEmployees[i] = addErpClosureTrips(employee); });
 const SENIORITY_SHORT: Record<string, string> = { Junior: "Jr", Mid: "Mid", Senior: "Sr", Lead: "Lead" };
 /** Compact "Sr PM" style title: seniority abbreviation + role initials. */
 export function employeeShortTitle(e: Pick<Employee, "role" | "seniority">): string {
@@ -121,7 +136,7 @@ export function employeeShortTitle(e: Pick<Employee, "role" | "seniority">): str
   const role = words.length > 1 ? words.map((w) => (/^[A-Z]{2,}$/.test(w) ? w : w[0].toUpperCase())).join("") : e.role;
   return [e.seniority ? SENIORITY_SHORT[e.seniority] ?? e.seniority : "", role].filter(Boolean).join(" ");
 }
-const defaults = { employees: initialEmployees, employmentTypes: types, demoCalendarExamplesVersion: 2 };
+const defaults = { employees: initialEmployees, employmentTypes: types, demoCalendarExamplesVersion: 3 };
 /** Demo seed rows, kept exported so tests can assert against them. */
 export const SEED_EMPLOYEES = initialEmployees;
 let state = defaults;
@@ -136,6 +151,7 @@ const listeners = new Set<() => void>();
 // v11: employees carry a seniority level (Junior / Mid / Senior / Lead).
 // v13: ~100 demo employees across 12 specialisms.
 // v12: five demo Frontend Developers for the multi-person request example.
+// demo examples v3: ERP demo team carries a future-dated trip so the Closure check lists trips as well as tasks.
 const storageKey = "pmo.employees.v13";
 function load() {
   if (loaded || typeof window === "undefined") return;
@@ -146,6 +162,10 @@ function load() {
       state = saved;
       if ((saved.demoCalendarExamplesVersion ?? 0) < 2) {
         state = { ...state, demoCalendarExamplesVersion: 2, employees: state.employees.map(addMeiCalendarExamples) };
+        window.localStorage.setItem(storageKey, JSON.stringify(state));
+      }
+      if ((saved.demoCalendarExamplesVersion ?? 0) < 3) {
+        state = { ...state, demoCalendarExamplesVersion: 3, employees: state.employees.map(addErpClosureTrips) };
         window.localStorage.setItem(storageKey, JSON.stringify(state));
       }
     }

@@ -1,3 +1,8 @@
+## 2026-12-07 — Closure popup shows trips and tasks
+- ERP demo team now carries two future-dated project trips (Riyadh 12–16 Jan 2027, Dubai 9–13 Feb 2027) so the Closure unresolved-items popup lists trips as well as tasks; added through a one-time demo upgrade marker (v3) with stable trip ids, never by resetting the employee store.
+- The popup now shows the short trips list above the long task list, so both sections are visible without scrolling.
+- Tests: `src/lib/erp-closure-trips.test.ts` asserts both trips start after today and the upgrade runs once without touching other employees.
+
 ## 2026-12-07 — Closure stage checks
 ## 2026-12-07 — Stage gates closure demo
 - ERP System Upgrade demo opens Stage Gates at Closure (earlier stages complete) so the unresolved-items popup can be shown.

@@ -6572,19 +6572,6 @@ function StageGatesPage({
         onConfirm={() => completeCurrentStage(true)}
       >
         <div className="max-h-[320px] space-y-4 overflow-y-auto text-start">
-          {!!unresolved?.openTasks.length && (
-            <div>
-              <p className="mb-2 text-sm font-medium text-foreground">{unresolved.openTasks.length} {unresolved.openTasks.length === 1 ? "task is" : "tasks are"} not completed.</p>
-              <ul className="divide-y divide-border rounded-lg border border-border">
-                {unresolved.openTasks.map((t, i) => (
-                  <li key={i} className="px-3 py-2">
-                    <div className="truncate text-sm text-foreground">{t.name}</div>
-                    <div className="text-xs text-muted-foreground">{formatDateWithYear(t.startDate)} → {formatDateWithYear(t.endDate)} · {t.assignee || "Unassigned"}</div>
-                  </li>
-                ))}
-              </ul>
-            </div>
-          )}
           {!!unresolved?.futureTrips.length && (
             <div>
               <p className="mb-2 text-sm font-medium text-foreground">{unresolved.futureTrips.length} {unresolved.futureTrips.length === 1 ? "trip is" : "trips are"} planned for future dates.</p>
@@ -6593,6 +6580,19 @@ function StageGatesPage({
                   <li key={t.key} className="px-3 py-2">
                     <div className="truncate text-sm text-foreground">{t.city}, {t.country}</div>
                     <div className="text-xs text-muted-foreground">{formatDateWithYear(t.from)} → {formatDateWithYear(t.until)}</div>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
+          {!!unresolved?.openTasks.length && (
+            <div>
+              <p className="mb-2 text-sm font-medium text-foreground">{unresolved.openTasks.length} {unresolved.openTasks.length === 1 ? "task is" : "tasks are"} not completed.</p>
+              <ul className="divide-y divide-border rounded-lg border border-border">
+                {unresolved.openTasks.map((t, i) => (
+                  <li key={i} className="px-3 py-2">
+                    <div className="truncate text-sm text-foreground">{t.name}</div>
+                    <div className="text-xs text-muted-foreground">{formatDateWithYear(t.startDate)} → {formatDateWithYear(t.endDate)} · {t.assignee || "Unassigned"}</div>
                   </li>
                 ))}
               </ul>

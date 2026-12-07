@@ -6240,6 +6240,7 @@ function StageGatesPage({
   initialStage: number;
   readOnly: boolean;
 }) {
+  const { enabled: emptyPreview } = useEmptyPreview();
   const [draft, setDraft] = useState<GateStage[]>(gateData);
   const [activeStage, setActiveStage] = useState(initialStage);
   const [newTask, setNewTask] = useState("");
@@ -6457,8 +6458,12 @@ function StageGatesPage({
 
             <div className="flex h-[509px] flex-col overflow-hidden rounded-lg border border-border">
               <div className="min-h-0 flex-1 divide-y divide-border overflow-y-auto">
-                {stage?.items.length === 0 && <p className="flex h-full items-center justify-center text-xs text-muted-foreground">No checklist items yet.</p>}
-                {stage?.items.map((item, ii) => {
+                {(stage?.items.length === 0 || emptyPreview) && (
+                  <EmptyRegion id={stageEditable ? "project-stage-gate-items" : "project-stage-gate-items-locked"} force className="h-full border-0 bg-transparent">
+                    {null}
+                  </EmptyRegion>
+                )}
+                {!emptyPreview && stage?.items.map((item, ii) => {
                   const flashed = panelIdx === activeStage && recentChecked.includes(ii);
                   return (
                     <div key={ii} className={cn("flex h-14 items-center gap-3 px-4 transition-colors duration-200 hover:bg-secondary/20", flashed && "stage-item-flash")}>

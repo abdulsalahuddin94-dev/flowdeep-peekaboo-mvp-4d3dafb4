@@ -18,7 +18,8 @@ export function currentStageIndex(stages: GateStageLike[]): number {
 }
 
 /** Bulk-check and commit the current stage; locked, empty and completed stages stay unchanged. */
-export function completeGateStage<T extends GateStageLike>(stages: T[], idx: number): T[] {
+export function completeGateStage<T extends GateStageLike>(stages: T[], idx: number, confirmed = false): T[] {
+  if (!confirmed) return stages;
   const stage = stages[idx];
   if (!stage || stage.items.length === 0 || stageComplete(stage) || !stageUnlocked(stages, idx)) return stages;
   return stages.map((s, i) => (i === idx

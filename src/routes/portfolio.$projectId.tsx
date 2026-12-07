@@ -105,7 +105,22 @@ const TABS = [
 ];
 /** Tabs covered by the baseline — the only ones shown while in Change Plan. */
 const FOCUS_TABS = ["Basic info", "Project Schedule", "Cost Breakdown", "Revenue Breakdown"];
-const T = { en: { basicInfo: "Basic info" }, ar: { basicInfo: "البيانات الأساسية" } };
+const T = {
+  en: {
+    basicInfo: "Basic info",
+    completeStageTitle: "Complete this stage?",
+    completeStageDescription: "All remaining checklist items will be checked and saved. This stage will become read-only, and the next stage will unlock if available.",
+    cancelCompletion: "Cancel",
+    confirmCompletion: "Complete stage",
+  },
+  ar: {
+    basicInfo: "البيانات الأساسية",
+    completeStageTitle: "إكمال هذه المرحلة؟",
+    completeStageDescription: "سيتم تعليم جميع بنود القائمة المتبقية وحفظها. ستصبح هذه المرحلة للعرض فقط، وستُفتح المرحلة التالية إن وجدت.",
+    cancelCompletion: "إلغاء",
+    confirmCompletion: "إكمال المرحلة",
+  },
+};
 /** In-memory plan state per project, so it survives visits to Approvals / Edit project. */
 import { PLAN_CACHE } from "@/lib/plan-cache";
 import { ProjectTripsTab } from "@/components/ProjectTripsTab";
@@ -6178,6 +6193,7 @@ function StageGatesDialog({
   const [editText, setEditText] = useState("");
   const [pendingDelete, setPendingDelete] = useState<{ stageIdx: number; itemIdx: number; stageName: string; task: string } | null>(null);
   const [completing, setCompleting] = useState(false);
+  const [confirmCompletion, setConfirmCompletion] = useState(false);
   const [recentChecked, setRecentChecked] = useState<number[]>([]);
   const tabsRef = useRef<HTMLDivElement>(null);
   const [indicator, setIndicator] = useState({ left: 0, width: 0 });
@@ -6200,6 +6216,7 @@ function StageGatesDialog({
       setNewTask("");
       setNewAssignee("");
       setPendingDelete(null);
+      setConfirmCompletion(false);
       setCompleting(false);
       setRecentChecked([]);
 
@@ -6262,10 +6279,11 @@ function StageGatesDialog({
     toast.done("Stage gate checklist", "updated");
   }
   function completeCurrentStage() {
-    if (completing) return;
+    if (!confirmCompletion || !canComplete) return;
+    setConfirmCompletion(false);
     const targetStage = activeStage;
     const current = draft[targetStage];
-    const finalStages = completeGateStage(draft, targetStage);
+    const finalStages = completeGateStage(draft, targetStage, true);
     if (!current || finalStages === draft) return;
 
     const uncheckedIndices = current.items.map((it, idx) => (it.done ? -1 : idx)).filter((idx) => idx >= 0);
@@ -6438,7 +6456,7 @@ function StageGatesDialog({
             <Button variant="secondary" onClick={() => onOpenChange(false)}>Close</Button>
           ) : (
             <>
-              <Button variant="secondary" disabled={!canComplete} onClick={completeCurrentStage}>
+              <Button variant="secondary" disabled={!canComplete} onClick={() => setConfirmCompletion(true)}>
                 <CheckCircle2 className="h-4 w-4" />
                 Complete Stage
               </Button>
@@ -6447,6 +6465,16 @@ function StageGatesDialog({
           )}
         </DialogFooter>
       </DialogContent>
+      <ConfirmDialog
+        open={confirmCompletion}
+        onOpenChange={setConfirmCompletion}
+        tone="warning"
+        title={T[rtl ? "ar" : "en"].completeStageTitle}
+        description={T[rtl ? "ar" : "en"].completeStageDescription}
+        cancelLabel={T[rtl ? "ar" : "en"].cancelCompletion}
+        confirmLabel={T[rtl ? "ar" : "en"].confirmCompletion}
+        onConfirm={completeCurrentStage}
+      />
       <ConfirmDeleteDialog
         label={pendingDelete?.task}
         onCancel={() => setPendingDelete(null)}

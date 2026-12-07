@@ -6,7 +6,7 @@ import { computePlannedProgress } from "@/components/ProjectSchedule";
 import { Progress } from "@/components/ui/progress";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Calendar, AlertTriangle, ShieldAlert } from "@/lib/icons";
+import { Calendar, AlertTriangle, ShieldAlert, ArrowUpRight } from "@/lib/icons";
 import { formatDateWithYear } from "@/lib/date-format";
 import { cn } from "@/lib/utils";
 import { money } from "@/lib/money";
@@ -110,8 +110,10 @@ export function ProjectOverviewHeader({
             variant="ghost"
             data-ds-size="auto"
             onClick={onStageGateClick}
-            className="group h-16 justify-center rounded-lg bg-[var(--field-bg-filled)] px-4 text-left hover:bg-[var(--field-bg-filled)]/80"
+            className="group relative h-16 justify-center rounded-lg bg-[var(--field-bg-filled)] px-4 text-left hover:bg-[var(--field-bg-filled)]/80"
           >
+            {/* Corner arrow: this card opens the Stage Gates page. */}
+            <ArrowUpRight size={13} aria-hidden="true" className="absolute right-2 top-2 text-muted-foreground transition-colors group-hover:text-accent" />
             <div className="flex w-full min-w-0 flex-col gap-1.5">
               <div className="text-xs font-normal text-muted-foreground">Stage Gate</div>
               <div className="flex items-center gap-3">

@@ -1,3 +1,8 @@
+## 2026-12-07 — Stage Gate cards open-page arrow
+- The compact "Stage Gate" stat card and the "Stage Gates" overview card now carry a 45-degree up-right arrow in their top-right corner so both read as opening the Stage Gates page.
+- `ArrowUpRight` now maps to the Solar `arrow-right-up` glyph (diagonal) instead of the Iconsax vertical arrow, matching its "opens a page" meaning everywhere it is used.
+- Clicking the Stage Gates card (body or corner arrow) opens the Stage Gates page at the current stage; "Complete stage" still opens the clicked stage only.
+
 ## 2026-12-07 — Stage Gates checklist empty state
 - Stage Gates page shows the shared empty state inside the checklist area when a stage has no items, and in wand empty preview.
 

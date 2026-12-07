@@ -1095,8 +1095,10 @@ function ProjectDetail() {
             variant="ghost"
             data-ds-size="auto"
             onClick={() => openStageGates()}
-            className="group h-16 justify-center rounded-lg bg-[var(--field-bg-filled)] px-4 text-left hover:bg-[var(--field-bg-filled)]/80"
+            className="group relative h-16 justify-center rounded-lg bg-[var(--field-bg-filled)] px-4 text-left hover:bg-[var(--field-bg-filled)]/80"
           >
+            {/* Corner arrow: this card opens the Stage Gates page. */}
+            <ArrowUpRight size={13} aria-hidden="true" className="absolute right-2 top-2 text-muted-foreground transition-colors group-hover:text-accent" />
             <div className="flex w-full min-w-0 flex-col gap-1.5">
               <div className="text-xs font-normal text-muted-foreground">Stage Gate</div>
               <div className="flex items-center gap-3">
@@ -2015,7 +2017,7 @@ function HealthDonutCard({
 function OverviewTab({
   project, isNew, gateData, onCompleteStage, onRiskSelect, cost, revenue, schedule,
 }: {
-  project: typeof projects[number]; isNew: boolean; gateData: GateStage[]; onCompleteStage: (idx: number) => void; onRiskSelect: (riskId: string) => void;
+  project: typeof projects[number]; isNew: boolean; gateData: GateStage[]; onCompleteStage: (idx?: number) => void; onRiskSelect: (riskId: string) => void;
   cost: CostEntry[]; revenue: RevEntry[]; schedule: Milestone[];
 }) {
   const cashEvents = useMemo(() => projectCashEvents(cost, revenue, schedule, new Date().toISOString().slice(0, 10)), [cost, revenue, schedule]);
@@ -2157,8 +2159,17 @@ function OverviewTab({
             ) : <p className="text-sm text-muted-foreground">No risks logged for this project.</p>}
           </EmptyRegion>
         </div>
-        <div className="glass-card p-5">
-          <div className="label-eyebrow mb-4">Stage Gates</div>
+        <div className="glass-card relative cursor-pointer p-5" onClick={() => onCompleteStage()}>
+          <div className="label-eyebrow mb-4 pr-7">Stage Gates</div>
+          {/* Corner arrow: this card opens the Stage Gates page. */}
+          <button
+            type="button"
+            aria-label="Open stage gates"
+            onClick={(e) => { e.stopPropagation(); onCompleteStage(); }}
+            className="absolute right-2 top-2 flex h-7 w-7 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-accent/10 hover:text-accent focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring"
+          >
+            <ArrowUpRight size={14} aria-hidden="true" />
+          </button>
           <EmptyRegion id="project-overview-gates" variant="card" force={isNew} className="min-h-[264px]">
             <ul className="space-y-4">
               {stages.map((s, i) => {
@@ -2184,7 +2195,7 @@ function OverviewTab({
                         {s.done && <span className="ml-2 rounded-full border border-rag-green/40 bg-rag-green/10 px-2 py-0.5 text-[10px] font-medium text-rag-green">Done</span>}
                       </span>
                       {current && (
-                        <button type="button" onClick={() => onCompleteStage(i)} className="mr-2 inline-flex items-center gap-1 rounded-sm text-xs font-medium text-accent underline-offset-4 hover:underline focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring">
+                        <button type="button" onClick={(e) => { e.stopPropagation(); onCompleteStage(i); }} className="mr-2 inline-flex items-center gap-1 rounded-sm text-xs font-medium text-accent underline-offset-4 hover:underline focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring">
                           Complete stage <ChevronRight className="h-3.5 w-3.5 rtl:rotate-180" />
                         </button>
                       )}

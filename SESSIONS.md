@@ -1,3 +1,9 @@
+## 2026-12-07 — Stage Gates composer and Save deletion confirmation
+- Moved the checklist/assignee composer above the list. Edit loads both fields there; the plus becomes a checkmark that applies changes to the original row. Rows display the assignee as secondary text.
+- Delete now removes the draft row immediately without a popup. Save asks for confirmation with the deleted-item count only; Cancel leaves the draft unsaved. Successful saving resets the count.
+- Kept completed/locked stage protections, fixed checklist height and existing stage completion flow.
+- Verification: 11 Stage Gates tests passed; browser checked name/assignee editing, immediate two-row deletion, count-only Save prompt, Cancel preserving the unsaved draft, confirmed Save read-back after project navigation, and a later edit saving without a stale deletion prompt. No runtime errors; preview build OK.
+
 ## 2026-12-07 — Stage Gate cards open-page arrow
 - The compact "Stage Gate" stat card and the "Stage Gates" overview card now carry a 45-degree up-right arrow in their top-right corner so both read as opening the Stage Gates page.
 - `ArrowUpRight` now maps to the Solar `arrow-right-up` glyph (diagonal) instead of the Iconsax vertical arrow, matching its "opens a page" meaning everywhere it is used.

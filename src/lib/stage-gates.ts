@@ -1,6 +1,16 @@
 export type GateItemLike = { done: boolean };
 export type GateStageLike = { items: GateItemLike[]; completed: boolean };
 
+export function editGateChecklistItem<T extends { task: string; role: string }>(items: T[], idx: number, task: string, role: string): T[] {
+  if (!task.trim()) return items;
+  return items.map((item, i) => i === idx ? { ...item, task: task.trim(), role } : item);
+}
+
+export function deleteGateChecklistItem<T>(items: T[], idx: number, deletedCount: number) {
+  if (idx < 0 || idx >= items.length) return { items, deletedCount };
+  return { items: items.filter((_, i) => i !== idx), deletedCount: deletedCount + 1 };
+}
+
 /** A stage is complete only after Complete Stage commits it with every item checked. */
 export function stageComplete(s: GateStageLike | undefined): boolean {
   return !!s && s.completed && s.items.length > 0 && s.items.every((i) => i.done);

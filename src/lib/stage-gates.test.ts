@@ -1,6 +1,30 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { completeGateStage, currentStageIndex, stageComplete, stageUnlocked , closureIssues } from "./stage-gates";
+import { completeGateStage, currentStageIndex, stageComplete, stageUnlocked, closureIssues, editGateChecklistItem, deleteGateChecklistItem } from "./stage-gates";
+
+test("composer edit updates the checklist name and assignee together, preserving completion", () => {
+  const items = [{ task: "Original", role: "John Smith", done: true }, { task: "Other", role: "", done: false }];
+  const edited = editGateChecklistItem(items, 0, " Updated item ", "Laila Hassan");
+  assert.deepEqual(edited[0], { task: "Updated item", role: "Laila Hassan", done: true });
+  assert.equal(edited[1], items[1]);
+  assert.equal(items[0]?.task, "Original");
+});
+
+test("delete removes draft rows immediately and accumulates the count for Save", () => {
+  const original = ["First", "Second", "Third"];
+  const first = deleteGateChecklistItem(original, 0, 0);
+  assert.deepEqual(first.items, ["Second", "Third"]);
+  assert.equal(first.deletedCount, 1);
+  const second = deleteGateChecklistItem(first.items, 1, first.deletedCount);
+  assert.deepEqual(second.items, ["Second"]);
+  assert.equal(second.deletedCount, 2);
+  assert.deepEqual(original, ["First", "Second", "Third"]);
+});
+
+test("invalid deletion does not inflate the Save confirmation count", () => {
+  const items = ["One"];
+  assert.deepEqual(deleteGateChecklistItem(items, 1, 0), { items, deletedCount: 0 });
+});
 
 const s = (completed: boolean, ...d: boolean[]) => ({ completed, items: d.map((done) => ({ done })) });
 

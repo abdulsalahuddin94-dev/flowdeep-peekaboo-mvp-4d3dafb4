@@ -1,6 +1,26 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { completeGateStage, currentStageIndex, stageComplete, stageUnlocked, closureIssues, editGateChecklistItem, deleteGateChecklistItem } from "./stage-gates";
+import { completeGateStage, currentStageIndex, stageComplete, stageUnlocked, closureIssues, editGateChecklistItem, deleteGateChecklistItem, canCompleteSavedGate } from "./stage-gates";
+
+test("Complete stage is disabled after an edit and enabled after Save", () => {
+  const saved = [{ task: "Original", role: "John Smith", done: false }];
+  const draft = editGateChecklistItem(saved, 0, "Updated", "Laila Hassan");
+  assert.equal(canCompleteSavedGate(true, draft.length, JSON.stringify(draft) !== JSON.stringify(saved)), false);
+  assert.equal(canCompleteSavedGate(true, draft.length, false), true);
+});
+
+test("Complete stage is disabled after deletion until the deletion is saved", () => {
+  const saved = ["First", "Second"];
+  const draft = deleteGateChecklistItem(saved, 0, 0).items;
+  assert.equal(canCompleteSavedGate(true, draft.length, JSON.stringify(draft) !== JSON.stringify(saved)), false);
+  assert.equal(canCompleteSavedGate(true, draft.length, false), true);
+});
+
+test("in-progress composer changes, empty and read-only stages cannot complete", () => {
+  assert.equal(canCompleteSavedGate(true, 2, true), false);
+  assert.equal(canCompleteSavedGate(true, 0, false), false);
+  assert.equal(canCompleteSavedGate(false, 2, false), false);
+});
 
 test("composer edit updates the checklist name and assignee together, preserving completion", () => {
   const items = [{ task: "Original", role: "John Smith", done: true }, { task: "Other", role: "", done: false }];

@@ -1,6 +1,10 @@
 export type GateItemLike = { done: boolean };
 export type GateStageLike = { items: GateItemLike[]; completed: boolean };
 
+export function canCompleteSavedGate(editable: boolean, itemCount: number, unsavedChanges: boolean): boolean {
+  return editable && itemCount > 0 && !unsavedChanges;
+}
+
 export function editGateChecklistItem<T extends { task: string; role: string }>(items: T[], idx: number, task: string, role: string): T[] {
   if (!task.trim()) return items;
   return items.map((item, i) => i === idx ? { ...item, task: task.trim(), role } : item);

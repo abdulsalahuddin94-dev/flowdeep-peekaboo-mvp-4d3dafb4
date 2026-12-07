@@ -1,3 +1,8 @@
+## 2026-12-07 — Stage Gates saved-only completion and row actions
+- Complete stage is text-only and disabled while checklist changes or composer edits are unsaved; saved edits/deletions re-enable it subject to existing stage rules.
+- Row edit/delete actions use circular dark surfaces with pencil and red trash icons, matching the supplied reference. Person names are prefixed with Assignee (EN/AR).
+- Verified 14 tests and browser edit/delete → disabled completion → Save → enabled completion; cancelling deletion confirmation keeps completion disabled. Completion popup opens after confirmed Save; no runtime errors and preview build OK.
+
 ## 2026-12-07 — Stage Gates composer and Save deletion confirmation
 - Moved the checklist/assignee composer above the list. Edit loads both fields there; the plus becomes a checkmark that applies changes to the original row. Rows display the assignee as secondary text.
 - Delete now removes the draft row immediately without a popup. Save asks for confirmation with the deleted-item count only; Cancel leaves the draft unsaved. Successful saving resets the count.

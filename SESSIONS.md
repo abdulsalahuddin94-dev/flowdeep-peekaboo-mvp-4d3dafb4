@@ -1,3 +1,9 @@
+## 2026-12-07 — Plain check mark system-wide, checklist composer without cancel
+- `Check` / `CheckCircle2` now render a bare checkmark (lucide `Check`, stroke 2.25) instead of the Iconsax tick-in-circle, so no check is drawn inside a ring anywhere: approve/fulfill/confirm buttons, badges, the success toast mark and the confirm-dialog success tone.
+- Stage Gates checklist composer: removed the cross cancel button — an open edit is applied with the check button only (Escape still resets the composer).
+- Removed check-in-circle discs: project Health mark, Overview stage stepper, approver marker, project-form setup checklist dot and business-case step dots now show the plain mark.
+- Verified in browser: the edit row has no cancel button and its apply button holds a bare check; edited text reads back in the list; the success toast leads with a plain check; `/`, `/resources`, `/change-requests`, `/organization`, project overview and Stage Gates render zero tick-in-circle marks; no runtime errors, build OK.
+
 ## 2026-12-07 — Stage Gates saved-only completion and row actions
 - Complete stage is text-only and disabled while checklist changes or composer edits are unsaved; saved edits/deletions re-enable it subject to existing stage rules.
 - Row edit/delete actions use circular dark surfaces with pencil and red trash icons, matching the supplied reference. Person names are prefixed with Assignee (EN/AR).

@@ -118,7 +118,6 @@ const T = {
     checklistPlaceholder: "Add checklist item…",
     assignChecklistItem: "Assign",
     applyChecklistEdit: "Apply checklist changes",
-    cancelChecklistEdit: "Cancel item edit",
     editGateItem: "Edit item",
     deleteGateItem: "Delete item",
     saveChecklistTitle: "Save checklist changes?",
@@ -137,7 +136,6 @@ const T = {
     checklistPlaceholder: "إضافة بند للقائمة…",
     assignChecklistItem: "تعيين مسؤول",
     applyChecklistEdit: "تطبيق تعديلات البند",
-    cancelChecklistEdit: "إلغاء تعديل البند",
     editGateItem: "تعديل البند",
     deleteGateItem: "حذف البند",
     saveChecklistTitle: "حفظ تغييرات القائمة؟",
@@ -1902,9 +1900,9 @@ function CharterTab({ project }: { project: typeof projects[number] }) {
                 </div>
                 <div className="flex items-center gap-2 text-xs">
                   <span className="text-muted-foreground">{formatDateWithYear(a.date)}</span>
-                  <span className={`h-5 w-5 flex items-center justify-center rounded-full text-[10px] font-bold ${
-                    a.done ? "bg-rag-green/10 text-rag-green" : "bg-rag-amber/10 text-rag-amber"
-                  }`}>{a.done ? "✓" : "…"}</span>
+                  <span className={`flex h-5 w-5 items-center justify-center text-[10px] font-bold ${
+                    a.done ? "text-rag-green" : "rounded-full bg-rag-amber/10 text-rag-amber"
+                  }`}>{a.done ? <Check className="h-3.5 w-3.5" /> : "…"}</span>
                 </div>
               </div>
             ))}
@@ -2103,8 +2101,8 @@ function OverviewTab({
             <div className="label-eyebrow mb-4">Project Health</div>
             <EmptyRegion id="project-overview-health" variant="card" force={isNew} className="min-h-[144px]">
               <div className="flex items-start gap-3">
-                <div className={`flex h-10 w-10 items-center justify-center rounded-full ${r.bg} ring-2 ${r.ring}`}>
-                  <span className={`text-lg ${r.text}`}>✓</span>
+                <div className="flex h-10 w-10 items-center justify-center">
+                  <Check className={cn("h-6 w-6", r.text)} />
                 </div>
                 <div>
                   <div className={`text-base font-medium ${r.text}`}>{r.label}</div>
@@ -2206,13 +2204,13 @@ function OverviewTab({
                     <div className="flex items-center gap-3">
                       <div
                         className={cn(
-                          "flex h-8 w-8 shrink-0 items-center justify-center rounded-full",
-                          s.done && "bg-rag-green text-background",
-                          current && "border-2 border-accent bg-accent/15 text-accent",
-                          !s.done && !current && "border border-border bg-secondary/40 text-muted-foreground",
+                          "flex h-8 w-8 shrink-0 items-center justify-center",
+                          s.done ? "text-rag-green"
+                            : current ? "rounded-full border-2 border-accent bg-accent/15 text-accent"
+                            : "rounded-full border border-border bg-secondary/40 text-muted-foreground",
                         )}
                       >
-                        {s.done ? <span className="text-sm font-semibold">✓</span> : <span className="num-mono text-xs font-medium">{s.n}</span>}
+                        {s.done ? <Check className="h-5 w-5" /> : <span className="num-mono text-xs font-medium">{s.n}</span>}
                       </div>
                       <span className={cn("flex-1 text-sm", s.done && "text-foreground", current && "font-medium text-accent", !s.done && !current && "text-muted-foreground")}>
                         {s.name}
@@ -6523,13 +6521,8 @@ function StageGatesPage({
                   <div className="w-[180px] shrink-0 [&>button]:mt-0">
                     <EmployeeSingleSelect value={newAssignee} placeholder={text.assignChecklistItem} onChange={setNewAssignee} />
                   </div>
-                  {editIdx !== null && (
-                    <Button size="icon" variant="ghost" aria-label={text.cancelChecklistEdit} onClick={resetComposer}>
-                      <X className="h-4 w-4" />
-                    </Button>
-                  )}
                   <Button size="icon" className="shrink-0" variant="primary" aria-label={editIdx === null ? text.addChecklistItem : text.applyChecklistEdit} onClick={addItem} disabled={!newTask.trim()}>
-                    {editIdx === null ? <Plus className="h-4 w-4" /> : <CheckCircle2 className="h-4 w-4" />}
+                    {editIdx === null ? <Plus className="h-4 w-4" /> : <Check className="h-4 w-4" />}
                   </Button>
                 </div>
               )}

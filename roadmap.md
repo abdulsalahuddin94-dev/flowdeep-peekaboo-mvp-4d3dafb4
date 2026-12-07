@@ -130,3 +130,4 @@
 - [x] Empty states: make the topbar wand toggle show an empty state on every page that has none yet (Utilization Heatmap, Financials overview, Portfolio search, Project Team tabs); verify in the browser and log.
 - [x] Utilization Heatmap: add an "Over Allocated" example for an employee with zero capacity (assigned hours but no available capacity); verify and log.
 - [x] Utilization Heatmap: recolor buckets — under 100% yellow #FFBC1C, exactly 100% green #007D6C, over 100% red #C7222E; update legend and verify.
+- [x] Checklist composer: drop the cross cancel button (apply with the check only) and replace every tick-in-circle with a plain check mark; verify and log.

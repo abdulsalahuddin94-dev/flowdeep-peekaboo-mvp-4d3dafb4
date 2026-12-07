@@ -453,10 +453,10 @@ export function ProjectFormPage({ project, embedded = false }: { project?: Proje
                   {checklist.map((c) => (
                     <li key={c.label} className="flex items-center gap-2 text-xs">
                       <span className={cn(
-                        "flex h-4 w-4 shrink-0 items-center justify-center rounded-full",
-                        c.done ? "bg-rag-green/20 text-rag-green" : "border border-border",
+                        "flex h-4 w-4 shrink-0 items-center justify-center",
+                        c.done ? "text-rag-green" : "rounded-full border border-border",
                       )}>
-                        {c.done && <Check className="h-2.5 w-2.5" />}
+                        {c.done && <Check className="h-3.5 w-3.5" />}
                       </span>
                       <span className={c.done ? "text-foreground" : "text-muted-foreground"}>{c.label}</span>
                     </li>

@@ -88,13 +88,13 @@ export function NewBusinessCaseFlow({ open, onOpenChange }: { open: boolean; onO
                       >
                         <span
                           className={cn(
-                            "flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-[10px]",
-                            done ? "bg-accent text-accent-foreground"
-                              : active ? "bg-accent/20 text-accent ring-1 ring-accent/50"
-                              : "border border-border bg-secondary/40",
+                            "flex h-6 w-6 shrink-0 items-center justify-center text-[10px]",
+                            done ? "text-accent"
+                              : active ? "rounded-full bg-accent/20 text-accent ring-1 ring-accent/50"
+                              : "rounded-full border border-border bg-secondary/40",
                           )}
                         >
-                          {done ? <Check className="h-3 w-3" /> : <Icon className="h-3 w-3" />}
+                          {done ? <Check className="h-4 w-4" /> : <Icon className="h-3 w-3" />}
                         </span>
                         <span className={cn(active && "font-medium")}>{s.label}</span>
                       </button>

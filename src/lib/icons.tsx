@@ -80,8 +80,16 @@ export const NavMeetings = solar("calendar-minimalistic");
 export const CalendarDays = sax("Calendar");
 export const CalendarIcon = CalendarDays;
 export const Calendar = CalendarDays;
-export const Check = sax("TickCircle");
-export const CheckCircle2 = sax("TickCircle");
+/**
+ * Plain checkmark — no circle. The system's only done/confirm/apply mark;
+ * a check must never be drawn inside a ring anywhere in the app.
+ */
+export const Check = ({ strokeWidth = 2.25, isActive: _isActive, ...rest }: IconProps) => (
+  <LucideCheck strokeWidth={Number(strokeWidth)} {...(rest as Record<string, unknown>)} />
+);
+Check.displayName = "PlainCheck";
+/** Legacy name kept as an alias so every existing call site renders the plain mark. */
+export const CheckCircle2 = Check;
 export const Info = sax("InfoCircle");
 export const CheckSquare = sax("TickSquare");
 export const ChevronDown = sax("ArrowDown2");

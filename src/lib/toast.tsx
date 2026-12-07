@@ -4,17 +4,28 @@
  * Drop-in replacement for `import { toast } from "sonner"`.
  */
 import { toast as sonnerToast, type ExternalToast } from "sonner";
-import { InfoCircle, TickCircle, Warning2, CloseCircle } from "iconsax-react";
-import { X } from "@/lib/icons";
+import { InfoCircle, Warning2, CloseCircle } from "iconsax-react";
+import { Check, X } from "@/lib/icons";
 import type { ReactNode } from "react";
 
 type Kind = "info" | "success" | "warning" | "error";
 
-const KINDS: Record<Kind, { label: string; Icon: typeof InfoCircle; bg: string; border: string; title: string; subtitle: string }> = {
-  info:    { label: "Information", Icon: InfoCircle,   bg: "var(--toast-info-bg)",    border: "var(--toast-info-border)",    title: "var(--toast-info-title)",    subtitle: "var(--toast-info-subtitle)" },
-  success: { label: "Success",     Icon: TickCircle,   bg: "var(--toast-success-bg)", border: "var(--toast-success-border)", title: "var(--toast-success-title)",    subtitle: "var(--toast-success-subtitle)" },
-  warning: { label: "Warning",     Icon: Warning2,     bg: "var(--toast-warning-bg)", border: "var(--toast-warning-border)", title: "var(--toast-warning-title)",    subtitle: "var(--toast-warning-subtitle)" },
-  error:   { label: "Error",       Icon: CloseCircle,  bg: "var(--toast-error-bg)",   border: "var(--toast-error-border)",   title: "var(--toast-error-title)",    subtitle: "var(--toast-error-subtitle)" },
+type ToastIconProps = { size?: number; color?: string; className?: string };
+
+/**
+ * One prop shape for every toast mark. Success uses the plain tick: a check is
+ * never drawn inside a circle in this system.
+ */
+const InfoIcon = (p: ToastIconProps) => <InfoCircle variant="Outline" {...p} />;
+const SuccessIcon = (p: ToastIconProps) => <Check {...p} />;
+const WarningIcon = (p: ToastIconProps) => <Warning2 variant="Outline" {...p} />;
+const ErrorIcon = (p: ToastIconProps) => <CloseCircle variant="Outline" {...p} />;
+
+const KINDS: Record<Kind, { label: string; Icon: (p: ToastIconProps) => ReactNode; bg: string; border: string; title: string; subtitle: string }> = {
+  info:    { label: "Information", Icon: InfoIcon,    bg: "var(--toast-info-bg)",    border: "var(--toast-info-border)",    title: "var(--toast-info-title)",    subtitle: "var(--toast-info-subtitle)" },
+  success: { label: "Success",     Icon: SuccessIcon, bg: "var(--toast-success-bg)", border: "var(--toast-success-border)", title: "var(--toast-success-title)",    subtitle: "var(--toast-success-subtitle)" },
+  warning: { label: "Warning",     Icon: WarningIcon, bg: "var(--toast-warning-bg)", border: "var(--toast-warning-border)", title: "var(--toast-warning-title)",    subtitle: "var(--toast-warning-subtitle)" },
+  error:   { label: "Error",       Icon: ErrorIcon,   bg: "var(--toast-error-bg)",   border: "var(--toast-error-border)",   title: "var(--toast-error-title)",    subtitle: "var(--toast-error-subtitle)" },
 };
 
 type Opts = ExternalToast & { title?: ReactNode };
@@ -27,7 +38,7 @@ function ToastCard({ kind, title, message, onClose }: { kind: Kind; title: React
       className="flex w-full items-center gap-3 rounded-lg border px-6 py-2"
       style={{ background: c.bg, borderColor: c.border, color: "var(--toast-fg)" }}
     >
-      <Icon size={24} variant="Outline" color={c.title} className="shrink-0" />
+      <Icon size={24} color={c.title} className="shrink-0" />
       <div className="min-w-0 flex-1">
         <div className="text-[15px] font-semibold leading-tight" style={{ color: c.title }}>{title}</div>
         <div className="mt-0.5 text-sm leading-snug" style={{ color: c.subtitle }}>{message}</div>

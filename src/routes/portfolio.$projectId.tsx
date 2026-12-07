@@ -203,13 +203,6 @@ const INITIAL_GATE_DATA: GateStage[] = [
   ]},
 ];
 
-// Demo: ERP System Upgrade opens at Closure so the unresolved-items check can be shown.
-function closureDemoGates(): GateStage[] {
-  return INITIAL_GATE_DATA.map((s, i) => i < 4
-    ? { ...s, completed: true, items: s.items.map((it) => ({ ...it, done: true })) }
-    : { ...s, items: s.items.map((it, j) => ({ ...it, done: j < 5 })) });
-}
-
 function ProjectDetail() {
   const { project: loaderProject } = Route.useLoaderData();
   const { projects: liveProjects, updateProject, removeProject } = useProjects();
@@ -349,7 +342,7 @@ function ProjectDetail() {
   const [createDependencyOpen, setCreateDependencyOpen] = useState(false);
   const [selectedItemForDep, setSelectedItemForDep] = useState<string | undefined>(undefined);
   const [finLinkItem, setFinLinkItem] = useState<string | undefined>(undefined);
-  const [gateData, setGateData] = useState<GateStage[]>(() => loaderProject.id === "p-001" ? closureDemoGates() : INITIAL_GATE_DATA);
+  const [gateData, setGateData] = useState<GateStage[]>(INITIAL_GATE_DATA);
   const [changeRequests, setChangeRequests] = useState<ChangeRequest[]>(cached?.changeRequests ?? []);
   const [crApprovalDialogOpen, setCrApprovalDialogOpen] = useState(false);
   const [selectedCrForApproval, setSelectedCrForApproval] = useState<string | undefined>(undefined);

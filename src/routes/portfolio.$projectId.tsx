@@ -69,10 +69,11 @@ void ProjectGantt;
 
 export const Route = createFileRoute("/portfolio/$projectId")({
   component: ProjectDetail,
-  validateSearch: (search: Record<string, unknown>): { tab?: string; actionRef?: string; riskTab?: string } => ({
+  validateSearch: (search: Record<string, unknown>): { tab?: string; actionRef?: string; riskTab?: string; stageGates?: number } => ({
     tab: typeof search.tab === "string" ? search.tab : undefined,
     actionRef: typeof search.actionRef === "string" ? search.actionRef : undefined,
     riskTab: typeof search.riskTab === "string" ? search.riskTab : undefined,
+    stageGates: search.stageGates === undefined || search.stageGates === null || search.stageGates === "" || Number.isNaN(Number(search.stageGates)) ? undefined : Number(search.stageGates),
   }),
   loader: ({ params }) => {
     const p = projects.find((x) => x.id === params.projectId);
@@ -206,7 +207,7 @@ function ProjectDetail() {
   function clearNewFlag() {
     if (project.ragNote === "New") updateProject(project.id, { ragNote: undefined });
   }
-  const { tab: initialTab, actionRef, riskTab } = Route.useSearch();
+  const { tab: initialTab, actionRef, riskTab, stageGates } = Route.useSearch();
   const [activeTab, setActiveTab] = useState<string>(() => (initialTab && TABS.includes(initialTab) ? initialTab : TABS[0]));
   useEffect(() => {
     if (initialTab && TABS.includes(initialTab)) setActiveTab(initialTab);
@@ -312,9 +313,13 @@ function ProjectDetail() {
   const [planningProgressOpen, setPlanningProgressOpen] = useState(false);
   const [progressInitial, setProgressInitial] = useState<string | undefined>(undefined);
   const [progressScope, setProgressScope] = useState<string | undefined>(undefined);
-  const [stageGateOpen, setStageGateOpen] = useState(false);
-  const [stageGateStart, setStageGateStart] = useState(0);
-  const openStageGates = (idx?: number) => { setStageGateStart(idx ?? currentStageIndex(gateData)); setStageGateOpen(true); };
+  // Stage gates open as a full page inside this route so the in-memory checklist state is shared with the overview.
+  const openStageGates = (idx?: number) => {
+    void navigate({ to: "/portfolio/$projectId", params: { projectId: project.id }, search: (prev) => ({ ...prev, stageGates: idx ?? currentStageIndex(gateData) }) });
+  };
+  const closeStageGates = () => {
+    void navigate({ to: "/portfolio/$projectId", params: { projectId: project.id }, search: (prev) => ({ ...prev, stageGates: undefined }) });
+  };
   const [dependencyOpen, setDependencyOpen] = useState(false);
   const [createDependencyOpen, setCreateDependencyOpen] = useState(false);
   const [selectedItemForDep, setSelectedItemForDep] = useState<string | undefined>(undefined);
@@ -865,8 +870,22 @@ function ProjectDetail() {
               )}
             </div>
   ) : null;
+  // Rendered beside (not instead of) the detail tree: the detail JSX calls hooks inline, so it must keep rendering.
+  const stageGatesStart = stageGates === undefined ? undefined : Math.min(Math.max(Number(stageGates) || 0, 0), Math.max(gateData.length - 1, 0));
+  const stageGatesView = stageGatesStart === undefined ? null : (
+      <StageGatesPage
+        projectName={project.name}
+        onExit={closeStageGates}
+        gateData={gateData}
+        setGateData={setGateData}
+        initialStage={stageGatesStart}
+        readOnly={planEditMode === "editing"}
+      />
+  );
   return (
-    <div>
+    <>
+    {stageGatesView}
+    <div hidden={stageGatesView !== null}>
       <div className="mb-2">
         {focusMode ? (
           <nav aria-label="Breadcrumb" className="flex items-center gap-2 text-sm text-breadcrumb-muted">
@@ -1636,7 +1655,6 @@ function ProjectDetail() {
           setMilestones((prev) => prev.map((m) => (m.name === name ? { ...m, approvalStatus: "rejected" } : m)))
         }
       />
-      <StageGatesDialog open={stageGateOpen} onOpenChange={setStageGateOpen} gateData={gateData} setGateData={setGateData} initialStage={stageGateStart} readOnly={planEditMode === "editing"} />
       <ViewDependenciesDialog
         open={dependencyOpen}
         onOpenChange={setDependencyOpen}
@@ -1682,6 +1700,7 @@ function ProjectDetail() {
       />
 
     </div>
+    </>
   );
 }
 
@@ -6173,13 +6192,13 @@ function AddRevenueDialog({ onAdd }: { onAdd: (e: RevEntry) => void }) {
   );
 }
 
-// ── Stage Gates dialog ────────────────────────────────────────────────────────
+// ── Stage Gates page ──────────────────────────────────────────────────────────
 // Edits happen on a local draft; Save commits them, so the overview never shows half-finished edits.
-function StageGatesDialog({
-  open, onOpenChange, gateData, setGateData, initialStage, readOnly,
+function StageGatesPage({
+  projectName, onExit, gateData, setGateData, initialStage, readOnly,
 }: {
-  open: boolean;
-  onOpenChange: (v: boolean) => void;
+  projectName: string;
+  onExit: () => void;
   gateData: GateStage[];
   setGateData: React.Dispatch<React.SetStateAction<GateStage[]>>;
   initialStage: number;
@@ -6199,6 +6218,8 @@ function StageGatesDialog({
   const [indicator, setIndicator] = useState({ left: 0, width: 0 });
   const [rtl, setRtl] = useState(false);
   const timersRef = useRef<number[]>([]);
+  const open = true;
+  const [confirmLeave, setConfirmLeave] = useState(false);
 
   function clearTimers() {
     timersRef.current.forEach((id) => window.clearTimeout(id));
@@ -6247,6 +6268,10 @@ function StageGatesDialog({
   }, [open, activeStage]);
 
   const dirty = JSON.stringify(draft) !== JSON.stringify(gateData);
+  function requestExit() {
+    if (dirty && !completing) setConfirmLeave(true);
+    else onExit();
+  }
   const unlocked = stageUnlocked(draft, activeStage);
   const stage = draft[activeStage];
   const completed = stageComplete(stage);
@@ -6324,9 +6349,16 @@ function StageGatesDialog({
   }
 
   return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-w-3xl gap-5">
-        <DialogHeader><DialogTitle>Stage Gate Checklists</DialogTitle></DialogHeader>
+    <div className="flex flex-col gap-5">
+      <nav aria-label="Breadcrumb" className="flex items-center gap-2 text-sm text-breadcrumb-muted">
+        <Link to="/portfolio" className="transition-colors hover:text-breadcrumb-hover" onClick={(e) => { if (dirty && !completing) { e.preventDefault(); setConfirmLeave(true); } }}>Portfolio</Link>
+        <ChevronRight className="h-3.5 w-3.5 opacity-60 rtl:rotate-180" aria-hidden />
+        <button type="button" onClick={requestExit} className="transition-colors hover:text-breadcrumb-hover">{projectName}</button>
+        <ChevronRight className="h-3.5 w-3.5 opacity-60 rtl:rotate-180" aria-hidden />
+        <span className="text-breadcrumb-current">Stage Gates</span>
+      </nav>
+      <PageHeader title="Stage Gate Checklists" />
+      <div className="flex flex-col gap-5 rounded-xl border border-border bg-card p-6">
 
         {readOnly && (
           <div className="flex items-center gap-2 rounded-lg border border-rag-amber/40 bg-rag-amber/10 px-3 py-2 text-xs text-rag-amber">
@@ -6451,9 +6483,9 @@ function StageGatesDialog({
           </div>
         </div>
 
-        <DialogFooter>
+        <div className="flex justify-end gap-3">
           {(readOnly || completed || !unlocked) && !completing ? (
-            <Button variant="secondary" onClick={() => onOpenChange(false)}>Close</Button>
+            <Button variant="secondary" onClick={requestExit}>Back to project</Button>
           ) : (
             <>
               <Button variant="secondary" disabled={!canComplete} onClick={() => setConfirmCompletion(true)}>
@@ -6463,8 +6495,18 @@ function StageGatesDialog({
               <Button variant="primary" disabled={!dirty || completing} onClick={save}>Save</Button>
             </>
           )}
-        </DialogFooter>
-      </DialogContent>
+        </div>
+      </div>
+      <ConfirmDialog
+        open={confirmLeave}
+        onOpenChange={setConfirmLeave}
+        tone="warning"
+        title="Discard unsaved changes?"
+        description="Your checklist changes haven't been saved."
+        cancelLabel="Keep editing"
+        confirmLabel="Discard"
+        onConfirm={() => { setConfirmLeave(false); onExit(); }}
+      />
       <ConfirmDialog
         open={confirmCompletion}
         onOpenChange={setConfirmCompletion}
@@ -6488,7 +6530,7 @@ function StageGatesDialog({
           setEditIdx(null);
         }}
       />
-    </Dialog>
+    </div>
   );
 }
 

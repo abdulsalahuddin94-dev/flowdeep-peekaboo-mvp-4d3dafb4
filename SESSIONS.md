@@ -1,3 +1,6 @@
+## 2026-12-07 — Stage Gates as full page
+- Stage Gate Checklists now open as a full page (Portfolio › Project › Stage Gates breadcrumb) instead of a popup; Discard unsaved changes prompt when leaving with edits.
+
 - 2026-12-07: Complete Stage now opens the shared DS02 warning confirmation (EN/AR) before any bulk checking, saving or advancement. Cancel/dismiss leaves the checklist untouched; confirmation preserves staggered checks and the next-stage swipe. Added an explicit confirmation guard and regression test.
 - 2026-12-06: Stage Gate tabs now have a sliding shared underline synchronized with a full-width panel swipe, including outgoing and incoming content, RTL direction and reduced-motion support; fixed checklist height and bulk-check animation preserved.
 - 2026-12-06: Stage Gate Checklists dialog now keeps a constant 285px checklist card height across editable, completed and locked stages so hiding the Add row never shrinks the popup; added staggered item-by-item check animation on Complete Stage and directional slide transitions when switching stage tabs.

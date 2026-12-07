@@ -6376,7 +6376,7 @@ function StageGatesPage({
         <span className="text-breadcrumb-current">Stage Gates</span>
       </nav>
       <PageHeader title="Stage Gate Checklists" />
-      <div className="flex flex-col gap-5">
+      <div className="flex flex-col gap-5 rounded-xl bg-card p-6">
 
         {readOnly && (
           <div className="flex items-center gap-2 rounded-lg border border-rag-amber/40 bg-rag-amber/10 px-3 py-2 text-xs text-rag-amber">

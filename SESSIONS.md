@@ -1,3 +1,6 @@
+## 2026-12-07 — Stage Gates surface
+- Restored the dark card background behind the stage gate content for contrast.
+
 ## 2026-12-07 — Stage Gates page layout
 - Removed inner card frame, left-aligned stage tabs, checklist scrolls after 8 items, richer demo checklists per gate.
 

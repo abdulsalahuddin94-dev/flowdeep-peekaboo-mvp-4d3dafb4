@@ -1,4 +1,8 @@
 ## 2026-12-07 — Closure stage checks
+## 2026-12-07 — Stage gates closure demo
+- ERP System Upgrade demo opens Stage Gates at Closure (earlier stages complete) so the unresolved-items popup can be shown.
+- Fixed closure check to match schedule items of kind "Task".
+
 - Complete Stage on Closure checks for unfinished tasks and trips starting after today; when found, an unresolved-items popup (task name/dates/assignee, trip destination/dates) replaces the completion confirm.
 - Cancel keeps Closure in progress; Close project anyway completes Closure and makes the project plan read-only.
 

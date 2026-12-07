@@ -342,7 +342,11 @@ function ProjectDetail() {
   const [createDependencyOpen, setCreateDependencyOpen] = useState(false);
   const [selectedItemForDep, setSelectedItemForDep] = useState<string | undefined>(undefined);
   const [finLinkItem, setFinLinkItem] = useState<string | undefined>(undefined);
-  const [gateData, setGateData] = useState<GateStage[]>(INITIAL_GATE_DATA);
+  const [gateData, setGateData] = useState<GateStage[]>(() =>
+    // Demo: ERP System Upgrade starts at Closure so the unresolved-items check can be shown.
+    project.name === "ERP System Upgrade"
+      ? INITIAL_GATE_DATA.map((g, i) => (i < INITIAL_GATE_DATA.length - 1 ? { ...g, completed: true, items: g.items.map((it) => ({ ...it, done: true })) } : g))
+      : INITIAL_GATE_DATA);
   const [changeRequests, setChangeRequests] = useState<ChangeRequest[]>(cached?.changeRequests ?? []);
   const [crApprovalDialogOpen, setCrApprovalDialogOpen] = useState(false);
   const [selectedCrForApproval, setSelectedCrForApproval] = useState<string | undefined>(undefined);

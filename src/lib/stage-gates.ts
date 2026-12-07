@@ -33,7 +33,7 @@ export type ClosureTrip = { key: string; city: string; country: string; from: st
 /** Closure may only complete cleanly when every task is done and no trip starts after today (YYYY-MM-DD). */
 export function closureIssues<T extends ClosureTask, R extends ClosureTrip>(tasks: T[], trips: R[], today: string) {
   return {
-    openTasks: tasks.filter((t) => t.kind === "task" && (t.progress ?? 0) < 100),
+    openTasks: tasks.filter((t) => t.kind.toLowerCase() === "task" && (t.progress ?? 0) < 100),
     futureTrips: trips.filter((t) => t.from > today),
   };
 }

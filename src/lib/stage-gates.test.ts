@@ -52,6 +52,7 @@ test("closure checks list unfinished tasks and trips starting after today", () =
   const tasks = [
     { name: "A", kind: "task", startDate: "", endDate: "", progress: 100 },
     { name: "B", kind: "task", startDate: "", endDate: "", progress: 40 },
+    { name: "C", kind: "Task", startDate: "", endDate: "", progress: 10 },
     { name: "M", kind: "milestone", startDate: "", endDate: "", progress: 0 },
   ];
   const trips = [
@@ -59,6 +60,6 @@ test("closure checks list unfinished tasks and trips starting after today", () =
     { key: "2", city: "Dubai", country: "AE", from: "2026-12-08", until: "2026-12-10" },
   ];
   const r = closureIssues(tasks, trips, "2026-12-07");
-  assert.deepEqual(r.openTasks.map((t) => t.name), ["B"]);
+  assert.deepEqual(r.openTasks.map((t) => t.name), ["B", "C"]);
   assert.deepEqual(r.futureTrips.map((t) => t.key), ["2"]);
 });

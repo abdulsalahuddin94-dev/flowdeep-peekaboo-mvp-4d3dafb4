@@ -131,7 +131,7 @@ import { CollapseAllToggle } from "@/components/CollapseAllToggle";
 import { useEmployees } from "@/lib/employees-store";
 import { EmployeeSingleSelect } from "@/components/actions/EmployeePickers";
 import { isEmployeeAvailable, taskDateBlocked } from "@/lib/employee-links";
-import { completeGateStage, currentStageIndex, stageComplete, stageUnlocked } from "@/lib/stage-gates";
+import { closureIssues, completeGateStage, currentStageIndex, stageComplete, stageUnlocked, type ClosureTask, type ClosureTrip } from "@/lib/stage-gates";
 import { Select as BlockSelect, SelectContent as BlockSelectContent, SelectItem as BlockSelectItem, SelectTrigger as BlockSelectTrigger, SelectValue as BlockSelectValue } from "@/components/ui/select";
 import { money, toDollarInput, fromDollarInput } from "@/lib/money";
 
@@ -352,7 +352,9 @@ function ProjectDetail() {
   const [pendingCrConfirm, setPendingCrConfirm] = useState<ChangeRequest | null>(null);
   const isViewingCurrent = selectedBaselineVersion === "latest";
   const isBaselineLocked = project.baselineLocked === true;
-  const isEditingAllowed = isViewingCurrent && (!isBaselineLocked || planEditMode === "editing");
+  /** Completing Closure (cleanly or "anyway") closes the project and freezes every plan edit. */
+  const projectClosed = gateData.length > 0 && stageComplete(gateData[gateData.length - 1]);
+  const isEditingAllowed = !projectClosed && isViewingCurrent && (!isBaselineLocked || planEditMode === "editing");
   /** Financial plan of the version picked in the header; null = live plan. */
   const viewedFin = isViewingCurrent ? null : (projectBaselineVersions.find((v) => `v${v.version}` === selectedBaselineVersion)?.financials ?? null);
   // Cross-tab navigation: clicking a milestone-linked cost/revenue row jumps to
@@ -889,6 +891,14 @@ function ProjectDetail() {
             </div>
   ) : null;
   // Rendered beside (not instead of) the detail tree: the detail JSX calls hooks inline, so it must keep rendering.
+  const projectTrips: ClosureTrip[] = (() => {
+    const groups = new Map<string, ClosureTrip>();
+    allEmployees.forEach((e) => e.trips.filter((t) => t.project === project.name).forEach((t) => {
+      const key = t.groupId ?? t.id;
+      if (!groups.has(key)) groups.set(key, { key, city: t.city, country: t.country, from: t.from, until: t.until });
+    }));
+    return [...groups.values()].sort((a, b) => a.from.localeCompare(b.from));
+  })();
   const stageGatesStart = stageGates === undefined ? undefined : Math.min(Math.max(Number(stageGates) || 0, 0), Math.max(gateData.length - 1, 0));
   const stageGatesView = stageGatesStart === undefined ? null : (
       <StageGatesPage
@@ -898,6 +908,8 @@ function ProjectDetail() {
         setGateData={setGateData}
         initialStage={stageGatesStart}
         readOnly={planEditMode === "editing"}
+        tasks={milestones}
+        trips={projectTrips}
       />
   );
   return (
@@ -6213,8 +6225,10 @@ function AddRevenueDialog({ onAdd }: { onAdd: (e: RevEntry) => void }) {
 // ── Stage Gates page ──────────────────────────────────────────────────────────
 // Edits happen on a local draft; Save commits them, so the overview never shows half-finished edits.
 function StageGatesPage({
-  projectName, onExit, gateData, setGateData, initialStage, readOnly,
+  projectName, onExit, gateData, setGateData, initialStage, readOnly, tasks, trips,
 }: {
+  tasks: ClosureTask[];
+  trips: ClosureTrip[];
   projectName: string;
   onExit: () => void;
   gateData: GateStage[];
@@ -6231,6 +6245,7 @@ function StageGatesPage({
   const [pendingDelete, setPendingDelete] = useState<{ stageIdx: number; itemIdx: number; stageName: string; task: string } | null>(null);
   const [completing, setCompleting] = useState(false);
   const [confirmCompletion, setConfirmCompletion] = useState(false);
+  const [unresolved, setUnresolved] = useState<ReturnType<typeof closureIssues<ClosureTask, ClosureTrip>> | null>(null);
   const [recentChecked, setRecentChecked] = useState<number[]>([]);
   const tabsRef = useRef<HTMLDivElement>(null);
   const [indicator, setIndicator] = useState({ left: 0, width: 0 });
@@ -6321,9 +6336,17 @@ function StageGatesPage({
     setGateData(draft);
     toast.done("Stage gate checklist", "updated");
   }
-  function completeCurrentStage() {
-    if (!confirmCompletion || !canComplete) return;
+  function requestCompletion() {
+    if (activeStage === draft.length - 1) {
+      const issues = closureIssues(tasks, trips, new Date().toISOString().slice(0, 10));
+      if (issues.openTasks.length || issues.futureTrips.length) { setUnresolved(issues); return; }
+    }
+    setConfirmCompletion(true);
+  }
+  function completeCurrentStage(force = false) {
+    if ((!confirmCompletion && !force) || !canComplete) return;
     setConfirmCompletion(false);
+    setUnresolved(null);
     const targetStage = activeStage;
     const current = draft[targetStage];
     const finalStages = completeGateStage(draft, targetStage, true);
@@ -6506,7 +6529,7 @@ function StageGatesPage({
             <Button variant="secondary" onClick={requestExit}>Back to project</Button>
           ) : (
             <>
-              <Button variant="secondary" disabled={!canComplete} onClick={() => setConfirmCompletion(true)}>
+              <Button variant="secondary" disabled={!canComplete} onClick={requestCompletion}>
                 <CheckCircle2 className="h-4 w-4" />
                 Complete Stage
               </Button>
@@ -6533,8 +6556,46 @@ function StageGatesPage({
         description={T[rtl ? "ar" : "en"].completeStageDescription}
         cancelLabel={T[rtl ? "ar" : "en"].cancelCompletion}
         confirmLabel={T[rtl ? "ar" : "en"].confirmCompletion}
-        onConfirm={completeCurrentStage}
+        onConfirm={() => completeCurrentStage()}
       />
+      <ConfirmDialog
+        open={!!unresolved}
+        onOpenChange={(o) => !o && setUnresolved(null)}
+        tone="warning"
+        title="The project has unresolved items"
+        cancelLabel="Cancel"
+        confirmLabel="Close project anyway"
+        onConfirm={() => completeCurrentStage(true)}
+      >
+        <div className="max-h-[320px] space-y-4 overflow-y-auto text-start">
+          {!!unresolved?.openTasks.length && (
+            <div>
+              <p className="mb-2 text-sm font-medium text-foreground">{unresolved.openTasks.length} {unresolved.openTasks.length === 1 ? "task is" : "tasks are"} not completed.</p>
+              <ul className="divide-y divide-border rounded-lg border border-border">
+                {unresolved.openTasks.map((t, i) => (
+                  <li key={i} className="px-3 py-2">
+                    <div className="truncate text-sm text-foreground">{t.name}</div>
+                    <div className="text-xs text-muted-foreground">{formatDateWithYear(t.startDate)} → {formatDateWithYear(t.endDate)} · {t.assignee || "Unassigned"}</div>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
+          {!!unresolved?.futureTrips.length && (
+            <div>
+              <p className="mb-2 text-sm font-medium text-foreground">{unresolved.futureTrips.length} {unresolved.futureTrips.length === 1 ? "trip is" : "trips are"} planned for future dates.</p>
+              <ul className="divide-y divide-border rounded-lg border border-border">
+                {unresolved.futureTrips.map((t) => (
+                  <li key={t.key} className="px-3 py-2">
+                    <div className="truncate text-sm text-foreground">{t.city}, {t.country}</div>
+                    <div className="text-xs text-muted-foreground">{formatDateWithYear(t.from)} → {formatDateWithYear(t.until)}</div>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
+        </div>
+      </ConfirmDialog>
       <ConfirmDeleteDialog
         label={pendingDelete?.task}
         onCancel={() => setPendingDelete(null)}

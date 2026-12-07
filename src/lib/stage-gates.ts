@@ -26,3 +26,14 @@ export function completeGateStage<T extends GateStageLike>(stages: T[], idx: num
     ? { ...s, completed: true, items: s.items.map((item) => ({ ...item, done: true })) }
     : s) as T);
 }
+
+export type ClosureTask = { name: string; kind: string; startDate: string; endDate: string; assignee?: string; progress?: number };
+export type ClosureTrip = { key: string; city: string; country: string; from: string; until: string };
+
+/** Closure may only complete cleanly when every task is done and no trip starts after today (YYYY-MM-DD). */
+export function closureIssues<T extends ClosureTask, R extends ClosureTrip>(tasks: T[], trips: R[], today: string) {
+  return {
+    openTasks: tasks.filter((t) => t.kind === "task" && (t.progress ?? 0) < 100),
+    futureTrips: trips.filter((t) => t.from > today),
+  };
+}

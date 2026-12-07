@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { completeGateStage, currentStageIndex, stageComplete, stageUnlocked } from "./stage-gates";
+import { completeGateStage, currentStageIndex, stageComplete, stageUnlocked , closureIssues } from "./stage-gates";
 
 const s = (completed: boolean, ...d: boolean[]) => ({ completed, items: d.map((done) => ({ done })) });
 
@@ -46,4 +46,19 @@ test("requesting or cancelling completion never checks items or unlocks the next
   assert.deepEqual(stages[0]?.items.map((item) => item.done), [true, false]);
   assert.equal(stageComplete(stages[0]), false);
   assert.equal(stageUnlocked(stages, 1), false);
+});
+
+test("closure checks list unfinished tasks and trips starting after today", () => {
+  const tasks = [
+    { name: "A", kind: "task", startDate: "", endDate: "", progress: 100 },
+    { name: "B", kind: "task", startDate: "", endDate: "", progress: 40 },
+    { name: "M", kind: "milestone", startDate: "", endDate: "", progress: 0 },
+  ];
+  const trips = [
+    { key: "1", city: "Riyadh", country: "SA", from: "2026-12-07", until: "2026-12-09" },
+    { key: "2", city: "Dubai", country: "AE", from: "2026-12-08", until: "2026-12-10" },
+  ];
+  const r = closureIssues(tasks, trips, "2026-12-07");
+  assert.deepEqual(r.openTasks.map((t) => t.name), ["B"]);
+  assert.deepEqual(r.futureTrips.map((t) => t.key), ["2"]);
 });

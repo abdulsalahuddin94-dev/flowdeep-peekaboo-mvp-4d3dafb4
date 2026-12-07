@@ -1,3 +1,7 @@
+## 2026-12-07 — Closure stage checks
+- Complete Stage on Closure checks for unfinished tasks and trips starting after today; when found, an unresolved-items popup (task name/dates/assignee, trip destination/dates) replaces the completion confirm.
+- Cancel keeps Closure in progress; Close project anyway completes Closure and makes the project plan read-only.
+
 ## 2026-12-07 — Stage Gates surface
 - Restored the dark card background behind the stage gate content for contrast.
 

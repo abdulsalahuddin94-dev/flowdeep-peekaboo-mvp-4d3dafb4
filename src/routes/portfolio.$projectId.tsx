@@ -157,22 +157,40 @@ const INITIAL_GATE_DATA: GateStage[] = [
     { task: "Define project objectives & scope", role: "John Smith", done: true },
     { task: "Identify key stakeholders", role: "John Smith", done: true },
     { task: "Obtain project charter approval", role: "Laila Hassan", done: true },
+    { task: "Business case reviewed by sponsor", role: "Laila Hassan", done: true },
+    { task: "Project manager formally assigned", role: "Omar Haddad", done: true },
+    { task: "High-level timeline agreed", role: "John Smith", done: true },
+    { task: "Initial risk register created", role: "Priya Iyer", done: true },
   ]},
   { name: "Planning", completed: false, items: [
     { task: "Develop project management plan", role: "John Smith", done: true },
     { task: "Estimate resources and budget", role: "Priya Iyer", done: true },
     { task: "Risk assessment completed", role: "John Smith", done: false },
     { task: "Procurement plan approved", role: "Omar Haddad", done: false },
+    { task: "Communication plan published", role: "Nadia Farouk", done: false },
+    { task: "Work breakdown structure baselined", role: "John Smith", done: false },
+    { task: "Quality management plan approved", role: "Mei Chen", done: false },
+    { task: "Resource requests submitted", role: "Priya Iyer", done: false },
+    { task: "Schedule baseline approved", role: "Laila Hassan", done: false },
   ]},
   { name: "Execution", completed: false, items: [
     { task: "Kick-off meeting conducted", role: "John Smith", done: false },
     { task: "All team members onboarded", role: "Nadia Farouk", done: false },
     { task: "First sprint review completed", role: "Mei Chen", done: false },
+    { task: "Vendor contracts signed", role: "Omar Haddad", done: false },
+    { task: "Development environment ready", role: "Mei Chen", done: false },
+    { task: "Change control board established", role: "John Smith", done: false },
+    { task: "Mid-point deliverables accepted", role: "Laila Hassan", done: false },
+    { task: "Integration testing completed", role: "Mei Chen", done: false },
   ]},
   { name: "Monitoring", completed: false, items: [
     { task: "Weekly status reports submitted", role: "John Smith", done: false },
     { task: "Budget variance within 5%", role: "Priya Iyer", done: false },
     { task: "RAID log up to date", role: "John Smith", done: false },
+    { task: "Milestone dates tracked against baseline", role: "John Smith", done: false },
+    { task: "Resource utilization reviewed monthly", role: "Nadia Farouk", done: false },
+    { task: "Quality audit completed", role: "Mei Chen", done: false },
+    { task: "Steering committee review held", role: "Laila Hassan", done: false },
   ]},
   { name: "Closure", completed: false, items: [
     { task: "All deliverables accepted by client / sponsor", role: "Laila Hassan", done: false },
@@ -6358,7 +6376,7 @@ function StageGatesPage({
         <span className="text-breadcrumb-current">Stage Gates</span>
       </nav>
       <PageHeader title="Stage Gate Checklists" />
-      <div className="flex flex-col gap-5 rounded-xl border border-border bg-card p-6">
+      <div className="flex flex-col gap-5">
 
         {readOnly && (
           <div className="flex items-center gap-2 rounded-lg border border-rag-amber/40 bg-rag-amber/10 px-3 py-2 text-xs text-rag-amber">
@@ -6368,7 +6386,7 @@ function StageGatesPage({
         )}
 
         <Tabs className="min-w-0" value={String(activeStage)} onValueChange={(v) => switchStage(Number(v))}>
-          <TabsList ref={tabsRef} className="stage-tabs-list relative min-w-0 justify-between gap-0">
+          <TabsList ref={tabsRef} className="stage-tabs-list relative min-w-0 justify-start gap-2">
             {draft.map((s, i) => {
               const done = s.items.filter((x) => x.done).length;
               const total = s.items.length;
@@ -6410,7 +6428,7 @@ function StageGatesPage({
               </span>
             </div>
 
-            <div className="flex h-[285px] flex-col overflow-hidden rounded-lg border border-border">
+            <div className="flex h-[509px] flex-col overflow-hidden rounded-lg border border-border">
               <div className="min-h-0 flex-1 divide-y divide-border overflow-y-auto">
                 {stage?.items.length === 0 && <p className="flex h-full items-center justify-center text-xs text-muted-foreground">No checklist items yet.</p>}
                 {stage?.items.map((item, ii) => {

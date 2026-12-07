@@ -1,3 +1,6 @@
+## 2026-12-07 — Stage Gates page layout
+- Removed inner card frame, left-aligned stage tabs, checklist scrolls after 8 items, richer demo checklists per gate.
+
 ## 2026-12-07 — Stage Gates as full page
 - Stage Gate Checklists now open as a full page (Portfolio › Project › Stage Gates breadcrumb) instead of a popup; Discard unsaved changes prompt when leaving with edits.
 

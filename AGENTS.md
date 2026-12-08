@@ -23,7 +23,7 @@
 - Employment-type project filters derive membership from linked employees' projects and allocations; keep total employee counts independent of list filters so the employee popup stays consistent.
 - Request Period display uses actual start/end dates, not hour thresholds; only timed values or explicit recorded hours supply duration, so date-only records never invent work hours or calendar end dates.
 - Preserve precise request display dates separately from staffing buckets; reuse RequestPeriod in request lists, details, fulfilment and employee task references so display improvements cannot alter monthly allocation calculations.
-- Salary and capacity are monthly values: the employee store keeps per-month overrides keyed by YYYY-MM over base salary/capacity, edited from the profile (bulk plan + single-month override), never collected at employee creation. Leave and business-trip/training days prorate the month's available capacity over 22 working days, and over-utilization is derived from assigned hours vs available capacity.
+- Persist capacity plans as per-month hours, daily hours and working days; calendar-based plans snapshot weekdays/holidays per month, preserving legacy monthly fallback and salary overrides. This keeps capacity views consistent.
 
 - Employee detail navigation and panels share one Tabs root so selection and accessibility stay synchronized; keep layout changes independent of employee financial calculations.
 - Employee Salary uses a hydrated current-month default and month stepping tied to the existing employeeMonth calculation; keep its yearly table synchronized to the selected month's year so navigation and overrides agree.

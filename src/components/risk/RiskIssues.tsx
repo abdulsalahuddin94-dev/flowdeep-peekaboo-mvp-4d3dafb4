@@ -1,3 +1,4 @@
+import { filterRiskView } from "@/lib/risk-view";
 import { useEffect, useMemo, useState } from "react";
 import { PageToolbar, EmptyRow } from "@/components/ds/PageToolbar";
 import { EmptyRegion } from "@/lib/empty-preview";
@@ -21,7 +22,7 @@ import { Separator } from "@/components/ui/separator";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { toast } from "@/lib/toast";
 import { cn } from "@/lib/utils";
-import { ClipboardCheck, EditAction, DeleteAction } from "@/lib/icons";
+import { ClipboardCheck, EditAction, DeleteAction, List, GanttChartSquare } from "@/lib/icons";
 import { DatePicker } from "@/components/ui/date-picker";
 import { projects, milestones as seedMilestones, type RiskStatus, type IssueItem, type IssuePriority, type IssueStatus } from "@/lib/mock-data";
 import { useRiskRegister, type RiskRecord, type RiskUpdate, type IssueRecord, type IssueUpdate } from "@/lib/risk-store";
@@ -83,7 +84,7 @@ export function useSeverity() {
 
 /* ── Risk register ────────────────────────────────────────────────────────── */
 
-export function RiskRegisterTab({ project, milestoneOptions, onViewLinkedIssues, initialViewId, initialCategory }: { project?: string; milestoneOptions?: string[]; onViewLinkedIssues?: (riskId: string) => void; initialViewId?: string | null; initialCategory?: string }) {
+export function RiskRegisterTab({ project, milestoneOptions, onViewLinkedIssues, initialViewId, initialCategory, initialDisplay = "table" }: { project?: string; milestoneOptions?: string[]; onViewLinkedIssues?: (riskId: string) => void; initialViewId?: string | null; initialCategory?: string; initialDisplay?: "table" | "heatmap" }) {
   const navigate = useNavigate();
   const back = useBackParam();
   const { risks, issues, categories, addRisk, updateRisk, removeRisk, logRiskUpdate, editRiskUpdate, removeRiskUpdate, convertRiskToIssue } = useRiskRegister();
@@ -92,6 +93,7 @@ export function RiskRegisterTab({ project, milestoneOptions, onViewLinkedIssues,
   const { isActive } = useOrgActive("risk-category");
   const { currentUser } = useCurrentUser();
 
+  const [display, setDisplay] = useState<"table" | "heatmap">(initialDisplay);
   const [query, setQuery] = useState("");
   const [projectFilter, setProjectFilter] = useState<string[]>([]);
   const [categoryFilter, setCategoryFilter] = useState<string[]>(initialCategory ? [initialCategory] : []);
@@ -108,13 +110,7 @@ export function RiskRegisterTab({ project, milestoneOptions, onViewLinkedIssues,
   }, [initialViewId]);
 
   const scoped = project ? risks.filter((r) => r.project === project) : risks;
-  const q = query.trim().toLowerCase();
-  const list = scoped
-    .filter((r) => !q || r.title.toLowerCase().includes(q))
-    .filter((r) => projectFilter.length === 0 || projectFilter.includes(r.project))
-    .filter((r) => categoryFilter.length === 0 || categoryFilter.includes(r.category))
-    .filter((r) => severity === "all" || severityOf(r.score) === severity)
-    .filter((r) => status === "all" || r.status === status);
+  const list = filterRiskView(scoped, { query, projects: projectFilter, categories: categoryFilter, severity, status }, severityOf);
 
   const pagination = usePagination(list, 10);
   const scoreTip = (r: RiskRecord) => `Probability: ${rules.risk.probabilityLabels[r.prob - 1] ?? r.prob} (${r.prob}) · Impact: ${rules.risk.impactLabels[r.impact - 1] ?? r.impact} (${r.impact}) = ${r.score}`;
@@ -141,7 +137,10 @@ export function RiskRegisterTab({ project, milestoneOptions, onViewLinkedIssues,
 
       {!project && <RiskKpiStrip risks={list} />}
 
-      <EmptyRegion id="risks-register">
+      <div className="mb-4 flex justify-end" dir="ltr"><div className="inline-flex h-9 items-center rounded-lg border border-border p-0.5" role="group" aria-label={RV.en.view}>
+        {([["table", RV.en.table, List], ["heatmap", RV.en.heatmap, GanttChartSquare]] as const).map(([value, label, Icon]) => <Button key={value} variant="ghost" size="sm" aria-pressed={display === value} className={cn("h-8 gap-1.5 rounded-md px-3 text-xs", display === value ? "bg-secondary text-foreground" : "text-muted-foreground")} onClick={() => setDisplay(value)}><Icon className="h-3.5 w-3.5" />{label}</Button>)}
+      </div></div>
+      {display === "heatmap" ? <RiskHeatmapTab project={project} filteredRows={list} /> : <EmptyRegion id="risks-register">
         <StyledTable>
           <StyledTableHeader>
             <StyledTableHeaderRow>
@@ -191,7 +190,7 @@ export function RiskRegisterTab({ project, milestoneOptions, onViewLinkedIssues,
           </StyledTableBody>
         </StyledTable>
         <TablePagination {...pagination} itemLabel="risks" />
-      </EmptyRegion>
+      </EmptyRegion>}
 
 
       <RiskSheet
@@ -400,10 +399,12 @@ function RiskSheet({
 
 /* ── Heat map ─────────────────────────────────────────────────────────────── */
 
-export function RiskHeatmapTab({ project }: { project?: string }) {
+const RV = { en: { view: "Risk register view", table: "Table", heatmap: "Heat map" }, ar: { view: "عرض سجل المخاطر", table: "جدول", heatmap: "خريطة المخاطر" } };
+
+export function RiskHeatmapTab({ project, filteredRows }: { project?: string; filteredRows?: RiskRecord[] }) {
   const { risks } = useRiskRegister();
   const { severityOf } = useSeverity();
-  const rows = project ? risks.filter((r) => r.project === project) : risks;
+  const rows = filteredRows ?? (project ? risks.filter((r) => r.project === project) : risks);
   const [cell, setCell] = useState<{ p: number; i: number } | null>(null);
   const at = (p: number, i: number) => rows.filter((r) => r.prob === p && r.impact === i);
   const cellItems = cell ? at(cell.p, cell.i) : [];

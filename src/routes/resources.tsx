@@ -1,3 +1,5 @@
+import { CapacityPlanDialog } from "@/components/CapacityPlanDialog";
+import { capacityPlanMonths, type CapacityPlan } from "@/lib/capacity-plan";
 import { useEmployeeLifecycle, guardDeletedEmployee } from "@/components/EmployeeLifecycle";
 import { isEmployeeAvailable } from "@/lib/employee-links";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
@@ -37,7 +39,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Textarea } from "@/components/ui/textarea";
 import { MultiSelectField } from "@/components/ui/multi-select-field";
 import { projects, departments } from "@/lib/mock-data";
-import { useResourceRequests, useJobRoles, EMPLOYMENT_PERCENT, employmentFromFte, requestQuantity, requestAssignees, requestCoverage } from "@/lib/projects-store";
+import { useCalendars, useResourceRequests, useJobRoles, EMPLOYMENT_PERCENT, employmentFromFte, requestQuantity, requestAssignees, requestCoverage } from "@/lib/projects-store";
 import type { ResourceRequest } from "@/lib/projects-store";
 import { Upload, Plus, CheckCircle2, XCircle, Clock, AlertTriangle, UserCheck, ChevronLeft, ChevronRight } from "@/lib/icons";
 import { toast } from "@/lib/toast";
@@ -435,26 +437,27 @@ function PeopleTable({ pool, setPool }: { pool: PoolResource[]; setPool: (update
   const [seniority, setSeniority] = useState<string[]>([]);
   const [statuses, setStatuses] = useState<string[]>([]);
   const navigate = useNavigate();
-  const { employmentTypes, setMonthlyPlan } = useEmployees();
+  const { employmentTypes, updateEmployee } = useEmployees();
+  const { calendars } = useCalendars();
   const c = CAPACITY_T.en;
   const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set());
   const selectedEmployees = pool.filter((e) => selectedIds.has(e.id));
   const [capacityOpen, setCapacityOpen] = useState(false);
   const [overwriteOpen, setOverwriteOpen] = useState(false);
-  const [plan, setPlan] = useState({ start: "", months: "12", hours: "", days: "20" });
-  function openCapacityPlan() {
-    const now = new Date();
-    setPlan({ start: `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}`, months: "12", hours: String(selectedEmployees[0]?.capacity || ""), days: "20" });
-    setCapacityOpen(true);
+  const [plan, setPlan] = useState<CapacityPlan | null>(null);
+  function openCapacityPlan() { setCapacityOpen(true); }
+  function applyCapacityPlan(next = plan) {
+    if (!next) return;
+    for (const employee of selectedEmployees) {
+      const calendar = calendars.find((c) => c.id === (next.calendarId === "employee" ? employee.calendarId ?? "cal-eg" : next.calendarId));
+      updateEmployee(employee.id, (e) => ({ monthly: { ...e.monthly, ...Object.fromEntries(Object.entries(capacityPlanMonths(next, calendar)).map(([month, value]) => [month, { ...e.monthly[month], ...value }])) } }));
+    }
+    setCapacityOpen(false); setOverwriteOpen(false); setSelectedIds(new Set()); toast.success(c.success);
   }
-  function applyCapacityPlan() {
-    for (const e of selectedEmployees) setMonthlyPlan(e.id, plan.start, Number(plan.months), { capacity: Number(plan.hours), workingDays: Number(plan.days) });
-    setCapacityOpen(false); setOverwriteOpen(false); setSelectedIds(new Set());
-    toast.success(c.success);
-  }
-  function requestCapacityPlan() {
-    if (selectedEmployees.some((e) => capacityOverrideMonths(e, plan.start, Number(plan.months)).length > 0)) { setCapacityOpen(false); setOverwriteOpen(true); }
-    else applyCapacityPlan();
+  function requestCapacityPlan(next: CapacityPlan) {
+    setPlan(next);
+    if (selectedEmployees.some((e) => capacityOverrideMonths(e, next.start, next.count).length > 0)) { setCapacityOpen(false); setOverwriteOpen(true); }
+    else applyCapacityPlan(next);
   }
   const [employmentType, setEmploymentType] = useState<string[]>([]);
   const [projectNames, setProjectNames] = useState<string[]>([]);
@@ -503,18 +506,18 @@ function PeopleTable({ pool, setPool }: { pool: PoolResource[]; setPool: (update
             <StyledTableHeader><StyledTableHeaderRow>
               <StyledTableHead className="w-10"><Checkbox aria-label={c.selectAll} disabled={pagination.pageItems.length === 0} checked={allVisibleSelected ? true : visibleSelected > 0 ? "indeterminate" : false} onCheckedChange={(checked) => setSelectedIds((prev) => { const next = new Set(prev); for (const e of pagination.pageItems) { if (checked === true) next.add(e.id); else next.delete(e.id); } return next; })} /></StyledTableHead>
               <StyledTableHead>Employee</StyledTableHead><StyledTableHead>Employee Number</StyledTableHead><StyledTableHead>Role</StyledTableHead><StyledTableHead>Employment type</StyledTableHead>
-              <StyledTableHead>Assigned Projects</StyledTableHead><StyledTableHead>Utilization</StyledTableHead>
+              <StyledTableHead>Assigned Projects</StyledTableHead>
               <StyledTableHead className="w-32 text-center">Status</StyledTableHead>
             </StyledTableHeaderRow></StyledTableHeader>
             <StyledTableBody>
-              {pagination.pageItems.length === 0 ? <EmptyRow colSpan={8} /> : pagination.pageItems.map((r) => (
+              {pagination.pageItems.length === 0 ? <EmptyRow colSpan={7} /> : pagination.pageItems.map((r) => (
                   <StyledTableRow key={r.id} className={cn("group cursor-pointer", r.active === false && "opacity-60")} onClick={() => navigate({ to: "/resources/employees/$employeeId", params: { employeeId: r.id } })}>
                     <StyledTableCell className="w-10" onClick={(e) => e.stopPropagation()} onKeyDown={(e) => e.stopPropagation()}><Checkbox aria-label={`${c.select}: ${r.name}`} checked={selectedIds.has(r.id)} onCheckedChange={(checked) => setSelectedIds((prev) => { const next = new Set(prev); if (checked === true) next.add(r.id); else next.delete(r.id); return next; })} /></StyledTableCell>
                     <StyledTableCell className="font-medium text-foreground"><div className="flex items-center gap-2"><Avatar className="h-8 w-8">{r.avatar ? <AvatarImage src={r.avatar} alt={r.name} /> : null}<AvatarFallback className="bg-accent-dim text-[10px] text-accent">{r.name.split(" ").map((s) => s[0]).join("")}</AvatarFallback></Avatar><div className="min-w-0"><div className="truncate">{r.name}</div><div className="truncate text-xs font-normal text-muted-foreground">{r.dept}</div></div></div></StyledTableCell>
                     <StyledTableCell className="num-mono text-muted-foreground">{r.employeeNumber ? `#${r.employeeNumber}` : "—"}</StyledTableCell>
                     <StyledTableCell>{r.role}</StyledTableCell><StyledTableCell>{employmentTypes.find((v) => v.id === r.employmentTypeId)?.name ?? "—"}</StyledTableCell>
                     <StyledTableCell className="text-center"><RelatedProjectsCount label={r.name} caption="Assigned Projects" projects={r.projects.map((name) => ({ id: projects.find((p) => p.name === name)?.id ?? "", name }))} /></StyledTableCell>
-                    {(() => { const u = yearlyUtilization(r); return <StyledTableCell className="w-48"><div className="flex items-center gap-2"><Progress value={Math.min(u, 100)} className={`h-1.5 ${u > 100 ? "[&>div]:bg-rag-red" : u > 80 ? "[&>div]:bg-rag-amber" : "[&>div]:bg-accent"}`} /><span className={`num-mono text-xs ${u > 100 ? "text-rag-red" : "text-foreground"}`}>{u}%</span></div></StyledTableCell>; })()}
+
                     <StyledTableCell onClick={(e) => e.stopPropagation()}>
                       <TableRowActions
                         isActive={r.active !== false}
@@ -530,21 +533,8 @@ function PeopleTable({ pool, setPool }: { pool: PoolResource[]; setPool: (update
       </EmptyRegion>
       <TablePagination {...pagination} itemLabel="employees" demoPages={1} />
 
-      <Dialog open={capacityOpen} onOpenChange={setCapacityOpen}>
-        <DialogContent className="max-w-md">
-          <form onSubmit={(e) => { e.preventDefault(); requestCapacityPlan(); }}>
-            <DialogHeader><DialogTitle>{c.set}</DialogTitle></DialogHeader>
-            <div className="my-4 grid grid-cols-2 gap-3">
-              <Field label={c.start} htmlFor="bulk-cap-start" required><Input id="bulk-cap-start" type="month" required value={plan.start} onChange={(e) => setPlan((p) => ({ ...p, start: e.target.value }))} /></Field>
-              <Field label={c.months} htmlFor="bulk-cap-months" required><Input id="bulk-cap-months" type="number" min={1} max={60} step={1} required value={plan.months} onChange={(e) => setPlan((p) => ({ ...p, months: e.target.value }))} /></Field>
-              <div className="col-span-2"><Field label={c.hours} htmlFor="bulk-cap-hours" required><Input id="bulk-cap-hours" type="number" min={1} step="any" placeholder="e.g. 160" required value={plan.hours} onChange={(e) => setPlan((p) => ({ ...p, hours: e.target.value }))} /></Field></div>
-              <div className="col-span-2"><Field label={c.days} htmlFor="bulk-cap-days" required><Input id="bulk-cap-days" type="number" min={1} max={31} step={1} required value={plan.days} onChange={(e) => setPlan((p) => ({ ...p, days: e.target.value }))} /></Field></div>
-            </div>
-            <DialogFooter><Button type="button" variant="outline" onClick={() => setCapacityOpen(false)}>{c.cancel}</Button><Button type="submit">{c.apply}</Button></DialogFooter>
-          </form>
-        </DialogContent>
-      </Dialog>
-      <ConfirmDialog open={overwriteOpen} onOpenChange={setOverwriteOpen} tone="warning" title={c.overwrite} description={c.overwriteD} cancelLabel={c.cancel} confirmLabel={c.confirm} onConfirm={applyCapacityPlan} />
+      <CapacityPlanDialog open={capacityOpen} employee={selectedEmployees[0]} defaultStart={new Date().toISOString().slice(0, 7)} onClose={() => setCapacityOpen(false)} onApply={requestCapacityPlan} multiple />
+      <ConfirmDialog open={overwriteOpen} onOpenChange={setOverwriteOpen} tone="warning" title={c.overwrite} description={c.overwriteD} cancelLabel={c.cancel} confirmLabel={c.confirm} onConfirm={() => applyCapacityPlan()} />
 
       {lifecycle.dialogs}
     </>

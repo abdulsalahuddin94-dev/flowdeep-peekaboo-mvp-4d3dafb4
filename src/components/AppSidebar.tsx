@@ -67,7 +67,6 @@ const allItems: NavItem[] = [
     title: "Risk & Issues", url: "/risks", icon: NavRisks, defaultTab: "register",
     children: [
       { title: "Risk Register", tab: "register" },
-      { title: "Heat Map", tab: "heatmap" },
       { title: "Issues Log", tab: "issues" },
     ],
   },

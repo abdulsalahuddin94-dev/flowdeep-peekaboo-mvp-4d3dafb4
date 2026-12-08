@@ -1,3 +1,15 @@
+## 2026-12-08 — Resources employee calendars, daily capacity and unified risk views
+- Employee creation/edit selects a searchable Organization work calendar and persists it; Employees table no longer shows Utilization.
+- Profile header removes monthly salary, age, gender and ID cards, puts Assigned projects first with the count currently in progress; detailed identity fields remain in Employee Info.
+- Salary chart heading is Monthly salary distribution; yearly Project charges cells show the amount and percentage of that month's salary.
+- Shared CapacityPlanDialog supports synchronized start/end/inclusive months, fixed working days or Organization calendar (employee default), daily hours and a month-by-month preview. Profile and bulk plans preserve salary overrides and request confirmation only for existing capacity overrides; single-month editing defaults to one month.
+- Monthly capacity = daily hours × working days. Calendar plans snapshot weekdays/holidays, calculate each month independently and exclude non-working days from absence deductions. Working days and Available days follow their corresponding hour columns; zero-day months remain finite.
+- Leave and Overtime are on a separate tab. Overtime is stored as dated hours/remark only, with no salary or capacity effect pending the user's answer.
+- Assigned-task periods display inclusive days and a working-hours tooltip (recorded hours take priority); schedule tasks share leaf/assignee selection with the work calendar.
+- Risk Register now defaults to Table and switches to Heat map below shared search/filter/KPI cards. Both use the same filtered rows; removed the standalone sidebar Heat Map entry, preserving old heatmap links.
+- Verification: 48 tests passed across employee finance, calendars, lifecycle, filters, periods, heatmap, new capacity formulas and shared risk filters. Browser confirmed capacity save/reload (6h/day × 20 days = 120h), overtime entry, task days/hours, salary percentages, preserved risk search when switching, employee creation with International calendar, bulk capacity save/read-back (7h/day × 20 days = 140h), one-month edit and 390px profile/dialog layout with no horizontal overflow or runtime errors.
+- Existing Resources utilization headline remains capped per employee at 100%, unlike the uncapped employee annual KPI; unchanged deliberately.
+
 ## 2026-12-07 — Plain check mark system-wide, checklist composer without cancel
 - `Check` / `CheckCircle2` now render a bare checkmark (lucide `Check`, stroke 2.25) instead of the Iconsax tick-in-circle, so no check is drawn inside a ring anywhere: approve/fulfill/confirm buttons, badges, the success toast mark and the confirm-dialog success tone.
 - Stage Gates checklist composer: removed the cross cancel button — an open edit is applied with the check button only (Escape still resets the composer).

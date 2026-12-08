@@ -1,3 +1,6 @@
+import { CapacityPlanDialog } from "@/components/CapacityPlanDialog";
+import { EmployeeAssignmentPeriod } from "@/components/EmployeeAssignmentPeriod";
+import { capacityPlanMonths, projectChargePercent, type CapacityPlan } from "@/lib/capacity-plan";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { RequestPeriod } from "@/components/RequestPeriod";
@@ -45,8 +48,8 @@ export const Route = createFileRoute("/resources_/employees/$employeeId")({
   head: ({ params }) => ({ meta: [{ title: `Employee ${params.employeeId} — Nexus PMO` }, { name: "description", content: "Employee profile, monthly salary, project allocation, assigned tasks, capacity, leave and trips." }, { property: "og:title", content: `Employee ${params.employeeId} — Nexus PMO` }, { property: "og:description", content: "Read-only employee information, salary allocation, projects, tasks and vacation." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" }] }),
 });
 export const T = {
- en: { employees: "Employees", overview: "Employee Info", allocation: "Calendar", actionsTab: "Actions", dueDate: "Due date", actionsEmptyT: "No actions assigned yet", actionsEmptyD: "Actions owned by this employee in the Action Tracker appear here.", tasks: "Assigned tasks", salary: "Salary & capacity", leave: "Leave & trips", type: "Employment type", capacity: "Capacity / month", utilization: "Utilization for this month", avgUtil: "Yearly average utilization", monthly: "Monthly salary", projects: "Assigned projects", demo: "Demo data", details: "Employee information", email: "Email", role: "Role", seniority: "Seniority", department: "Department", joined: "Hiring date", phone: "Phone number", nationalId: "National ID", birth: "Date of birth", id: "Employee ID", year: "Year", month: "Month", project: "Project", period: "Period", hours: "Hours / month", cost: "Salary charged", overhead: "Unassigned / overhead", total: "Total salary", projectCost: "Project charges", empty: "No records", entitlement: "Annual entitlement", used: "Vacation used", pending: "Vacation pending", balance: "Days remaining", from: "From", until: "Until", days: "Days", status: "Status", leaveType: "Leave type", task: "Task", date: "Assignment period", missing: "Employee not found", budget: "Monthly project cost", profile: "Profile", charges: "Project salary breakdown", setPlan: "Set plan", editMonth: "Edit month", startMonth: "Start month", planMonths: "Number of months", salaryValue: "Salary (USD)", capacityValue: "Capacity (hours)", apply: "Apply", cancel: "Cancel", save: "Save", trips: "Business trips & training", addEntry: "Add entry", kind: "Type", title: "Title", businessTrip: "Business trip", training: "Training", planned: "Planned", completed: "Completed", overUtil: "Over-utilization", overUtilDesc: "Assigned hours exceed the available capacity in", available: "Available Capacity", absence: "Absence days", monthlyUtil: "Monthly utilization by project", totalUtil: "Total", leaveRecords: "Leave records", monthSummary: "Month summary", baseSalary: "Base salary", baseCapacity: "Base capacity", assigned: "Assigned", salarySplit: "Salary distribution", planApplied: "Monthly plan applied", monthUpdated: "Month updated", tripAdded: "Entry added", tripRemoved: "Entry removed", leaveAdded: "Leave added", leaveRemoved: "Leave removed", deleteLeaveT: "Delete this leave record?", deleteLeaveD: "This entry will be removed and the employee's capacity will be recalculated.", annualVacation: "Annual vacation", sickLeave: "Sick leave", unpaidLeave: "Unpaid leave", partialLeave: "Partial leave", leaveDate: "Date", leaveHours: "Hours", assignedHours: "Assigned hours", salaryTab: "Salary", capacityTab: "Capacity", tripsTab: "Trips", leaveOption: "Leave", partialOption: "Partial", remark: "Remark", remarkHint: "Optional note", leaveUsed: "Leave used", country: "Country", city: "City", destination: "Destination", travelDates: "Travel Dates", travelStart: "Travel start date", travelEnd: "Travel end date", workStart: "Trip work start date", workEnd: "Trip work end date", travel: "Travel", tripWork: "Trip work", tickets: "Tickets cost", visa: "Visa cost", perDiem: "Per diem cost", tripTotal: "Total cost", addTrip: "Add trip", searchTasks: "Search tasks", allProjects: "All projects", leaveAbsence: "Leave", allocated: "allocated", setCapacity: "Set capacity", editCapacity: "Edit capacity", editSalary: "Edit salary", salaryPlanApplied: "Salary plan applied", capacityPlanApplied: "Capacity plan applied", noTasks: "No tasks match these filters", resources: "Resources", breadcrumb: "Breadcrumb", workingDays: "Working days in month", workingDaysError: "Working days must be between 1 and 31.", tripsHint: "Trips are planned from the project's Trips tab", noCapacityTip: "This employee has assigned hours but no capacity this month, so no salary is charged to projects." },
- ar: { employees: "الموظفون", overview: "بيانات الموظف", allocation: "التقويم", actionsTab: "الإجراءات", dueDate: "تاريخ الاستحقاق", actionsEmptyT: "لا توجد إجراءات مسندة بعد", actionsEmptyD: "تظهر هنا الإجراءات التي يملكها هذا الموظف في متتبع الإجراءات.", tasks: "المهام المسندة", salary: "الراتب والسعة", leave: "الإجازات والرحلات", type: "نوع التوظيف", capacity: "السعة الشهرية", utilization: "الاستغلال لهذا الشهر", avgUtil: "متوسط الاستغلال السنوي", monthly: "الراتب الشهري", projects: "المشاريع المسندة", demo: "بيانات تجريبية", details: "بيانات الموظف", email: "البريد الإلكتروني", role: "الدور", seniority: "الخبرة", department: "القسم", joined: "تاريخ التعيين", phone: "رقم الهاتف", nationalId: "رقم الهوية", birth: "تاريخ الميلاد", id: "رقم الموظف", year: "السنة", month: "الشهر", project: "المشروع", period: "الفترة", hours: "الساعات الشهرية", cost: "الراتب المحمل", overhead: "غير مخصص / مصاريف عامة", total: "إجمالي الراتب", projectCost: "تكاليف المشاريع", empty: "لا توجد سجلات", entitlement: "الاستحقاق السنوي", used: "الإجازات المستخدمة", pending: "الإجازات المعلقة", balance: "الأيام المتبقية", from: "من", until: "إلى", days: "الأيام", status: "الحالة", leaveType: "نوع الإجازة", task: "المهمة", date: "فترة التخصيص", missing: "الموظف غير موجود", budget: "تكلفة المشاريع الشهرية", profile: "الملف الشخصي", charges: "توزيع الراتب على المشاريع", setPlan: "إعداد الخطة", editMonth: "تعديل الشهر", startMonth: "شهر البداية", planMonths: "عدد الشهور", salaryValue: "الراتب (دولار)", capacityValue: "السعة (ساعات)", apply: "تطبيق", cancel: "إلغاء", save: "حفظ", trips: "رحلات العمل والتدريب", addEntry: "إضافة", kind: "النوع", title: "العنوان", businessTrip: "رحلة عمل", training: "تدريب", planned: "مخطط", completed: "مكتمل", overUtil: "تحميل زائد", overUtilDesc: "الساعات المسندة تتجاوز السعة المتاحة في", available: "السعة المتاحة", absence: "أيام الغياب", monthlyUtil: "الاستغلال الشهري حسب المشروع", totalUtil: "الإجمالي", leaveRecords: "سجل الإجازات", monthSummary: "ملخص الشهر", baseSalary: "الراتب الأساسي", baseCapacity: "السعة الأساسية", assigned: "المسند", salarySplit: "توزيع الراتب", planApplied: "تم تطبيق الخطة الشهرية", monthUpdated: "تم تحديث الشهر", tripAdded: "تمت الإضافة", tripRemoved: "تم الحذف", leaveAdded: "تمت إضافة الإجازة", leaveRemoved: "تم حذف الإجازة", deleteLeaveT: "حذف سجل الإجازة هذا؟", deleteLeaveD: "سيتم حذف هذا السجل وإعادة احتساب سعة الموظف.", annualVacation: "إجازة سنوية", sickLeave: "إجازة مرضية", unpaidLeave: "إجازة بدون أجر", partialLeave: "إذن (إجازة جزئية)", leaveDate: "التاريخ", leaveHours: "الساعات", assignedHours: "الساعات المسندة", salaryTab: "الراتب", capacityTab: "السعة", tripsTab: "الرحلات", leaveOption: "إجازة", partialOption: "إذن (جزئي)", remark: "ملاحظة", remarkHint: "ملاحظة اختيارية", leaveUsed: "الإجازات المستخدمة", country: "الدولة", city: "المدينة", destination: "الوجهة", travelDates: "تواريخ السفر", travelStart: "تاريخ بداية السفر", travelEnd: "تاريخ نهاية السفر", workStart: "تاريخ بداية العمل في الرحلة", workEnd: "تاريخ نهاية العمل في الرحلة", travel: "السفر", tripWork: "العمل في الرحلة", tickets: "تكلفة التذاكر", visa: "تكلفة التأشيرة", perDiem: "تكلفة البدل اليومي", tripTotal: "إجمالي التكلفة", addTrip: "إضافة رحلة", searchTasks: "ابحث في المهام", allProjects: "كل المشاريع", leaveAbsence: "إجازة", allocated: "مخصص", setCapacity: "إعداد السعة", editCapacity: "تعديل السعة", editSalary: "تعديل الراتب", salaryPlanApplied: "تم تطبيق خطة الراتب", capacityPlanApplied: "تم تطبيق خطة السعة", noTasks: "لا توجد مهام تطابق الفلاتر", resources: "الموارد", breadcrumb: "مسار التنقل", workingDays: "عدد أيام العمل في الشهر", workingDaysError: "عدد الأيام يجب أن يكون بين 1 و 31.", tripsHint: "تتم إضافة الرحلات من تبويب الرحلات في المشروع", noCapacityTip: "لدى هذا الموظف ساعات مسندة ولكن بدون سعة في هذا الشهر، لذلك لا يُحمَّل راتب على المشاريع." },
+ en: { employees: "Employees", overview: "Employee Info", allocation: "Calendar", actionsTab: "Actions", dueDate: "Due date", actionsEmptyT: "No actions assigned yet", actionsEmptyD: "Actions owned by this employee in the Action Tracker appear here.", tasks: "Assigned tasks", salary: "Salary & capacity", leave: "Leave & trips", type: "Employment type", capacity: "Capacity / month", utilization: "Utilization for this month", avgUtil: "Yearly average utilization", monthly: "Monthly salary", projects: "Assigned projects", demo: "Demo data", details: "Employee information", email: "Email", role: "Role", seniority: "Seniority", department: "Department", joined: "Hiring date", phone: "Phone number", nationalId: "National ID", birth: "Date of birth", id: "Employee ID", year: "Year", month: "Month", project: "Project", period: "Period", hours: "Hours / month", cost: "Salary charged", overhead: "Unassigned / overhead", total: "Total salary", projectCost: "Project charges", empty: "No records", entitlement: "Annual entitlement", used: "Vacation used", pending: "Vacation pending", balance: "Days remaining", from: "From", until: "Until", days: "Days", status: "Status", leaveType: "Leave type", task: "Task", date: "Assignment period", missing: "Employee not found", budget: "Monthly project cost", profile: "Profile", charges: "Project salary breakdown", setPlan: "Set plan", editMonth: "Edit month", startMonth: "Start month", planMonths: "Number of months", salaryValue: "Salary (USD)", capacityValue: "Capacity (hours)", apply: "Apply", cancel: "Cancel", save: "Save", trips: "Business trips & training", addEntry: "Add entry", kind: "Type", title: "Title", businessTrip: "Business trip", training: "Training", planned: "Planned", completed: "Completed", overUtil: "Over-utilization", overUtilDesc: "Assigned hours exceed the available capacity in", available: "Available Capacity", absence: "Absence days", monthlyUtil: "Monthly utilization by project", totalUtil: "Total", leaveRecords: "Leave records", monthSummary: "Month summary", baseSalary: "Base salary", baseCapacity: "Base capacity", assigned: "Assigned", salarySplit: "Monthly salary distribution", planApplied: "Monthly plan applied", monthUpdated: "Month updated", tripAdded: "Entry added", tripRemoved: "Entry removed", leaveAdded: "Leave added", leaveRemoved: "Leave removed", deleteLeaveT: "Delete this leave record?", deleteLeaveD: "This entry will be removed and the employee's capacity will be recalculated.", annualVacation: "Annual vacation", sickLeave: "Sick leave", unpaidLeave: "Unpaid leave", partialLeave: "Partial leave", leaveDate: "Date", leaveHours: "Hours", assignedHours: "Assigned hours", salaryTab: "Salary", capacityTab: "Capacity", tripsTab: "Trips", leaveOption: "Leave", partialOption: "Partial", remark: "Remark", remarkHint: "Optional note", leaveUsed: "Leave used", country: "Country", city: "City", destination: "Destination", travelDates: "Travel Dates", travelStart: "Travel start date", travelEnd: "Travel end date", workStart: "Trip work start date", workEnd: "Trip work end date", travel: "Travel", tripWork: "Trip work", tickets: "Tickets cost", visa: "Visa cost", perDiem: "Per diem cost", tripTotal: "Total cost", addTrip: "Add trip", searchTasks: "Search tasks", allProjects: "All projects", leaveAbsence: "Leave", allocated: "allocated", setCapacity: "Set capacity", editCapacity: "Edit capacity", editSalary: "Edit salary", salaryPlanApplied: "Salary plan applied", capacityPlanApplied: "Capacity plan applied", noTasks: "No tasks match these filters", resources: "Resources", breadcrumb: "Breadcrumb", workingDays: "Working days in month", workingDaysError: "Working days must be between 1 and 31.", tripsHint: "Trips are planned from the project's Trips tab", noCapacityTip: "This employee has assigned hours but no capacity this month, so no salary is charged to projects." },
+ ar: { employees: "الموظفون", overview: "بيانات الموظف", allocation: "التقويم", actionsTab: "الإجراءات", dueDate: "تاريخ الاستحقاق", actionsEmptyT: "لا توجد إجراءات مسندة بعد", actionsEmptyD: "تظهر هنا الإجراءات التي يملكها هذا الموظف في متتبع الإجراءات.", tasks: "المهام المسندة", salary: "الراتب والسعة", leave: "الإجازات والرحلات", type: "نوع التوظيف", capacity: "السعة الشهرية", utilization: "الاستغلال لهذا الشهر", avgUtil: "متوسط الاستغلال السنوي", monthly: "الراتب الشهري", projects: "المشاريع المسندة", demo: "بيانات تجريبية", details: "بيانات الموظف", email: "البريد الإلكتروني", role: "الدور", seniority: "الخبرة", department: "القسم", joined: "تاريخ التعيين", phone: "رقم الهاتف", nationalId: "رقم الهوية", birth: "تاريخ الميلاد", id: "رقم الموظف", year: "السنة", month: "الشهر", project: "المشروع", period: "الفترة", hours: "الساعات الشهرية", cost: "الراتب المحمل", overhead: "غير مخصص / مصاريف عامة", total: "إجمالي الراتب", projectCost: "تكاليف المشاريع", empty: "لا توجد سجلات", entitlement: "الاستحقاق السنوي", used: "الإجازات المستخدمة", pending: "الإجازات المعلقة", balance: "الأيام المتبقية", from: "من", until: "إلى", days: "الأيام", status: "الحالة", leaveType: "نوع الإجازة", task: "المهمة", date: "فترة التخصيص", missing: "الموظف غير موجود", budget: "تكلفة المشاريع الشهرية", profile: "الملف الشخصي", charges: "توزيع الراتب على المشاريع", setPlan: "إعداد الخطة", editMonth: "تعديل الشهر", startMonth: "شهر البداية", planMonths: "عدد الشهور", salaryValue: "الراتب (دولار)", capacityValue: "السعة (ساعات)", apply: "تطبيق", cancel: "إلغاء", save: "حفظ", trips: "رحلات العمل والتدريب", addEntry: "إضافة", kind: "النوع", title: "العنوان", businessTrip: "رحلة عمل", training: "تدريب", planned: "مخطط", completed: "مكتمل", overUtil: "تحميل زائد", overUtilDesc: "الساعات المسندة تتجاوز السعة المتاحة في", available: "السعة المتاحة", absence: "أيام الغياب", monthlyUtil: "الاستغلال الشهري حسب المشروع", totalUtil: "الإجمالي", leaveRecords: "سجل الإجازات", monthSummary: "ملخص الشهر", baseSalary: "الراتب الأساسي", baseCapacity: "السعة الأساسية", assigned: "المسند", salarySplit: "توزيع الراتب الشهري", planApplied: "تم تطبيق الخطة الشهرية", monthUpdated: "تم تحديث الشهر", tripAdded: "تمت الإضافة", tripRemoved: "تم الحذف", leaveAdded: "تمت إضافة الإجازة", leaveRemoved: "تم حذف الإجازة", deleteLeaveT: "حذف سجل الإجازة هذا؟", deleteLeaveD: "سيتم حذف هذا السجل وإعادة احتساب سعة الموظف.", annualVacation: "إجازة سنوية", sickLeave: "إجازة مرضية", unpaidLeave: "إجازة بدون أجر", partialLeave: "إذن (إجازة جزئية)", leaveDate: "التاريخ", leaveHours: "الساعات", assignedHours: "الساعات المسندة", salaryTab: "الراتب", capacityTab: "السعة", tripsTab: "الرحلات", leaveOption: "إجازة", partialOption: "إذن (جزئي)", remark: "ملاحظة", remarkHint: "ملاحظة اختيارية", leaveUsed: "الإجازات المستخدمة", country: "الدولة", city: "المدينة", destination: "الوجهة", travelDates: "تواريخ السفر", travelStart: "تاريخ بداية السفر", travelEnd: "تاريخ نهاية السفر", workStart: "تاريخ بداية العمل في الرحلة", workEnd: "تاريخ نهاية العمل في الرحلة", travel: "السفر", tripWork: "العمل في الرحلة", tickets: "تكلفة التذاكر", visa: "تكلفة التأشيرة", perDiem: "تكلفة البدل اليومي", tripTotal: "إجمالي التكلفة", addTrip: "إضافة رحلة", searchTasks: "ابحث في المهام", allProjects: "كل المشاريع", leaveAbsence: "إجازة", allocated: "مخصص", setCapacity: "إعداد السعة", editCapacity: "تعديل السعة", editSalary: "تعديل الراتب", salaryPlanApplied: "تم تطبيق خطة الراتب", capacityPlanApplied: "تم تطبيق خطة السعة", noTasks: "لا توجد مهام تطابق الفلاتر", resources: "الموارد", breadcrumb: "مسار التنقل", workingDays: "عدد أيام العمل في الشهر", workingDaysError: "عدد الأيام يجب أن يكون بين 1 و 31.", tripsHint: "تتم إضافة الرحلات من تبويب الرحلات في المشروع", noCapacityTip: "لدى هذا الموظف ساعات مسندة ولكن بدون سعة في هذا الشهر، لذلك لا يُحمَّل راتب على المشاريع." },
 };
 const t = T.en;
 // Header labels for the employee detail page (kept out of the long base rows above).
@@ -56,8 +59,8 @@ const H = {
 };
 const th = H.en;
 const C = {
- en: { overwriteCapacityT: "Overwrite existing capacity?", overwriteCapacityD: "Some selected months already have a capacity plan. Continuing will overwrite their capacity and working days.", affectedMonths: "Months that will be overwritten", overwrite: "Overwrite" },
- ar: { overwriteCapacityT: "استبدال السعة الحالية؟", overwriteCapacityD: "بعض الشهور المختارة لديها خطة سعة بالفعل. بالمتابعة سيتم استبدال السعة وعدد أيام العمل في هذه الشهور.", affectedMonths: "الشهور التي سيتم استبدالها", overwrite: "استبدال" },
+ en: { inProgress: "In progress", availableDays: "Available days", workingDays: "Working days", leaveOvertime: "Leave & overtime", overtime: "Overtime", overtimeEmpty: "No overtime records yet", overtimeHours: "Overtime hours", addOvertime: "Add overtime", date: "Date", invalidOvertime: "Enter a date and hours between 0 and 24.", overwriteCapacityT: "Overwrite existing capacity?", overwriteCapacityD: "Some selected months already have a capacity plan. Continuing will overwrite their capacity and working days.", affectedMonths: "Months that will be overwritten", overwrite: "Overwrite" },
+ ar: { inProgress: "قيد التنفيذ", availableDays: "الأيام المتاحة", workingDays: "أيام العمل", leaveOvertime: "الإجازات والعمل الإضافي", overtime: "العمل الإضافي", overtimeEmpty: "لا توجد سجلات عمل إضافي بعد", overtimeHours: "ساعات العمل الإضافي", addOvertime: "إضافة عمل إضافي", date: "التاريخ", invalidOvertime: "أدخل تاريخًا وساعات أكثر من صفر وحتى ٢٤.", overwriteCapacityT: "استبدال السعة الحالية؟", overwriteCapacityD: "بعض الشهور المختارة لديها خطة سعة بالفعل. بالمتابعة سيتم استبدال السعة وعدد أيام العمل في هذه الشهور.", affectedMonths: "الشهور التي سيتم استبدالها", overwrite: "استبدال" },
 };
 const tc = C.en;
 // Labels for the single period slot that sits under the tab line on every tab that carries one.
@@ -82,10 +85,14 @@ function EmployeeDetails() {
  const employee = employees.find((e) => e.id === employeeId);
  const { meetings } = useMeetings(); const { actions } = useActions();
  const { enabled: emptyPreview } = useEmptyPreview();
- const [tab, setTab] = useState("overview"); const [capacityView, setCapacityView] = useState("capacity"); const [year, setYear] = useState("2026"); const [selectedMonth, setSelectedMonth] = useState("2026-10"); const [salaryMonth, setSalaryMonth] = useState<string | null>(null);
+ const { calendars } = useCalendars();
+ const [overtimeOpen, setOvertimeOpen] = useState(false);
+ const [capacityCount, setCapacityCount] = useState(12);
+ const [capacityPlan, setCapacityPlan] = useState<CapacityPlan | null>(null);
+ const [tab, setTab] = useState("overview"); const [year, setYear] = useState("2026"); const [selectedMonth, setSelectedMonth] = useState("2026-10"); const [salaryMonth, setSalaryMonth] = useState<string | null>(null);
  // The work calendar's own period: which view and which month, driven from the shared slot under the tab line.
  const [calView, setCalView] = useState<"monthly" | "yearly">("monthly"); const [calMonth, setCalMonth] = useState(9); const [warnClosed, setWarnClosed] = useState(false); useEffect(() => setWarnClosed(false), [year]);
- const [planField, setPlanField] = useState<PlanField | null>(null); const [capacityOverwrite, setCapacityOverwrite] = useState<{ start: string; count: number; value: number; workingDays: number; months: string[] } | null>(null); const [editMonth, setEditMonth] = useState<{ month: string; field: PlanField } | null>(null); const [tripOpen, setTripOpen] = useState(false); const [leaveOpen, setLeaveOpen] = useState(false); const [leaveDelete, setLeaveDelete] = useState<EmployeeLeave | null>(null);
+ const [planField, setPlanField] = useState<PlanField | null>(null); const [editMonth, setEditMonth] = useState<{ month: string; field: PlanField } | null>(null); const [tripOpen, setTripOpen] = useState(false); const [leaveOpen, setLeaveOpen] = useState(false); const [leaveDelete, setLeaveDelete] = useState<EmployeeLeave | null>(null);
  const [taskQuery, setTaskQuery] = useState(""); const [taskProject, setTaskProject] = useState<string>(t.allProjects); const navigate = useNavigate(); const lifecycle = useEmployeeLifecycle(() => navigate({ to: "/resources", search: { tab: "people" } }));
  // Recharts generates different clip IDs on server vs client — render the donut only after mount.
  const [mounted, setMounted] = useState(false);
@@ -98,19 +105,10 @@ function EmployeeDetails() {
  }, []);
  const projectLink = (name: string) => { const p = projects.find((v) => v.name === name); return p ? <Link to="/portfolio/$projectId" params={{ projectId: p.id }} className="text-accent hover:underline">{name}</Link> : name; };
  if (!employee) return <><Link to="/resources" search={{ tab: "people" }} className="mb-2 inline-flex items-center gap-2 text-sm text-breadcrumb-muted transition-colors hover:text-breadcrumb-hover"><ChevronLeft className="h-4 w-4 rtl:rotate-180" aria-hidden />{t.employees}</Link><h1 className="mt-6 text-xl">{t.missing}</h1></>;
- const applyMonthlyPlan = (field: PlanField, start: string, count: number, value: number, workingDays?: number) => {
-  setMonthlyPlan(employee.id, start, count, field === "capacity" ? { capacity: value, workingDays } : { salary: value });
+ const requestMonthlyPlan = (_field: PlanField, start: string, count: number, value: number) => {
+  setMonthlyPlan(employee.id, start, count, { salary: value });
   setPlanField(null);
-  toast.success(field === "salary" ? t.salaryPlanApplied : t.capacityPlanApplied, { description: `${monthLabel(start)} · ${count} ${count === 1 ? "month" : "months"}` });
- };
- const requestMonthlyPlan = (field: PlanField, start: string, count: number, value: number, workingDays?: number) => {
-  const months = field === "capacity" ? capacityOverrideMonths(employee, start, count) : [];
-  if (months.length) {
-   setPlanField(null);
-   setCapacityOverwrite({ start, count, value, workingDays: workingDays ?? 20, months });
-   return;
-  }
-  applyMonthlyPlan(field, start, count, value, workingDays);
+  toast.success(t.salaryPlanApplied, { description: `${monthLabel(start)} · ${count} ${count === 1 ? "month" : "months"}` });
  };
  const monthly = employeeMonth(employee, selectedMonth);
  const utilTone = monthly.effectiveUtilization > 100 ? "text-rag-red" : monthly.effectiveUtilization > 80 ? "text-rag-amber" : "text-accent";
@@ -118,9 +116,9 @@ function EmployeeDetails() {
  const avgUtil = averageUtilization(employee, year);
  const avgTone = avgUtil > 100 ? "text-rag-red" : avgUtil > 80 ? "text-rag-amber" : "text-accent";
  const months = Array.from({ length: 12 }, (_, i) => `${year}-${String(i + 1).padStart(2, "0")}`);
- const years = Array.from(new Set(["2025", "2026", "2027", year, employee.joinedOn.slice(0, 4), ...Object.keys(employee.monthly).map((m) => m.slice(0, 4)), ...employee.allocations.flatMap((a) => [a.from.slice(0, 4), a.until.slice(0, 4)]).filter(Boolean)])).sort();
+ const years = Array.from(new Set(["2025", "2026", "2027", year, employee.joinedOn.slice(0, 4), ...Object.keys(employee.monthly).map((m) => m.slice(0, 4)), ...(employee.overtime ?? []).map((v) => v.date.slice(0, 4)), ...employee.leave.map((v) => v.from.slice(0, 4)), ...employee.allocations.flatMap((a) => [a.from.slice(0, 4), a.until.slice(0, 4)]).filter(Boolean)])).sort();
  // One period control, pinned to the same slot under the tab line: a month stepper on the work calendar, a year stepper on the dated registers.
- const showPeriod = tab === "allocation" || tab === "salary" || tab === "capacity" || tab === "trips";
+ const showPeriod = tab === "leave" || tab === "allocation" || tab === "salary" || tab === "capacity" || tab === "trips";
  const yi = years.indexOf(year);
  const isCalMonth = tab === "allocation" && calView === "monthly";
  const periodLabel = tab === "salary" ? monthLabel(selectedMonth) : isCalMonth ? new Date(Number(year), calMonth, 1).toLocaleDateString("en-US", { month: "long", year: "numeric" }) : year;
@@ -146,24 +144,24 @@ function EmployeeDetails() {
  };
 
  const overMonths = months.filter((m) => employeeMonth(employee, m).effectiveUtilization > 100);
- const requestTasks = resourceRequests.filter((r) => r.status === "Fulfilled" && r.assignedTo === employee.name && r.task).map((r) => ({ task: r.task ?? "", project: r.project, period: r.periodStart ? <RequestPeriod from={r.periodStart} until={r.periodEnd ?? r.until} durationHours={r.durationHours} /> : `${monthLabel(r.from)} → ${monthLabel(r.until)}` }));
- const assignmentTasks = employee.allocations.filter((a) => a.task).map((a) => ({ task: a.task ?? "", project: a.project, period: `${monthLabel(a.from)} → ${monthLabel(a.until)}` }));
- const scheduleTasks = projects.filter((p) => employee.projects.includes(p.name)).flatMap((p) => {
+ const workCalendarForTasks = calendars.find((c) => c.id === (employee.calendarId ?? "cal-eg"));
+ const period = (from: string, until: string, recordedHours?: number, percent?: number) => <EmployeeAssignmentPeriod from={from} until={until} employee={employee} calendar={workCalendarForTasks} recordedHours={recordedHours} percent={percent} />;
+ const requestTasks = resourceRequests.filter((r) => r.status === "Fulfilled" && r.assignedTo === employee.name && r.task).map((r) => ({ task: r.task ?? "", project: r.project, period: r.periodStart ? period(r.periodStart, r.periodEnd ?? r.until, r.durationHours) : period(`${r.from}-01`, `${r.until}-${new Date(Number(r.until.slice(0, 4)), Number(r.until.slice(5)), 0).getDate()}`) }));
+ const assignmentTasks = employee.allocations.filter((a) => a.task).map((a) => ({ task: a.task ?? "", project: a.project, period: period(`${a.from}-01`, `${a.until}-${new Date(Number(a.until.slice(0, 4)), Number(a.until.slice(5)), 0).getDate()}`, undefined, a.percent) }));
+ const employeeScheduleTasks = projects.filter((p) => employee.projects.includes(p.name)).flatMap((p) => {
    const cached = PLAN_CACHE.get(p.id) as { milestones?: ReturnType<typeof seedMilestones> } | undefined;
    const items = cached?.milestones ?? (employee.demo ? seedMilestones(p) : []);
-   return items.filter((item) => item.kind === "Task" && !items.some((child) => child.parent === item.name) && item.assignee?.split(",").some((name) => name.trim() === employee.name)).map((item) => ({ task: item.name, project: p.name, period: `${formatDateWithYear(item.startDate)} → ${formatDateWithYear(item.endDate)}` }));
+   return items.filter((item) => item.kind === "Task" && !items.some((child) => child.parent === item.name) && item.assignee?.split(",").some((name) => name.trim() === employee.name)).map((item) => ({ item, project: p.name, items }));
  });
- const workEntries: WorkEntry[] = projects.filter((p) => employee.projects.includes(p.name)).flatMap((p) => {
-   const cached = PLAN_CACHE.get(p.id) as { milestones?: ReturnType<typeof seedMilestones> } | undefined;
-   const items = cached?.milestones ?? (employee.demo ? seedMilestones(p) : []);
+ const scheduleTasks = employeeScheduleTasks.map(({ item, project }) => ({ task: item.name, project, period: period(item.startDate, item.endDate) }));
+ const workEntries: WorkEntry[] = employeeScheduleTasks.filter(({ item }) => item.startDate && item.endDate).map(({ item, project, items }) => {
    const milestoneOf = (name?: string) => { let cur = items.find((i) => i.name === name); let top = cur; while (cur) { if (cur.kind === "Milestone") return cur.name; top = cur; cur = items.find((i) => i.name === cur?.parent); } return top?.name ?? "—"; };
-   return items.filter((item) => item.kind === "Task" && item.startDate && item.endDate && !items.some((c) => c.parent === item.name) && item.assignee?.split(",").some((n) => n.trim() === employee.name)).map((item) => ({ project: p.name, milestone: item.parent ? milestoneOf(item.parent) : "—", task: item.name, from: item.startDate, until: item.endDate }));
+   return { project, milestone: item.parent ? milestoneOf(item.parent) : "—", task: item.name, from: item.startDate, until: item.endDate };
  });
  employee.allocations.forEach((a) => { if (!workEntries.some((w) => w.project === a.project && w.from.slice(0, 4) <= a.until.slice(0, 4) && w.until.slice(0, 4) >= a.from.slice(0, 4))) { const [uy, um] = a.until.split("-").map(Number); workEntries.push({ project: a.project, milestone: "—", task: a.task ?? a.role, from: `${a.from}-01`, until: `${a.until}-${String(new Date(uy, um, 0).getDate()).padStart(2, "0")}` }); } });
- const { calendars } = useCalendars();
  const workCalendar = calendars.find((c) => c.id === (employee.calendarId ?? "cal-eg")) ?? calendars[0];
  const calendarLeave = employee.leave.map((v) => ({ from: v.from, until: v.until || v.from, label: v.type === "Partial" ? `${t.leaveAbsence} ${v.hours ?? ""}h` : t.leaveAbsence }));
- const tasks = [...scheduleTasks, ...assignmentTasks, ...requestTasks]; employee.tasks.forEach((task) => { if (!tasks.some((v) => v.task === task)) tasks.push({ task, project: "—", period: "—" }); });
+ const tasks: { task: string; project: string; period: ReactNode }[] = [...scheduleTasks, ...assignmentTasks, ...requestTasks]; employee.tasks.forEach((task) => { if (!tasks.some((v) => v.task === task)) tasks.push({ task, project: "—", period: "—" }); });
  const uniqueTasks = tasks.filter((v, i) => tasks.findIndex((a) => a.task === v.task && a.project === v.project) === i);
  const taskProjects = Array.from(new Set(uniqueTasks.map((v) => v.project).filter((v) => v !== "—"))).sort();
  const visibleTasks = uniqueTasks.filter((v) => (taskProject === t.allProjects || v.project === taskProject) && v.task.toLowerCase().includes(taskQuery.trim().toLowerCase()));
@@ -182,6 +180,9 @@ function EmployeeDetails() {
  ];
  const employeeActions = actions.filter((a) => owns(a.owner));
  const hasAllocation = [...workEntries, ...calendarEvents].some((entry) => entry.from <= allocationEnd && entry.until >= allocationStart);
+ const overtimeRecords = (employee.overtime ?? []).filter((v) => v.date.startsWith(year));
+ const assignedProjectNames = new Set([...employee.projects, ...employee.allocations.map((a) => a.project)]);
+ const assignedInProgress = projects.filter((p) => assignedProjectNames.has(p.name) && p.progress > 0 && p.progress < 100).length;
  const yearTrips = employee.trips.filter((trip) => trip.from.startsWith(year) || trip.until.startsWith(year));
  return <div className="min-w-0 space-y-8">
   <div className="space-y-3">
@@ -215,13 +216,9 @@ function EmployeeDetails() {
     </div>
     <dl className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
      {[
-      { label: t.id, value: employee.employeeNumber ? `#${employee.employeeNumber}` : "—", tone: "text-accent", bar: false },
-      { label: th.gender, value: employee.gender ?? "—", tone: "text-accent", bar: false },
-      { label: th.age, value: employee.birthDate ? `${Math.floor((Date.now() - new Date(employee.birthDate).getTime()) / 31557600000)} ${th.years}` : "—", tone: "text-accent", bar: false },
-      { label: t.monthly, value: new Intl.NumberFormat("en-US", { style: "currency", currency: "USD", maximumFractionDigits: 0 }).format(monthly.salary), tone: "text-accent", bar: false },
+      { label: t.projects, value: `${assignedProjectNames.size} · ${assignedInProgress} ${tc.inProgress}`, tone: "text-accent", bar: false },
       { label: `${t.capacity} · ${monthLabel(selectedMonth)}`, value: `${monthly.availableCapacity}h / ${monthly.allocatedHours.toFixed(1)}h`, tone: utilTone, bar: false },
       { label: `${t.utilization} · ${monthLabel(selectedMonth)}`, value: `${monthly.effectiveUtilization}%`, tone: utilTone, bar: true },
-      { label: t.projects, value: String(employee.projects.length), tone: "text-accent", bar: false },
       { label: t.avgUtil, value: `${avgUtil}%`, tone: avgTone, bar: false },
      ].map((card) => <div key={card.label} className="rounded-lg bg-muted/30 px-4 py-3"><dt className="text-xs text-muted-foreground">{card.label}</dt>{card.bar ? <dd className="mt-1 flex h-5 items-center gap-3"><span className="flex h-1.5 min-w-0 flex-1 overflow-hidden rounded-full bg-muted/40">{monthly.charges.map((a, j) => <span key={a.id} className={utilColors[j % utilColors.length]} style={{ width: `${a.percent / Math.max(100, monthly.utilization) * 100}%` }} />)}</span><span className={`shrink-0 text-sm font-semibold tabular-nums ${card.tone}`}>{card.value}</span></dd> : <dd className={`mt-1 truncate text-sm font-semibold tabular-nums ${card.tone}`}>{card.value}</dd>}</div>)}
     </dl>
@@ -229,7 +226,7 @@ function EmployeeDetails() {
   </div>
   <Tabs value={tab} onValueChange={setTab} className="min-w-0 space-y-7">
    <div className="flex min-w-0 items-end justify-between gap-4 border-b border-border">
-    <TabsList className="h-auto min-w-0 flex-wrap gap-x-6 gap-y-1 overflow-visible border-b-0">{([["overview", t.overview], ["salary", t.salaryTab], ["capacity", t.capacityTab], ["allocation", t.allocation], ["tasks", t.tasks], ["actions", t.actionsTab], ["trips", t.tripsTab]] as const).map(([value, label]) => value === "allocation" ? (
+    <TabsList className="h-auto min-w-0 flex-wrap gap-x-6 gap-y-1 overflow-visible border-b-0">{([["overview", t.overview], ["salary", t.salaryTab], ["capacity", t.capacityTab], ["leave", tc.leaveOvertime], ["allocation", t.allocation], ["tasks", t.tasks], ["actions", t.actionsTab], ["trips", t.tripsTab]] as const).map(([value, label]) => value === "allocation" ? (
      <DropdownMenu key={value}>
       <DropdownMenuTrigger asChild>
        <span className="group inline-flex"><TabsTrigger value={value} onMouseDown={(e) => e.preventDefault()} onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") e.preventDefault(); }} className="shrink-0 gap-1.5 px-0">{label}<ChevronDown className="h-4 w-4 transition-transform group-data-[state=open]:rotate-180" aria-hidden /></TabsTrigger></span>
@@ -278,7 +275,7 @@ function EmployeeDetails() {
      rows={months.map((m) => { const values = employeeMonth(employee, m); return [
       <span className={m === selectedMonth ? "font-medium text-accent" : undefined}>{monthLabel(m)}</span>,
       money(values.salary),
-      values.noCapacityWithHours ? <TooltipProvider delayDuration={100}><Tooltip><TooltipTrigger asChild><span tabIndex={0} className="cursor-help font-medium text-destructive">{money(values.projectCost)}</span></TooltipTrigger><TooltipContent>{t.noCapacityTip}</TooltipContent></Tooltip></TooltipProvider> : money(values.projectCost),
+      values.noCapacityWithHours ? <TooltipProvider delayDuration={100}><Tooltip><TooltipTrigger asChild><span tabIndex={0} className="cursor-help font-medium text-destructive">{money(values.projectCost)} · {projectChargePercent(values.projectCost, values.salary)}%</span></TooltipTrigger><TooltipContent>{t.noCapacityTip}</TooltipContent></Tooltip></TooltipProvider> : `${money(values.projectCost)} · ${projectChargePercent(values.projectCost, values.salary)}%`,
       money(values.overhead),
       <EditMonthButton label={t.editSalary} onClick={() => setEditMonth({ month: m, field: "salary" })} />,
      ]; })}
@@ -286,28 +283,24 @@ function EmployeeDetails() {
     </> : <EmptyState art="coins" title={te.salaryT} description={te.salaryD} ctaLabel={t.setPlan} onCta={() => setPlanField("salary")} />}</EmptyRegion>
    </TabsContent>
    <TabsContent value="capacity" className="mt-0 space-y-8">
-    <Tabs value={capacityView} onValueChange={setCapacityView} className="space-y-6">
-     <TabsList className="grid h-11 w-full grid-cols-2 gap-0 rounded-lg border border-border bg-[var(--field-bg-filled)] p-1">
-      <TabsTrigger value="capacity" className="h-9 rounded-md border border-transparent bg-transparent px-4 text-xs text-muted-foreground data-[state=active]:border-accent/50 data-[state=active]:bg-accent/10 data-[state=active]:text-accent">{t.capacityTab}</TabsTrigger>
-      <TabsTrigger value="leave" className="h-9 rounded-md border border-transparent bg-transparent px-4 text-xs text-muted-foreground data-[state=active]:border-accent/50 data-[state=active]:bg-accent/10 data-[state=active]:text-accent">{t.leaveRecords}</TabsTrigger>
-     </TabsList>
-     <TabsContent value="capacity" className="mt-0">
       <section className="min-w-0 space-y-5">
-       <div className="flex items-center justify-between gap-3"><h2 className="text-base font-semibold">{t.capacityTab}</h2>{!emptyPreview && hasCapacityData && <Button size="sm" variant="primary" onClick={() => setPlanField("capacity")}><Plus className="mr-1 h-4 w-4" />{t.setCapacity}</Button>}</div>
+       <div className="flex items-center justify-between gap-3"><h2 className="text-base font-semibold">{t.capacityTab}</h2>{!emptyPreview && hasCapacityData && <Button size="sm" variant="primary" onClick={() => { setCapacityCount(12); setPlanField("capacity"); }}><Plus className="mr-1 h-4 w-4" />{t.setCapacity}</Button>}</div>
        <EmptyRegion id="employee-capacity">{hasCapacityData ? <DataTable
-        headers={[t.month, t.capacity, t.available, t.assignedHours, t.utilization, ""]}
+        headers={[t.month, t.capacity, tc.workingDays, t.available, tc.availableDays, t.assignedHours, t.utilization, ""]}
         onRowClick={(i) => setSelectedMonth(months[i])}
         rows={months.map((m) => { const v = employeeMonth(employee, m); return [
          <span className={m === selectedMonth ? "font-medium text-accent" : undefined}>{monthLabel(m)}</span>,
          <span className="num-mono">{v.capacity}h</span>,
+         <span className="num-mono">{v.workingDays}</span>,
          <span className="num-mono">{v.availableCapacity}h</span>,
+         <span className="num-mono">{v.availableDays}</span>,
          <span className="num-mono">{v.allocatedHours.toFixed(1)}h</span>,
          <span className={`num-mono font-medium ${v.effectiveUtilization > 100 ? "text-rag-red" : "text-foreground"}`}>{v.effectiveUtilization}%</span>,
-         <EditMonthButton label={t.editCapacity} onClick={() => setEditMonth({ month: m, field: "capacity" })} />,
+         <EditMonthButton label={t.editCapacity} onClick={() => { setSelectedMonth(m); setCapacityCount(1); setPlanField("capacity"); }} />,
         ]; })}
-       /> : <EmptyState art="charts" title={te.capacityT} description={te.capacityD} ctaLabel={t.setCapacity} onCta={() => setPlanField("capacity")} />}</EmptyRegion>
+       /> : <EmptyState art="charts" title={te.capacityT} description={te.capacityD} ctaLabel={t.setCapacity} onCta={() => { setCapacityCount(12); setPlanField("capacity"); }} />}</EmptyRegion>
       </section>
-     </TabsContent>
+   </TabsContent>
      <TabsContent value="leave" className="mt-0">
       <section className="min-w-0">
        <div className="mb-5 flex items-center justify-between gap-3"><h2 className="text-base font-semibold">{t.leaveRecords}</h2>{!emptyPreview && leaveRecords.length > 0 && <Button size="sm" variant="outline" onClick={() => setLeaveOpen(true)}><Plus className="mr-1 h-4 w-4" />{t.addEntry}</Button>}</div>
@@ -323,8 +316,7 @@ function EmployeeDetails() {
         ])}
        /> : <EmptyState art="calendar" title={te.leaveT} description={te.leaveD} ctaLabel={t.addEntry} onCta={() => setLeaveOpen(true)} />}</EmptyRegion>
       </section>
-     </TabsContent>
-    </Tabs>
+   <section className="mt-8 space-y-5"><div className="flex items-center justify-between gap-3"><h2 className="text-base font-semibold">{tc.overtime}</h2><Button variant="outline" onClick={() => setOvertimeOpen(true)}><Plus className="mr-1 h-4 w-4" />{tc.addOvertime}</Button></div>{overtimeRecords.length ? <DataTable headers={[tc.date, tc.overtimeHours, t.remark, ""]} rows={overtimeRecords.map((v) => [formatDateWithYear(v.date), `${v.hours}h`, v.remark || "—", <Button size="icon" variant="dangerOutline" aria-label={th.del} onClick={() => updateEmployee(employee.id, { overtime: (employee.overtime ?? []).filter((r) => r.id !== v.id) })}><Trash2 className="h-4 w-4" /></Button>])} /> : <EmptyState art="calendar" title={tc.overtimeEmpty} description="" />}</section>
    </TabsContent>
    <TabsContent value="actions" className="mt-0 min-w-0">
     <EmptyRegion id="employee-actions">{employeeActions.length ? <DataTable
@@ -354,25 +346,21 @@ function EmployeeDetails() {
     <DataTable headers={[t.project, t.allocation, t.cost]} rows={[...monthly.charges.map((a) => [projectLink(a.project), `${a.percent}%`, money(a.amount)]), [t.overhead, "—", money(monthly.overhead)], [t.total, "—", money(monthly.salary)]]} />
    </DialogContent>
   </Dialog>
-  <MonthlyPlanDialog employee={employee} field={planField} onClose={() => setPlanField(null)} defaultStart={selectedMonth} onApply={requestMonthlyPlan} />
-  <ConfirmDialog
-   open={!!capacityOverwrite}
-   onOpenChange={(open) => { if (!open) setCapacityOverwrite(null); }}
-   tone="warning"
-   title={tc.overwriteCapacityT}
-   description={tc.overwriteCapacityD}
-   cancelLabel={t.cancel}
-   confirmLabel={tc.overwrite}
-   onConfirm={() => {
-    if (capacityOverwrite) applyMonthlyPlan("capacity", capacityOverwrite.start, capacityOverwrite.count, capacityOverwrite.value, capacityOverwrite.workingDays);
-    setCapacityOverwrite(null);
-   }}
-  >
-   {capacityOverwrite ? <div className="rounded-lg border border-border bg-card p-3 text-sm">
-    <p className="text-xs font-medium text-muted-foreground">{tc.affectedMonths}</p>
-    <p className="mt-2 leading-relaxed text-foreground">{capacityOverwrite.months.map(monthLabel).join(" · ")}</p>
-   </div> : null}
-  </ConfirmDialog>
+  <CapacityPlanDialog open={planField === "capacity"} defaultCount={capacityCount} employee={employee} defaultStart={selectedMonth} onClose={() => setPlanField(null)} onApply={(plan) => {
+    const overwritten = capacityOverrideMonths(employee, plan.start, plan.count);
+    if (overwritten.length) { setPlanField(null); setCapacityPlan(plan); return; }
+    const calendar = calendars.find((c) => c.id === plan.calendarId);
+    updateEmployee(employee.id, (e) => ({ monthly: { ...e.monthly, ...Object.fromEntries(Object.entries(capacityPlanMonths(plan, calendar)).map(([m, v]) => [m, { ...e.monthly[m], ...v }])) } }));
+    setPlanField(null); toast.success(t.capacityPlanApplied);
+  }} />
+  <ConfirmDialog open={!!capacityPlan} onOpenChange={(open) => { if (!open) setCapacityPlan(null); }} title={tc.overwriteCapacityT} description={tc.overwriteCapacityD} tone="warning" confirmLabel={tc.overwrite} cancelLabel={t.cancel} onConfirm={() => {
+    if (!capacityPlan) return;
+    const calendar = calendars.find((c) => c.id === capacityPlan.calendarId);
+    updateEmployee(employee.id, (e) => ({ monthly: { ...e.monthly, ...Object.fromEntries(Object.entries(capacityPlanMonths(capacityPlan, calendar)).map(([m, v]) => [m, { ...e.monthly[m], ...v }])) } }));
+    setCapacityPlan(null); toast.success(t.capacityPlanApplied);
+  }}>{capacityPlan && <p className="text-sm text-muted-foreground">{capacityOverrideMonths(employee, capacityPlan.start, capacityPlan.count).map(monthLabel).join(" · ")}</p>}</ConfirmDialog>
+  <OvertimeDialog open={overtimeOpen} onClose={() => setOvertimeOpen(false)} onSave={(record) => { updateEmployee(employee.id, { overtime: [...(employee.overtime ?? []), { ...record, id: crypto.randomUUID() }] }); setOvertimeOpen(false); }} />
+  <MonthlyPlanDialog employee={employee} field={planField === "salary" ? "salary" : null} onClose={() => setPlanField(null)} defaultStart={selectedMonth} onApply={requestMonthlyPlan} />
   <MonthEditDialog employee={employee} edit={editMonth} onClose={() => setEditMonth(null)} onSave={(m, field, value) => { setMonthOverride(employee.id, m, { [field]: value }); setEditMonth(null); toast.success(t.monthUpdated, { description: monthLabel(m) }); }} />
   <LeaveDialog open={leaveOpen} onClose={() => setLeaveOpen(false)} onAdd={(leave) => { addLeave(employee.id, leave); setLeaveOpen(false); toast.success(t.leaveAdded, { description: leave.type === "Partial" ? t.partialOption : t.leaveOption }); }} />
   {lifecycle.dialogs}
@@ -425,33 +413,11 @@ function MonthCard({ month, values: v, selected, colorIndexOf, onSelect }: { mon
  </li>;
 }
 
-/** Bulk plan: apply one salary or capacity value to a run of months (e.g. 9000 for the next 12 months). */
-function MonthlyPlanDialog({ employee, field, onClose, defaultStart, onApply }: { employee: Employee; field: PlanField | null; onClose: () => void; defaultStart: string; onApply: (field: PlanField, start: string, months: number, value: number, workingDays?: number) => void }) {
- const [start, setStart] = useState(defaultStart); const [count, setCount] = useState("12"); const [value, setValue] = useState(""); const [days, setDays] = useState("20");
- const [errors, setErrors] = useState<{ start?: string; value?: string; days?: string }>({});
- const isSalary = field === "salary";
- useEffect(() => { if (field) { setStart(defaultStart); setCount("12"); setDays("20"); setValue(String((field === "salary" ? employee.salary : employee.capacity) || "")); setErrors({}); } }, [field, defaultStart, employee.salary, employee.capacity]);
- function submit() {
-  if (!field) return;
-  const n = Number(value);
-  const next = { start: start ? undefined : "Start month is required.", value: value === "" ? (isSalary ? "Salary is required." : "Capacity is required.") : isSalary ? (n >= 0 ? undefined : "Salary can't be negative.") : (n > 0 ? undefined : "Capacity must be more than 0."), days: isSalary ? undefined : (Number(days) >= 1 && Number(days) <= 31 ? undefined : t.workingDaysError) };
-  setErrors(next);
-  if (Object.values(next).some(Boolean)) return;
-  onApply(field, start, Math.max(1, Number(count) || 12), n, isSalary ? undefined : Number(days));
- }
- return <Dialog open={!!field} onOpenChange={(o) => { if (!o) onClose(); }}>
-  <DialogContent className="max-w-md">
-   <DialogHeader><DialogTitle>{isSalary ? t.setPlan : t.setCapacity}</DialogTitle></DialogHeader>
-   <div className="grid grid-cols-2 gap-3">
-    <Field label={t.startMonth} htmlFor="plan-start" required error={errors.start}><Input id="plan-start" type="month" value={start} onChange={(e) => { setStart(e.target.value); setErrors((p) => ({ ...p, start: undefined })); }} /></Field>
-    <Field label={t.planMonths} htmlFor="plan-count"><Input id="plan-count" type="number" min={1} max={60} value={count} onChange={(e) => setCount(e.target.value)} /></Field>
-    <div className="col-span-2"><Field label={isSalary ? t.salaryValue : t.capacityValue} htmlFor="plan-value" required error={errors.value}><Input id="plan-value" type="number" min={isSalary ? 0 : 1} placeholder={isSalary ? "e.g. 9000" : "e.g. 160"} value={value} onChange={(e) => { setValue(e.target.value); setErrors((p) => ({ ...p, value: undefined })); }} /></Field></div>
-    {!isSalary && <div className="col-span-2"><Field label={t.workingDays} htmlFor="plan-days" required error={errors.days}><Input id="plan-days" type="number" min={1} max={31} value={days} onChange={(e) => { setDays(e.target.value); setErrors((p) => ({ ...p, days: undefined })); }} /></Field></div>}
-   </div>
-   {start && <p className="text-xs text-muted-foreground">{monthLabel(start)} → {monthLabel(monthRange(start, Math.max(1, Number(count) || 12)).slice(-1)[0])}</p>}
-   <DialogFooter><Button variant="outline" onClick={onClose}>{t.cancel}</Button><Button variant="primary" onClick={submit}>{t.apply}</Button></DialogFooter>
-  </DialogContent>
- </Dialog>;
+/** Salary is planned independently of capacity. */
+function MonthlyPlanDialog({ employee, field, onClose, defaultStart, onApply }: { employee: Employee; field: PlanField | null; onClose: () => void; defaultStart: string; onApply: (field: PlanField, start: string, months: number, value: number) => void }) {
+ const [start, setStart] = useState(defaultStart); const [count, setCount] = useState("12"); const [value, setValue] = useState(""); const [error, setError] = useState(false);
+ useEffect(() => { if (field) { setStart(defaultStart); setCount("12"); setValue(String(employee.salary || "")); setError(false); } }, [field, defaultStart, employee.salary]);
+ return <Dialog open={field === "salary"} onOpenChange={(open) => { if (!open) onClose(); }}><DialogContent className="max-w-md"><DialogHeader><DialogTitle>{t.setPlan}</DialogTitle></DialogHeader><div className="grid grid-cols-2 gap-3"><Field label={t.startMonth} htmlFor="plan-start" required><Input id="plan-start" type="month" value={start} onChange={(e) => setStart(e.target.value)} /></Field><Field label={t.planMonths} htmlFor="plan-count"><Input id="plan-count" type="number" min={1} max={60} value={count} onChange={(e) => setCount(e.target.value)} /></Field><div className="col-span-2"><Field label={t.salaryValue} htmlFor="plan-value" required><Input id="plan-value" type="number" min={0} value={value} onChange={(e) => setValue(e.target.value)} /></Field></div></div>{error && <p className="text-sm text-destructive">{t.salaryValue}</p>}<DialogFooter><Button variant="secondary" onClick={onClose}>{t.cancel}</Button><Button variant="primary" onClick={() => { if (!start || value === "" || Number(value) < 0 || !Number.isInteger(Number(count)) || Number(count) < 1 || Number(count) > 60) { setError(true); return; } onApply("salary", start, Number(count), Number(value)); }}>{t.apply}</Button></DialogFooter></DialogContent></Dialog>;
 }
 
 /** Single-month override of salary or capacity, e.g. a raise in one or two months. */
@@ -544,4 +510,10 @@ function LeaveDialog({ open, onClose, onAdd }: { open: boolean; onClose: () => v
    <DialogFooter><Button variant="outline" onClick={onClose}>{t.cancel}</Button><Button variant="primary" onClick={submit}>{t.save}</Button></DialogFooter>
   </DialogContent>
  </Dialog>;
+}
+
+function OvertimeDialog({ open, onClose, onSave }: { open: boolean; onClose: () => void; onSave: (record: { date: string; hours: number; remark: string }) => void }) {
+ const [date, setDate] = useState(''); const [hours, setHours] = useState(''); const [remark, setRemark] = useState(''); const [error, setError] = useState(false);
+ useEffect(() => { if (open) { setDate(''); setHours(''); setRemark(''); setError(false); } }, [open]);
+ return <Dialog open={open} onOpenChange={(v) => { if (!v) onClose(); }}><DialogContent className="max-w-md"><DialogHeader><DialogTitle>{tc.addOvertime}</DialogTitle></DialogHeader><div className="grid gap-4"><Field label={tc.date} htmlFor="overtime-date"><Input id="overtime-date" type="date" value={date} onChange={(e) => setDate(e.target.value)} /></Field><Field label={tc.overtimeHours} htmlFor="overtime-hours"><Input id="overtime-hours" type="number" min={0.1} max={24} step="any" value={hours} onChange={(e) => setHours(e.target.value)} /></Field><Field label={t.remark} htmlFor="overtime-remark"><Textarea id="overtime-remark" value={remark} onChange={(e) => setRemark(e.target.value)} /></Field></div>{error && <p className="text-sm text-destructive" role="alert">{tc.invalidOvertime}</p>}<DialogFooter><Button variant="secondary" onClick={onClose}>{t.cancel}</Button><Button variant="primary" onClick={() => { if (!date || Number(hours) <= 0 || Number(hours) > 24) { setError(true); return; } onSave({ date, hours: Number(hours), remark }); }}>{t.save}</Button></DialogFooter></DialogContent></Dialog>;
 }

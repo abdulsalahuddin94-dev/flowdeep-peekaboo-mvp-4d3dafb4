@@ -131,3 +131,10 @@
 - [x] Utilization Heatmap: add an "Over Allocated" example for an employee with zero capacity (assigned hours but no available capacity); verify and log.
 - [x] Utilization Heatmap: recolor buckets — under 100% yellow #FFBC1C, exactly 100% green #007D6C, over 100% red #C7222E; update legend and verify.
 - [x] Checklist composer: drop the cross cancel button (apply with the check only) and replace every tick-in-circle with a plain check mark; verify and log.
+- [x] Employee creation: select Organization work calendar; remove list utilization; simplify profile and prioritize in-progress assigned projects.
+- [x] Salary: monthly distribution heading and project-charge percentages.
+- [x] Capacity: synchronized start/end/month count, calendar or fixed days, daily hours and monthly/available days; separate leave and overtime tab.
+- [x] Assigned tasks: days beside dates and working-hours tooltip; merge risk table/heatmap under shared filters.
+- [x] Test calculations and browser flows; log and commit.
+
+- [ ] Confirm whether Overtime should affect capacity or salary — waiting for the user; current behavior is a dated hours-only register.

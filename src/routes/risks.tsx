@@ -3,7 +3,7 @@ import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { PageHeader } from "@/components/PageHeader";
 import { Tabs, TabsContent } from "@/components/ui/tabs";
 import {
-  RiskRegisterTab, RiskHeatmapTab, IssuesLogTab,
+  RiskRegisterTab, IssuesLogTab,
 } from "@/components/risk/RiskIssues";
 
 export const Route = createFileRoute("/risks")({
@@ -26,7 +26,7 @@ export const Route = createFileRoute("/risks")({
 
 const TAB_LABEL: Record<string, string> = {
   register: "Risk Register",
-  heatmap: "Heat Map",
+  heatmap: "Risk Register",
   issues: "Issues Log",
 };
 
@@ -39,19 +39,17 @@ function RisksPage() {
     <div>
       <PageHeader title="Risk & Issues" current={TAB_LABEL[tab] ?? "Risk Register"} />
 
-      <Tabs value={tab} onValueChange={(v) => navigate({ search: { tab: v } })}>
+      <Tabs value={tab === "heatmap" ? "register" : tab} onValueChange={(v) => navigate({ search: { tab: v } })}>
         <TabsContent value="register" className="mt-0">
           <RiskRegisterTab
             key={category ?? "all"}
             initialCategory={category}
+            initialDisplay={tab === "heatmap" ? "heatmap" : "table"}
             onViewLinkedIssues={(riskId) => {
               setIssueRiskFilter([riskId]);
               navigate({ search: { tab: "issues" } });
             }}
           />
-        </TabsContent>
-        <TabsContent value="heatmap" className="mt-0">
-          <RiskHeatmapTab />
         </TabsContent>
         <TabsContent value="issues" className="mt-0">
           <IssuesLogTab riskFilter={issueRiskFilter} onRiskFilterChange={setIssueRiskFilter} />

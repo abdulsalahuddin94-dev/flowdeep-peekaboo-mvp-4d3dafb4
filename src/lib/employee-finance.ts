@@ -34,13 +34,25 @@ export function employeeMonth(employee: Employee, month: string) {
   const projectCost = Math.min(salary, charges.reduce((sum, a) => sum + a.amount, 0));
   // Leave and business trips/training reduce the hours available this month.
   const workingDays = override.workingDays ?? WORKING_DAYS_PER_MONTH;
+  const hoursPerDay = override.hoursPerDay ?? (workingDays > 0 ? capacity / workingDays : 0);
+  const absenceDays = (from: string, until: string) => {
+    if (!override.workingWeekdays) return overlapDays(from, until, month);
+    const date = new Date(`${from.slice(0, 10)}T00:00:00Z`); let days = 0;
+    while (date.toISOString().slice(0, 10) <= until.slice(0, 10)) {
+      const day = date.toISOString().slice(0, 10);
+      if (day.startsWith(month) && override.workingWeekdays.includes(date.getUTCDay()) && !override.holidays?.includes(day)) days++;
+      date.setUTCDate(date.getUTCDate() + 1);
+    }
+    return days;
+  };
   const absentDays = Math.min(workingDays,
-    employee.leave.reduce((sum, l) => sum + (l.hours != null ? (l.from.startsWith(month) ? l.hours / 8 : 0) : overlapDays(l.from, l.until, month)), 0)
-    + employee.trips.reduce((sum, t) => sum + overlapDays(t.from, t.until, month), 0));
-  const availableCapacity = Math.round(capacity * (workingDays - absentDays) / workingDays * 10) / 10;
+    employee.leave.reduce((sum, l) => sum + (l.hours != null ? (l.from.startsWith(month) ? l.hours / (override.hoursPerDay ?? 8) : 0) : absenceDays(l.from, l.until)), 0)
+    + employee.trips.reduce((sum, t) => sum + absenceDays(t.from, t.until), 0));
+  const availableCapacity = workingDays > 0 ? Math.round(capacity * (workingDays - absentDays) / workingDays * 10) / 10 : 0;
   const allocatedHours = (capacity > 0 ? capacity : (employee.capacity || 0)) * utilization / 100;
   const effectiveUtilization = availableCapacity > 0 ? Math.round(allocatedHours / availableCapacity * 100) : (allocatedHours > 0 ? 999 : 0);
-  return { salary, capacity, workingDays, allocations, charges, projectCost, overhead: Math.max(0, salary - projectCost), utilization, allocatedHours, absentDays, availableCapacity, effectiveUtilization, noCapacityWithHours: capacity <= 0 && allocatedHours > 0 };
+  const availableDays = hoursPerDay > 0 ? Math.round(availableCapacity / hoursPerDay * 100) / 100 : 0;
+  return { salary, capacity, hoursPerDay, availableDays, workingDays, allocations, charges, projectCost, overhead: Math.max(0, salary - projectCost), utilization, allocatedHours, absentDays, availableCapacity, effectiveUtilization, noCapacityWithHours: capacity <= 0 && allocatedHours > 0 };
 }
 
 /** Leave days taken in the year (partial leave counts as hours / 8) against the annual entitlement. */

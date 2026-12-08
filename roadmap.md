@@ -137,4 +137,4 @@
 - [x] Assigned tasks: days beside dates and working-hours tooltip; merge risk table/heatmap under shared filters.
 - [x] Test calculations and browser flows; log and commit.
 
-- [ ] Confirm whether Overtime should affect capacity or salary — waiting for the user; current behavior is a dated hours-only register.
+- [x] Overtime confirmed as a dated hours-only register: no capacity or salary effect; logged in SESSIONS.md.

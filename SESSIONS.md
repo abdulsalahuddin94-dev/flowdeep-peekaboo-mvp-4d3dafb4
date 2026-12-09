@@ -1,3 +1,8 @@
+## 2026-12-09 — Set capacity popup: monthly preview table removed
+- The Set capacity popup no longer shows the month-by-month table (Month / Working days in month / Capacity / month); it keeps start month, end month, number of months, daily hours, the Fixed days vs Organization calendar choice and the calendar picker, then Cancel/Apply.
+- Removed the unused preview calculation and the now-unused Month / Capacity / month labels from the dialog; the monthly breakdown is still computed on Apply and written to the employee's capacity plan.
+- Verification: capacity-plan tests pass (10/10), build OK, and the live popup was opened on an employee profile — no table or monthly rows inside the dialog.
+
 ## 2026-12-08 — Resources employee calendars, daily capacity and unified risk views
 - Employee creation/edit selects a searchable Organization work calendar and persists it; Employees table no longer shows Utilization.
 - Profile header removes monthly salary, age, gender and ID cards, puts Assigned projects first with the count currently in progress; detailed identity fields remain in Employee Info.

@@ -1,3 +1,12 @@
+## 2026-12-09 — Leaves match Overtime
+- Leaves now uses the Organization-style shared hover/focus row actions, with Edit opening the existing prefilled Leave dialog and saving into the same record ID. Delete keeps its existing confirmation and cancellation behavior. Dialog Cancel matches Overtime's secondary variant.
+- Company Trips Add trip uses the Primary variant as requested.
+- Verified real UI flows: company trip creation with required project and persistence after reload; Leave edit, canceled Delete and confirmed Delete. No runtime errors; 16 trip/employee-finance tests passed with Bun (these files use node:test, not Vitest). Build OK.
+
+## 2026-12-09 — Add trip from company register
+- Added the Add trip CTA to the company Trips page. Reused TripFormPage with a required searchable Project picker when opened without a project; project selection resets travelers and milestone to prevent stale cross-project selections.
+- Project-originated trips keep their project context; company-originated trips return to Trips after Save/Cancel with the correct Back to Trips link.
+
 ## 2026-12-09 — Overtime row actions match Organization
 - Replaced bespoke always-visible Edit/Delete buttons with the same TableRowActions used in Organization: circular secondary surfaces, shared action icons, and row-hover/keyboard-focus visibility.
 - Kept the existing edit dialog and Delete confirmation unchanged.

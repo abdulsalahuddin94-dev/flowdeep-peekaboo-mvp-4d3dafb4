@@ -11,6 +11,8 @@ import { companyTrips, filterCompanyTrips } from "@/lib/company-trips";
 import { useEmptyPreview } from "@/lib/empty-preview";
 import { formatDateWithYear } from "@/lib/date-format";
 import { dollars } from "@/lib/money";
+import { Button } from "@/components/ui/button";
+import { Plus } from "@/lib/icons";
 
 export const Route = createFileRoute("/trips/")({
   component: CompanyTripsPage,
@@ -49,7 +51,7 @@ function CompanyTripsPage() {
     return Array.from({ length: Math.max(0, end - start + 1) }, (_, i) => String(start + i));
   }));
   return <div className="min-w-0 space-y-6">
-    <PageHeader title={t.title} />
+    <PageHeader title={t.title} actions={<Button variant="primary" asChild><Link to="/trips/new" search={{ back: "/trips" }}><Plus className="me-1 h-4 w-4" />{T.en === t ? "Add trip" : "إضافة رحلة"}</Link></Button>} />
     <PageToolbar query={query} onQueryChange={setQuery} placeholder={t.search} filterGroups={[
       group("project", t.project, projectFilter, setProjectFilter, t.allProjects, options(trips.map((v) => v.trip.project ?? "")).map((v) => ({ ...v, label: v.value || t.unlinked }))),
       group("country", t.country, countries, setCountries, t.allCountries, options(trips.map((v) => v.trip.country))),

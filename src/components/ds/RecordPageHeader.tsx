@@ -16,14 +16,14 @@ export function RecordPageHeader({ kind, title, subtitle, back, actions }: {
 }) {
   const { projects } = useProjects();
   const t = T.en;
-  const fallback = kind === "issue" ? "/risks?tab=issues" : kind === "risk" ? "/risks?tab=register" : kind === "meeting" ? "/meetings" : kind === "trip" ? "/portfolio" : "/action-tracker";
+  const fallback = kind === "issue" ? "/risks?tab=issues" : kind === "risk" ? "/risks?tab=register" : kind === "meeting" ? "/meetings" : kind === "trip" ? "/trips" : "/action-tracker";
   const destination = new URL(back?.startsWith("/") && !back.startsWith("//") ? back : fallback, "https://local.invalid");
   const segments = destination.pathname.split("/").filter(Boolean);
   const project = segments[0] === "portfolio" ? projects.find((p) => p.id === segments[1]) : undefined;
   const label = segments[0] === "risks" ? destination.searchParams.get("tab") === "issues" ? t.issue : t.risk
-    : segments[0] === "meetings" ? t.meeting : segments[0] === "portfolio" ? t.portfolio : t.action;
+    : segments[0] === "meetings" ? t.meeting : segments[0] === "trips" ? t.trip : segments[0] === "portfolio" ? t.portfolio : t.action;
   const linkClass = "inline-flex items-center gap-2 text-sm text-breadcrumb-muted transition-colors hover:text-breadcrumb-hover";
-  const target = segments[0] === "risks" ? "/risks" : segments[0] === "meetings" ? "/meetings" : segments[0] === "portfolio" ? "/portfolio" : "/action-tracker";
+  const target = segments[0] === "risks" ? "/risks" : segments[0] === "meetings" ? "/meetings" : segments[0] === "trips" ? "/trips" : segments[0] === "portfolio" ? "/portfolio" : "/action-tracker";
   const search = Object.fromEntries(destination.searchParams);
   const projectSection = kind === "risk" || kind === "issue" ? "Risk & Issues" : kind === "meeting" ? "Meetings" : kind === "trip" ? "Trips" : "Action Tracker";
   const sectionSearch = { ...search, tab: projectSection, ...(kind === "risk" || kind === "issue" ? { riskTab: kind === "risk" ? "register" : "issues" } : {}) };

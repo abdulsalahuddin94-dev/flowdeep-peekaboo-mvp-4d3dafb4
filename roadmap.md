@@ -140,3 +140,6 @@
 - [x] Overtime confirmed as a dated hours-only register: no capacity or salary effect; logged in SESSIONS.md.
 - [x] Overtime: demo records, DS02 edit actions and Delete confirmation; verified and logged.
 - [x] Add company-wide Trips below Meetings with search and filters; verified and logged.
+- [x] Trips: Add trip CTA with required Project selection; verify and log.
+- [x] Leaves: match Overtime editing and Organization row actions; keep Delete confirmation and verify.
+- [x] Trips: use Primary variant for Add trip CTA.

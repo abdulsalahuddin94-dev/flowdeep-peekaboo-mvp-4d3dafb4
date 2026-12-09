@@ -87,6 +87,7 @@ function EmployeeDetails() {
  const { meetings } = useMeetings(); const { actions } = useActions();
  const { enabled: emptyPreview } = useEmptyPreview();
  const { calendars } = useCalendars();
+ const [leaveEdit, setLeaveEdit] = useState<EmployeeLeave | null>(null);
  const [overtimeOpen, setOvertimeOpen] = useState(false);
  const [overtimeEdit, setOvertimeEdit] = useState<EmployeeOvertime | null>(null);
  const [overtimeDelete, setOvertimeDelete] = useState<EmployeeOvertime | null>(null);
@@ -315,7 +316,7 @@ function EmployeeDetails() {
          formatDateWithYear(l.until),
          l.hours != null ? `${l.hours}h` : l.days,
          <span className="text-muted-foreground">{l.remark || "—"}</span>,
-         <Button size="icon" variant="dangerOutline" data-ds-size="auto" aria-label={t.deleteLeaveT} title={t.deleteLeaveT} className="h-9 w-9 rounded-full" onClick={() => setLeaveDelete(l)}><Trash2 className="h-4 w-4" /></Button>,
+         <TableRowActions editLabel={leaveT.en.edit} deleteLabel={t.deleteLeaveT} onEdit={() => { setLeaveEdit(l); setLeaveOpen(true); }} onDelete={() => setLeaveDelete(l)} />,
         ])}
        /> : <EmptyState art="calendar" title={te.leaveT} description={te.leaveD} ctaLabel={t.addEntry} onCta={() => setLeaveOpen(true)} />}</EmptyRegion>
       </section>
@@ -381,7 +382,12 @@ function EmployeeDetails() {
   }}>{overtimeDelete && <div className="space-y-1 text-sm"><p>{formatDateWithYear(overtimeDelete.date)} · {overtimeDelete.hours}h</p>{overtimeDelete.remark && <p className="text-muted-foreground">{overtimeDelete.remark}</p>}</div>}</ConfirmDialog>
   <MonthlyPlanDialog employee={employee} field={planField === "salary" ? "salary" : null} onClose={() => setPlanField(null)} defaultStart={selectedMonth} onApply={requestMonthlyPlan} />
   <MonthEditDialog employee={employee} edit={editMonth} onClose={() => setEditMonth(null)} onSave={(m, field, value) => { setMonthOverride(employee.id, m, { [field]: value }); setEditMonth(null); toast.success(t.monthUpdated, { description: monthLabel(m) }); }} />
-  <LeaveDialog open={leaveOpen} onClose={() => setLeaveOpen(false)} onAdd={(leave) => { addLeave(employee.id, leave); setLeaveOpen(false); toast.success(t.leaveAdded, { description: leave.type === "Partial" ? t.partialOption : t.leaveOption }); }} />
+  <LeaveDialog open={leaveOpen} record={leaveEdit} onClose={() => { setLeaveOpen(false); setLeaveEdit(null); }} onAdd={(leave) => {
+   if (leaveEdit) updateEmployee(employee.id, (e) => ({ leave: e.leave.map((v) => v.id === leaveEdit.id ? { ...leave, id: v.id } : v) }));
+   else addLeave(employee.id, leave);
+   toast.success(leaveEdit ? leaveT.en.updated : t.leaveAdded, { description: leave.type === "Partial" ? t.partialOption : t.leaveOption });
+   setLeaveOpen(false); setLeaveEdit(null);
+  }} />
   {lifecycle.dialogs}
   <ConfirmDialog
    open={!!leaveDelete}
@@ -492,10 +498,11 @@ function TripDialog({ open, onClose, onAdd }: { open: boolean; onClose: () => vo
  </Dialog>;
 }
 
-function LeaveDialog({ open, onClose, onAdd }: { open: boolean; onClose: () => void; onAdd: (leave: Omit<EmployeeLeave, "id">) => void }) {
+const leaveT = { en: { edit: "Edit leave", updated: "Leave updated" }, ar: { edit: "تعديل الإجازة", updated: "تم تحديث الإجازة" } };
+function LeaveDialog({ open, record, onClose, onAdd }: { open: boolean; record: EmployeeLeave | null; onClose: () => void; onAdd: (leave: Omit<EmployeeLeave, "id">) => void }) {
  const [type, setType] = useState<EmployeeLeave["type"]>("Leave"); const [from, setFrom] = useState(""); const [until, setUntil] = useState(""); const [hours, setHours] = useState("4"); const [remark, setRemark] = useState("");
  const [errors, setErrors] = useState<{ from?: string; until?: string; hours?: string }>({});
- useEffect(() => { if (open) { setType("Leave"); setFrom(""); setUntil(""); setHours("4"); setRemark(""); setErrors({}); } }, [open]);
+ useEffect(() => { if (open) { setType(record?.type ?? "Leave"); setFrom(record?.from ?? ""); setUntil(record?.until ?? ""); setHours(String(record?.hours ?? 4)); setRemark(record?.remark ?? ""); setErrors({}); } }, [open, record]);
  const partial = type === "Partial";
  function submit() {
   const note = remark.trim() || undefined;
@@ -514,7 +521,7 @@ function LeaveDialog({ open, onClose, onAdd }: { open: boolean; onClose: () => v
  }
  return <Dialog open={open} onOpenChange={(o) => { if (!o) onClose(); }}>
   <DialogContent className="max-w-md">
-   <DialogHeader><DialogTitle>{t.addEntry} · {t.leaveRecords}</DialogTitle></DialogHeader>
+   <DialogHeader><DialogTitle>{record ? leaveT.en.edit : `${t.addEntry} · ${t.leaveRecords}`}</DialogTitle></DialogHeader>
    <div className="grid gap-3">
     <Field label={t.leaveType} htmlFor="leave-type" required><Select value={type} onValueChange={(v) => setType(v as EmployeeLeave["type"])}><SelectTrigger id="leave-type"><SelectValue /></SelectTrigger><SelectContent><SelectItem value="Leave">{t.leaveOption}</SelectItem><SelectItem value="Partial">{t.partialOption}</SelectItem></SelectContent></Select></Field>
     {partial ? <div className="grid grid-cols-2 gap-2">
@@ -526,7 +533,7 @@ function LeaveDialog({ open, onClose, onAdd }: { open: boolean; onClose: () => v
     </div>}
     <Field label={t.remark} htmlFor="leave-remark"><Textarea id="leave-remark" rows={3} placeholder={t.remarkHint} value={remark} onChange={(e) => setRemark(e.target.value)} /></Field>
    </div>
-   <DialogFooter><Button variant="outline" onClick={onClose}>{t.cancel}</Button><Button variant="primary" onClick={submit}>{t.save}</Button></DialogFooter>
+   <DialogFooter><Button variant="secondary" onClick={onClose}>{t.cancel}</Button><Button variant="primary" onClick={submit}>{t.save}</Button></DialogFooter>
   </DialogContent>
  </Dialog>;
 }

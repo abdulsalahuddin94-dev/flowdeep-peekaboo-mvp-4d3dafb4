@@ -15,20 +15,25 @@ import { LOCATIONS } from "@/lib/locations";
 import { dollars } from "@/lib/money";
 import { toast } from "@/lib/toast";
 
-const t = { ...tripT.en, edit: "Edit trip", updated: "Trip updated", notFound: "Trip not found", pickDatesFirst: "Set the travel dates first", travelersHint: "Only team members without another trip in these dates are listed." };
+const T = {
+  en: { project: "Project", selectProject: "Select project", projectRequired: "Select a project.", pickProjectFirst: "Select a project first" },
+  ar: { project: "المشروع", selectProject: "اختر المشروع", projectRequired: "اختر مشروعًا.", pickProjectFirst: "اختر المشروع أولًا" },
+};
+const t = { ...tripT.en, ...T.en, edit: "Edit trip", updated: "Trip updated", notFound: "Trip not found", pickDatesFirst: "Set the travel dates first", travelersHint: "Only team members without another trip in these dates are listed." };
 
 /** Overlapping inclusive date ranges (YYYY-MM-DD strings compare lexically). */
 export const overlaps = (a1: string, a2: string, b1: string, b2: string) => a1 <= b2 && b1 <= a2;
 
-type Errors = Partial<Record<"travelers" | "country" | "city" | "from" | "until" | "workFrom" | "workUntil", string>>;
+type Errors = Partial<Record<"project" | "travelers" | "country" | "city" | "from" | "until" | "workFrom" | "workUntil", string>>;
 
 export function TripFormPage({ projectId, back, tripId }: { projectId?: string; back?: string; tripId?: string }) {
   const { projects } = useProjects();
   const { employees, addProjectTrip, updateTripGroup } = useEmployees();
   const goBack = useBackNav();
-  const project = projects.find((p) => p.id === projectId);
-  const backUrl = back ?? (project ? `/portfolio/${project.id}?tab=Trips` : undefined);
-  const fallback = { to: "/portfolio" };
+  const [selectedProjectId, setSelectedProjectId] = useState(projectId ?? "");
+  const project = projects.find((p) => p.id === selectedProjectId);
+  const backUrl = back ?? (projectId && project ? `/portfolio/${project.id}?tab=Trips` : "/trips");
+  const fallback = { to: "/trips" };
   const milestones = useMemo(() => {
     if (!project) return [];
     const cached = (PLAN_CACHE.get(project.id) as { milestones?: { kind: string; name: string }[] } | undefined)?.milestones;
@@ -43,7 +48,9 @@ export function TripFormPage({ projectId, back, tripId }: { projectId?: string; 
   const [loaded, setLoaded] = useState(false);
   useEffect(() => {
     if (loaded || !original.length) return;
-    const x = original[0]!.x;
+    const first = original[0];
+    if (!first) return;
+    const x = first.x;
     setF({ country: x.country, city: x.city, purpose: x.purpose ?? "", milestone: x.milestone ?? "", from: x.from, until: x.until, workFrom: x.workFrom, workUntil: x.workUntil, ticketsCost: String(x.ticketsCost || ""), visaCost: String(x.visaCost || ""), perDiemCost: String(x.perDiemCost || "") });
     setIds(original.map((o) => o.e.id)); setLoaded(true);
   }, [loaded, original]);
@@ -56,11 +63,12 @@ export function TripFormPage({ projectId, back, tripId }: { projectId?: string; 
   const selected = ids.filter((id) => available.some((e) => e.id === id));
 
   const title = tripId ? t.edit : t.add;
-  if (!project) return <RecordPageHeader kind="trip" back={back} title={title} subtitle="Project not found" />;
+  if (projectId && !project) return <RecordPageHeader kind="trip" back={back} title={title} subtitle="Project not found" />;
   if (tripId && !original.length && !loaded) return <RecordPageHeader kind="trip" back={backUrl} title={title} subtitle={t.notFound} />;
 
   function submit() {
     const next: Errors = {
+      project: project ? undefined : t.projectRequired,
       from: f.from ? undefined : "Travel start date is required.",
       until: !f.until ? "Travel end date is required." : f.until < f.from ? "Must be on or after the travel start date." : undefined,
       workFrom: !f.workFrom ? "Work start date is required." : f.from && f.workFrom < f.from ? "Must be within the travel dates." : undefined,
@@ -82,16 +90,22 @@ export function TripFormPage({ projectId, back, tripId }: { projectId?: string; 
   const section = (title: string, body: ReactNode) => <section className="space-y-3"><h3 className="text-sm font-semibold">{title}</h3>{body}</section>;
 
   return <>
-    <RecordPageHeader kind="trip" back={backUrl} title={title} subtitle={`Project: ${project.name}`} />
+    <RecordPageHeader kind="trip" back={backUrl} title={title} {...(project ? { subtitle: `${t.project}: ${project.name}` } : {})} />
     <div className="glass-card w-full p-6">
       <div className="space-y-6">
+        {!projectId && <Field label={t.project} htmlFor="pt-project" required error={errors.project}>
+          <Select value={selectedProjectId} onValueChange={(value) => {
+            setSelectedProjectId(value); setIds([]); set("milestone", "");
+            setErrors((e) => ({ ...e, project: undefined, travelers: undefined }));
+          }}><SelectTrigger id="pt-project" aria-invalid={!!errors.project}><SelectValue placeholder={t.selectProject} /></SelectTrigger><SelectContent>{projects.map((p) => <SelectItem key={p.id} value={p.id}>{p.name}</SelectItem>)}</SelectContent></Select>
+        </Field>}
         {section(t.dates, <div className="grid gap-4 sm:grid-cols-2">
           {date("from", t.travelStart)}{date("until", t.travelEnd)}
           {date("workFrom", t.workStart)}{date("workUntil", t.workEnd)}
         </div>)}
         {section(t.travelers, <Field error={errors.travelers} hint={datesReady ? t.travelersHint : undefined}>
           <MultiSelectField id="pt-travelers" options={available.map((m) => ({ value: m.id, label: m.name }))} value={selected} invalid={!!errors.travelers}
-            disabled={!datesReady} placeholder={datesReady ? t.searchPeople : t.pickDatesFirst}
+            disabled={!project || !datesReady} placeholder={!project ? t.pickProjectFirst : datesReady ? t.searchPeople : t.pickDatesFirst}
             onChange={(v) => { setIds(v); setErrors((e) => ({ ...e, travelers: undefined })); }} />
         </Field>)}
         {section(t.tripDetails, <div className="grid gap-4 sm:grid-cols-2">

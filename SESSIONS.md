@@ -1,3 +1,6 @@
+## 2026-12-09 — Employee tab order
+- Moved Leaves and Overtime directly after Actions, keeping Trips last; register contents and calculations are unchanged.
+
 ## 2026-12-09 — Separate employee Overtime tab
 - Split Leave & overtime into Leaves and Overtime tabs; moved the existing overtime register and Add overtime action to its own panel.
 - Both dated registers retain the shared year navigator; recording hours remains independent of capacity and salary.

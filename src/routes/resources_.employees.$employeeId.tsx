@@ -59,8 +59,8 @@ const H = {
 };
 const th = H.en;
 const C = {
- en: { inProgress: "In progress", availableDays: "Available days", workingDays: "Working days", leaveOvertime: "Leave & overtime", overtime: "Overtime", overtimeEmpty: "No overtime records yet", overtimeHours: "Overtime hours", addOvertime: "Add overtime", date: "Date", invalidOvertime: "Enter a date and hours between 0 and 24.", overwriteCapacityT: "Overwrite existing capacity?", overwriteCapacityD: "Some selected months already have a capacity plan. Continuing will overwrite their capacity and working days.", affectedMonths: "Months that will be overwritten", overwrite: "Overwrite" },
- ar: { inProgress: "قيد التنفيذ", availableDays: "الأيام المتاحة", workingDays: "أيام العمل", leaveOvertime: "الإجازات والعمل الإضافي", overtime: "العمل الإضافي", overtimeEmpty: "لا توجد سجلات عمل إضافي بعد", overtimeHours: "ساعات العمل الإضافي", addOvertime: "إضافة عمل إضافي", date: "التاريخ", invalidOvertime: "أدخل تاريخًا وساعات أكثر من صفر وحتى ٢٤.", overwriteCapacityT: "استبدال السعة الحالية؟", overwriteCapacityD: "بعض الشهور المختارة لديها خطة سعة بالفعل. بالمتابعة سيتم استبدال السعة وعدد أيام العمل في هذه الشهور.", affectedMonths: "الشهور التي سيتم استبدالها", overwrite: "استبدال" },
+ en: { inProgress: "In progress", availableDays: "Available days", workingDays: "Working days", leaves: "Leaves", overtime: "Overtime", overtimeEmpty: "No overtime records yet", overtimeHours: "Overtime hours", addOvertime: "Add overtime", date: "Date", invalidOvertime: "Enter a date and hours between 0 and 24.", overwriteCapacityT: "Overwrite existing capacity?", overwriteCapacityD: "Some selected months already have a capacity plan. Continuing will overwrite their capacity and working days.", affectedMonths: "Months that will be overwritten", overwrite: "Overwrite" },
+ ar: { inProgress: "قيد التنفيذ", availableDays: "الأيام المتاحة", workingDays: "أيام العمل", leaves: "الإجازات", overtime: "العمل الإضافي", overtimeEmpty: "لا توجد سجلات عمل إضافي بعد", overtimeHours: "ساعات العمل الإضافي", addOvertime: "إضافة عمل إضافي", date: "التاريخ", invalidOvertime: "أدخل تاريخًا وساعات أكثر من صفر وحتى ٢٤.", overwriteCapacityT: "استبدال السعة الحالية؟", overwriteCapacityD: "بعض الشهور المختارة لديها خطة سعة بالفعل. بالمتابعة سيتم استبدال السعة وعدد أيام العمل في هذه الشهور.", affectedMonths: "الشهور التي سيتم استبدالها", overwrite: "استبدال" },
 };
 const tc = C.en;
 // Labels for the single period slot that sits under the tab line on every tab that carries one.
@@ -118,7 +118,7 @@ function EmployeeDetails() {
  const months = Array.from({ length: 12 }, (_, i) => `${year}-${String(i + 1).padStart(2, "0")}`);
  const years = Array.from(new Set(["2025", "2026", "2027", year, employee.joinedOn.slice(0, 4), ...Object.keys(employee.monthly).map((m) => m.slice(0, 4)), ...(employee.overtime ?? []).map((v) => v.date.slice(0, 4)), ...employee.leave.map((v) => v.from.slice(0, 4)), ...employee.allocations.flatMap((a) => [a.from.slice(0, 4), a.until.slice(0, 4)]).filter(Boolean)])).sort();
  // One period control, pinned to the same slot under the tab line: a month stepper on the work calendar, a year stepper on the dated registers.
- const showPeriod = tab === "leave" || tab === "allocation" || tab === "salary" || tab === "capacity" || tab === "trips";
+ const showPeriod = tab === "leave" || tab === "overtime" || tab === "allocation" || tab === "salary" || tab === "capacity" || tab === "trips";
  const yi = years.indexOf(year);
  const isCalMonth = tab === "allocation" && calView === "monthly";
  const periodLabel = tab === "salary" ? monthLabel(selectedMonth) : isCalMonth ? new Date(Number(year), calMonth, 1).toLocaleDateString("en-US", { month: "long", year: "numeric" }) : year;
@@ -226,7 +226,7 @@ function EmployeeDetails() {
   </div>
   <Tabs value={tab} onValueChange={setTab} className="min-w-0 space-y-7">
    <div className="flex min-w-0 items-end justify-between gap-4 border-b border-border">
-    <TabsList className="h-auto min-w-0 flex-wrap gap-x-6 gap-y-1 overflow-visible border-b-0">{([["overview", t.overview], ["salary", t.salaryTab], ["capacity", t.capacityTab], ["leave", tc.leaveOvertime], ["allocation", t.allocation], ["tasks", t.tasks], ["actions", t.actionsTab], ["trips", t.tripsTab]] as const).map(([value, label]) => value === "allocation" ? (
+    <TabsList className="h-auto min-w-0 flex-wrap gap-x-6 gap-y-1 overflow-visible border-b-0">{([["overview", t.overview], ["salary", t.salaryTab], ["capacity", t.capacityTab], ["leave", tc.leaves], ["overtime", tc.overtime], ["allocation", t.allocation], ["tasks", t.tasks], ["actions", t.actionsTab], ["trips", t.tripsTab]] as const).map(([value, label]) => value === "allocation" ? (
      <DropdownMenu key={value}>
       <DropdownMenuTrigger asChild>
        <span className="group inline-flex"><TabsTrigger value={value} onMouseDown={(e) => e.preventDefault()} onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") e.preventDefault(); }} className="shrink-0 gap-1.5 px-0">{label}<ChevronDown className="h-4 w-4 transition-transform group-data-[state=open]:rotate-180" aria-hidden /></TabsTrigger></span>
@@ -316,7 +316,9 @@ function EmployeeDetails() {
         ])}
        /> : <EmptyState art="calendar" title={te.leaveT} description={te.leaveD} ctaLabel={t.addEntry} onCta={() => setLeaveOpen(true)} />}</EmptyRegion>
       </section>
-   <section className="mt-8 space-y-5"><div className="flex items-center justify-between gap-3"><h2 className="text-base font-semibold">{tc.overtime}</h2><Button variant="outline" onClick={() => setOvertimeOpen(true)}><Plus className="mr-1 h-4 w-4" />{tc.addOvertime}</Button></div>{overtimeRecords.length ? <DataTable headers={[tc.date, tc.overtimeHours, t.remark, ""]} rows={overtimeRecords.map((v) => [formatDateWithYear(v.date), `${v.hours}h`, v.remark || "—", <Button size="icon" variant="dangerOutline" aria-label={th.del} onClick={() => updateEmployee(employee.id, { overtime: (employee.overtime ?? []).filter((r) => r.id !== v.id) })}><Trash2 className="h-4 w-4" /></Button>])} /> : <EmptyState art="calendar" title={tc.overtimeEmpty} description="" />}</section>
+   </TabsContent>
+   <TabsContent value="overtime" className="mt-0">
+   <section className="space-y-5"><div className="flex items-center justify-between gap-3"><h2 className="text-base font-semibold">{tc.overtime}</h2><Button variant="outline" onClick={() => setOvertimeOpen(true)}><Plus className="mr-1 h-4 w-4" />{tc.addOvertime}</Button></div>{overtimeRecords.length ? <DataTable headers={[tc.date, tc.overtimeHours, t.remark, ""]} rows={overtimeRecords.map((v) => [formatDateWithYear(v.date), `${v.hours}h`, v.remark || "—", <Button size="icon" variant="dangerOutline" aria-label={th.del} onClick={() => updateEmployee(employee.id, { overtime: (employee.overtime ?? []).filter((r) => r.id !== v.id) })}><Trash2 className="h-4 w-4" /></Button>])} /> : <EmptyState art="calendar" title={tc.overtimeEmpty} description="" />}</section>
    </TabsContent>
    <TabsContent value="actions" className="mt-0 min-w-0">
     <EmptyRegion id="employee-actions">{employeeActions.length ? <DataTable

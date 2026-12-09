@@ -1,3 +1,7 @@
+## 2026-12-09 — Separate employee Overtime tab
+- Split Leave & overtime into Leaves and Overtime tabs; moved the existing overtime register and Add overtime action to its own panel.
+- Both dated registers retain the shared year navigator; recording hours remains independent of capacity and salary.
+
 ## 2026-12-09 — Set capacity popup: monthly preview table removed
 - The Set capacity popup no longer shows the month-by-month table (Month / Working days in month / Capacity / month); it keeps start month, end month, number of months, daily hours, the Fixed days vs Organization calendar choice and the calendar picker, then Cancel/Apply.
 - Removed the unused preview calculation and the now-unused Month / Capacity / month labels from the dialog; the monthly breakdown is still computed on Apply and written to the employee's capacity plan.

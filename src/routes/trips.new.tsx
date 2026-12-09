@@ -4,13 +4,13 @@ import { recordSearch } from "@/lib/record-pages";
 
 export const Route = createFileRoute("/trips/new")({
   component: NewTripRoute,
-  validateSearch: recordSearch,
+  validateSearch: (search: Record<string, unknown>) => ({ ...recordSearch(search), ...(search.type === "organization" ? { type: "organization" as const } : {}) }),
   head: () => ({
     meta: [
-      { title: "Add a project trip · Nexus PMO" },
-      { name: "description", content: "Plan a business trip for project team members: dates, travelers, destination and costs." },
-      { property: "og:title", content: "Add a project trip · Nexus PMO" },
-      { property: "og:description", content: "Plan a business trip for project team members: dates, travelers, destination and costs." },
+      { title: "Add a trip · Nexus PMO" },
+      { name: "description", content: "Plan a project or organization trip: dates, travelers, destination and costs." },
+      { property: "og:title", content: "Add a trip · Nexus PMO" },
+      { property: "og:description", content: "Plan a project or organization trip: dates, travelers, destination and costs." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
       { name: "robots", content: "noindex" },
@@ -19,6 +19,6 @@ export const Route = createFileRoute("/trips/new")({
 });
 
 function NewTripRoute() {
-  const { project, back } = Route.useSearch();
-  return <TripFormPage projectId={project} back={back} />;
+  const { project, back, type } = Route.useSearch();
+  return <TripFormPage projectId={project} back={back} organization={type === "organization"} />;
 }

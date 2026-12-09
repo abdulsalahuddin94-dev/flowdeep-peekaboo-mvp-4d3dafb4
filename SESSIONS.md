@@ -1,3 +1,11 @@
+## 2026-12-09 — Employee metrics, calendar capacity and organization trips
+- Mei's demo now has four assigned projects with exactly two In progress; the total uses foreground white and the in-progress count uses the accent. Added through a one-time versioned demo upgrade with stable project membership.
+- Salary chart heading includes the selected month (for example Monthly salary distribution · Dec 2026). Yearly Project charges and Project charges percentage are separate columns; the zero-capacity tooltip remains on the charge amount.
+- Leaves and Overtime now sit directly after Calendar. Assigned tasks separate Assignment period from Duration, and hovering/focusing Duration shows calendar-derived or recorded working hours.
+- Set capacity places Fixed days / Organization calendar first. Organization calendar hides daily capacity and uses the selected calendar's hours; Fixed days restores the daily-hours field. Bulk Employee calendar resolves hours separately for each employee's calendar.
+- Company Trips now has Project trips (default) and Organization trips views. Organization trips omit Project and Milestone throughout the table, filters and creation form, allow all active employees, and retain search, dates, travelers and costs. Added two versioned demo organization journeys and verified creating/reloading another.
+- Verification: 18 focused tests passed. Browser checked all requested layouts, duration tooltip, capacity-mode visibility, both trip types, organization trip creation and persistence after reload, and preservation of project/milestone fields for project trips. No runtime errors; build OK.
+
 ## 2026-12-09 — Leaves match Overtime
 - Leaves now uses the Organization-style shared hover/focus row actions, with Edit opening the existing prefilled Leave dialog and saving into the same record ID. Delete keeps its existing confirmation and cancellation behavior. Dialog Cancel matches Overtime's secondary variant.
 - Company Trips Add trip uses the Primary variant as requested.

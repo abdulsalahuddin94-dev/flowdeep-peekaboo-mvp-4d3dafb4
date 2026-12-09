@@ -89,6 +89,24 @@ export function addErpClosureTrips(employee: Employee): Employee {
   return { ...employee, trips: [...employee.trips, trip] };
 }
 
+const MEI_PROJECT_EXAMPLES = ["Data Lake Foundation", "Cloud Cost Optimization"];
+/** Four assigned projects for Mei's demo: two active delivery projects, one initiation and one closure. */
+export function addMeiProjectExamples(employee: Employee): Employee {
+  if (employee.id !== "EMP-003" || !employee.demo || employee.deleted) return employee;
+  return { ...employee, projects: [...employee.projects, ...MEI_PROJECT_EXAMPLES.filter((project) => !employee.projects.includes(project))] };
+}
+
+const ORGANIZATION_TRIP_EXAMPLES: Record<string, EmployeeTrip[]> = {
+  "EMP-001": [{ id: "trip-org-pmo-summit-sara", country: "Saudi Arabia", city: "Jeddah", from: "2027-03-08", until: "2027-03-11", workFrom: "2027-03-09", workUntil: "2027-03-10", days: 4, ticketsCost: 700, visaCost: 0, perDiemCost: 600, purpose: "Annual PMO leadership summit", groupId: "org-pmo-summit-2027" }],
+  "EMP-002": [{ id: "trip-org-process-workshop-john", country: "Egypt", city: "Cairo", from: "2026-12-15", until: "2026-12-17", workFrom: "2026-12-16", workUntil: "2026-12-16", days: 3, ticketsCost: 450, visaCost: 0, perDiemCost: 250, purpose: "Internal process improvement workshop", groupId: "org-process-workshop-2026" }],
+  "EMP-003": [{ id: "trip-org-pmo-summit-mei", country: "Saudi Arabia", city: "Jeddah", from: "2027-03-08", until: "2027-03-11", workFrom: "2027-03-09", workUntil: "2027-03-10", days: 4, ticketsCost: 700, visaCost: 0, perDiemCost: 600, purpose: "Annual PMO leadership summit", groupId: "org-pmo-summit-2027" }],
+};
+export function addOrganizationTripExamples(employee: Employee): Employee {
+  const examples = ORGANIZATION_TRIP_EXAMPLES[employee.id];
+  if (!examples || !employee.demo || employee.deleted) return employee;
+  return { ...employee, trips: [...employee.trips, ...examples.filter((example) => !employee.trips.some((trip) => trip.id === example.id || (trip.groupId ?? trip.id) === example.groupId))] };
+}
+
 const MEI_OVERTIME_EXAMPLES: EmployeeOvertime[] = [
   { id: "overtime-mei-2026-01", date: "2026-10-15", hours: 2, remark: "Security review follow-up" },
   { id: "overtime-mei-2026-02", date: "2026-11-05", hours: 3.5, remark: "Go-live support" },
@@ -143,7 +161,7 @@ POOL_ROLES.forEach(([role, dept], ri) => {
     initialEmployees.push({ id: `EMP-${String(i + 1).padStart(3, "0")}`, name, role, seniority: SENIORITY_LEVELS[(n + ri) % SENIORITY_LEVELS.length], dept, email: `${name.toLowerCase().replace(/\s+/g, ".")}${n}@company.com`, salary: 9000 + (n % 6) * 1000, capacity: DEFAULT_MONTHLY_CAPACITY, util: currentUtilization(allocations), employmentTypeId: types[n % 3]?.id ?? "ET-1", joinedOn: `${2019 + n % 6}-0${(n % 9) + 1}-10`, projects: allocations.map((a) => a.project), tasks: [], allocations, leave: [], trips: [], monthly: {}, vacationEntitlement: 24, demo: true, employeeNumber: String(7300000 + n * 37), active: true, shortName: name.split(" ")[0], gender: n % 2 ? "Male" : "Female", tags: [] });
   }
 });
-initialEmployees.forEach((employee, i) => { initialEmployees[i] = addEmployeeOvertimeExamples(addErpClosureTrips(employee)); });
+initialEmployees.forEach((employee, i) => { initialEmployees[i] = addEmployeeOvertimeExamples(addOrganizationTripExamples(addErpClosureTrips(addMeiProjectExamples(employee)))); });
 const SENIORITY_SHORT: Record<string, string> = { Junior: "Jr", Mid: "Mid", Senior: "Sr", Lead: "Lead" };
 /** Compact "Sr PM" style title: seniority abbreviation + role initials. */
 export function employeeShortTitle(e: Pick<Employee, "role" | "seniority">): string {
@@ -151,7 +169,7 @@ export function employeeShortTitle(e: Pick<Employee, "role" | "seniority">): str
   const role = words.length > 1 ? words.map((w) => (/^[A-Z]{2,}$/.test(w) ? w : w[0].toUpperCase())).join("") : e.role;
   return [e.seniority ? SENIORITY_SHORT[e.seniority] ?? e.seniority : "", role].filter(Boolean).join(" ");
 }
-const defaults = { employees: initialEmployees, employmentTypes: types, demoCalendarExamplesVersion: 3, demoOvertimeExamplesVersion: 1 };
+const defaults = { employees: initialEmployees, employmentTypes: types, demoCalendarExamplesVersion: 3, demoOvertimeExamplesVersion: 1, demoProjectExamplesVersion: 1, demoOrganizationTripsVersion: 1 };
 /** Demo seed rows, kept exported so tests can assert against them. */
 export const SEED_EMPLOYEES = initialEmployees;
 let state = defaults;
@@ -185,6 +203,14 @@ function load() {
       }
       if ((saved.demoOvertimeExamplesVersion ?? 0) < 1) {
         state = { ...state, demoOvertimeExamplesVersion: 1, employees: state.employees.map(addEmployeeOvertimeExamples) };
+        window.localStorage.setItem(storageKey, JSON.stringify(state));
+      }
+      if ((saved.demoProjectExamplesVersion ?? 0) < 1) {
+        state = { ...state, demoProjectExamplesVersion: 1, employees: state.employees.map(addMeiProjectExamples) };
+        window.localStorage.setItem(storageKey, JSON.stringify(state));
+      }
+      if ((saved.demoOrganizationTripsVersion ?? 0) < 1) {
+        state = { ...state, demoOrganizationTripsVersion: 1, employees: state.employees.map(addOrganizationTripExamples) };
         window.localStorage.setItem(storageKey, JSON.stringify(state));
       }
     }

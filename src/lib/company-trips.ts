@@ -1,7 +1,7 @@
 import type { Employee, EmployeeTrip } from "./employees-store";
 
 export type CompanyTrip = { key: string; trip: EmployeeTrip; travelers: { id: string; name: string }[]; totalCost: number };
-export type CompanyTripFilters = { query: string; projects: string[]; countries: string[]; employees: string[]; years: string[] };
+export type CompanyTripFilters = { query: string; projects: string[]; countries: string[]; employees: string[]; years: string[]; tripType?: "project" | "organization" };
 
 export function companyTrips(employees: Employee[]): CompanyTrip[] {
   const groups = new Map<string, CompanyTrip>();
@@ -23,7 +23,8 @@ export function filterCompanyTrips(trips: CompanyTrip[], filters: CompanyTripFil
   const query = filters.query.trim().toLowerCase();
   const matches = (selected: string[], values: string[]) => !selected.length || values.some((v) => selected.includes(v));
   return trips.filter(({ trip, travelers }) =>
-    (!query || [trip.project, trip.country, trip.city, trip.purpose, trip.milestone, ...travelers.map((v) => v.name)].filter(Boolean).join(" ").toLowerCase().includes(query))
+    (!filters.tripType || (filters.tripType === "project") === Boolean(trip.project))
+    && (!query || [trip.project, trip.country, trip.city, trip.purpose, trip.milestone, ...travelers.map((v) => v.name)].filter(Boolean).join(" ").toLowerCase().includes(query))
     && matches(filters.projects, [trip.project ?? ""])
     && matches(filters.countries, [trip.country])
     && matches(filters.employees, travelers.map((v) => v.id))

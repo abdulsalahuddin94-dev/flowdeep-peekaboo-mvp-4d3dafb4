@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { addMeiCalendarExamples, addEmployeeOvertimeExamples, SEED_EMPLOYEES } from "./employees-store";
-import { workCalendars } from "./mock-data";
+import { addMeiCalendarExamples, addEmployeeOvertimeExamples, addMeiProjectExamples, addOrganizationTripExamples, SEED_EMPLOYEES } from "./employees-store";
+import { workCalendars, projects } from "./mock-data";
 
 test("Mei has leave, a trip and a holiday in November 2026", () => {
   const mei = SEED_EMPLOYEES.find((employee) => employee.id === "EMP-003");
@@ -26,6 +26,29 @@ test("saved demo examples upgrade once without duplicating leave or changing oth
   assert.equal(addMeiCalendarExamples(other), other);
   const real = { ...saved, demo: false };
   assert.equal(addMeiCalendarExamples(real), real);
+});
+
+test("Mei demo has four assigned projects with exactly two in progress", () => {
+  const mei = SEED_EMPLOYEES.find((employee) => employee.id === "EMP-003");
+  assert.ok(mei);
+  assert.equal(mei.projects.length, 4);
+  const inProgress = projects.filter((project) => mei.projects.includes(project.name) && project.stage !== "Initiation" && project.stage !== "Closure" && project.progress < 100);
+  assert.equal(inProgress.length, 2);
+  const upgraded = addMeiProjectExamples({ ...mei, projects: mei.projects.slice(0, 2) });
+  assert.equal(upgraded.projects.length, 4);
+  assert.deepEqual(addMeiProjectExamples(upgraded), upgraded);
+});
+
+test("organization trip demo has no project and upgrades without duplicates", () => {
+  const mei = SEED_EMPLOYEES.find((employee) => employee.id === "EMP-003");
+  assert.ok(mei);
+  const trip = mei.trips.find((item) => item.groupId === "org-pmo-summit-2027");
+  assert.ok(trip);
+  assert.equal(trip.project, undefined);
+  const saved = { ...mei, trips: mei.trips.filter((item) => item.groupId !== "org-pmo-summit-2027") };
+  const upgraded = addOrganizationTripExamples(saved);
+  assert.equal(upgraded.trips.filter((item) => item.groupId === "org-pmo-summit-2027").length, 1);
+  assert.deepEqual(addOrganizationTripExamples(upgraded), upgraded);
 });
 
 test("overtime demo preserves existing records and financial plans", () => {

@@ -450,7 +450,8 @@ function PeopleTable({ pool, setPool }: { pool: PoolResource[]; setPool: (update
     if (!next) return;
     for (const employee of selectedEmployees) {
       const calendar = calendars.find((c) => c.id === (next.calendarId === "employee" ? employee.calendarId ?? "cal-eg" : next.calendarId));
-      updateEmployee(employee.id, (e) => ({ monthly: { ...e.monthly, ...Object.fromEntries(Object.entries(capacityPlanMonths(next, calendar)).map(([month, value]) => [month, { ...e.monthly[month], ...value }])) } }));
+      const resolved = next.mode === "calendar" && calendar ? { ...next, hoursPerDay: calendar.hoursPerDay } : next;
+      updateEmployee(employee.id, (e) => ({ monthly: { ...e.monthly, ...Object.fromEntries(Object.entries(capacityPlanMonths(resolved, calendar)).map(([month, value]) => [month, { ...e.monthly[month], ...value }])) } }));
     }
     setCapacityOpen(false); setOverwriteOpen(false); setSelectedIds(new Set()); toast.success(c.success);
   }

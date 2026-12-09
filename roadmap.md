@@ -143,3 +143,10 @@
 - [x] Trips: Add trip CTA with required Project selection; verify and log.
 - [x] Leaves: match Overtime editing and Organization row actions; keep Delete confirmation and verify.
 - [x] Trips: use Primary variant for Add trip CTA.
+- [x] Employee demo: 4 assigned projects with 2 In progress; white total and accented in-progress count.
+- [x] Salary: selected month in chart heading and a separate Project charges percentage column.
+- [x] Capacity: mode radios first; Organization calendar supplies and hides daily capacity.
+- [x] Employee tabs: Leaves and Overtime directly after Calendar.
+- [x] Trips: Project trips / Organization trips views; organization creation has no project or milestone.
+- [x] Assigned tasks: separate Assignment period and Duration, with working hours on Duration hover.
+- [x] Run focused tests and browser flows; update SESSIONS.md and commit.

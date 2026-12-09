@@ -19,14 +19,14 @@ const T = {
   en: { project: "Project", selectProject: "Select project", projectRequired: "Select a project.", pickProjectFirst: "Select a project first" },
   ar: { project: "المشروع", selectProject: "اختر المشروع", projectRequired: "اختر مشروعًا.", pickProjectFirst: "اختر المشروع أولًا" },
 };
-const t = { ...tripT.en, ...T.en, edit: "Edit trip", updated: "Trip updated", notFound: "Trip not found", pickDatesFirst: "Set the travel dates first", travelersHint: "Only team members without another trip in these dates are listed." };
+const t = { ...tripT.en, ...T.en, edit: "Edit trip", updated: "Trip updated", notFound: "Trip not found", pickDatesFirst: "Set the travel dates first", travelersHint: "Only team members without another trip in these dates are listed.", organizationTravelersHint: "Active employees without another trip in these dates are listed." };
 
 /** Overlapping inclusive date ranges (YYYY-MM-DD strings compare lexically). */
 export const overlaps = (a1: string, a2: string, b1: string, b2: string) => a1 <= b2 && b1 <= a2;
 
 type Errors = Partial<Record<"project" | "travelers" | "country" | "city" | "from" | "until" | "workFrom" | "workUntil", string>>;
 
-export function TripFormPage({ projectId, back, tripId }: { projectId?: string; back?: string; tripId?: string }) {
+export function TripFormPage({ projectId, back, tripId, organization = false }: { projectId?: string; back?: string; tripId?: string; organization?: boolean }) {
   const { projects } = useProjects();
   const { employees, addProjectTrip, updateTripGroup } = useEmployees();
   const goBack = useBackNav();
@@ -58,8 +58,8 @@ export function TripFormPage({ projectId, back, tripId }: { projectId?: string; 
 
   const datesReady = !!f.from && !!f.until && f.until >= f.from;
   // Travelers already on another trip during these travel dates are hidden so nobody is double-booked.
-  const available = useMemo(() => !project || !datesReady ? [] : employees.filter((e) => e.active !== false && !e.deleted && e.projects.includes(project.name)
-    && !e.trips.some((x) => !inTrip(x) && overlaps(f.from, f.until, x.from, x.until))), [employees, project, datesReady, f.from, f.until]);
+  const available = useMemo(() => !datesReady || (!organization && !project) ? [] : employees.filter((e) => e.active !== false && !e.deleted && (organization || e.projects.includes(project?.name ?? ""))
+    && !e.trips.some((x) => !inTrip(x) && overlaps(f.from, f.until, x.from, x.until))), [employees, project, organization, datesReady, f.from, f.until]);
   const selected = ids.filter((id) => available.some((e) => e.id === id));
 
   const title = tripId ? t.edit : t.add;
@@ -68,7 +68,7 @@ export function TripFormPage({ projectId, back, tripId }: { projectId?: string; 
 
   function submit() {
     const next: Errors = {
-      project: project ? undefined : t.projectRequired,
+      project: organization || project ? undefined : t.projectRequired,
       from: f.from ? undefined : "Travel start date is required.",
       until: !f.until ? "Travel end date is required." : f.until < f.from ? "Must be on or after the travel start date." : undefined,
       workFrom: !f.workFrom ? "Work start date is required." : f.from && f.workFrom < f.from ? "Must be within the travel dates." : undefined,
@@ -77,9 +77,9 @@ export function TripFormPage({ projectId, back, tripId }: { projectId?: string; 
       country: f.country.trim() ? undefined : "Country is required.",
       city: f.city.trim() ? undefined : "City is required.",
     };
-    setErrors(next); if (Object.values(next).some(Boolean) || !project) return;
-    const trip: Omit<EmployeeTrip, "id" | "groupId"> = { project: project.name, country: f.country, city: f.city, purpose: f.purpose.trim() || undefined, milestone: f.milestone || undefined, from: f.from, until: f.until, workFrom: f.workFrom, workUntil: f.workUntil, days: daysBetween(f.from, f.until), ticketsCost: Number(f.ticketsCost) || 0, visaCost: Number(f.visaCost) || 0, perDiemCost: Number(f.perDiemCost) || 0 };
-    if (tripId) updateTripGroup(project.name, tripId, selected, trip); else addProjectTrip(selected, trip);
+    setErrors(next); if (Object.values(next).some(Boolean) || (!organization && !project)) return;
+    const trip: Omit<EmployeeTrip, "id" | "groupId"> = { ...(organization ? {} : { project: project!.name, milestone: f.milestone || undefined }), country: f.country, city: f.city, purpose: f.purpose.trim() || undefined, from: f.from, until: f.until, workFrom: f.workFrom, workUntil: f.workUntil, days: daysBetween(f.from, f.until), ticketsCost: Number(f.ticketsCost) || 0, visaCost: Number(f.visaCost) || 0, perDiemCost: Number(f.perDiemCost) || 0 };
+    if (tripId) updateTripGroup(project!.name, tripId, selected, trip); else addProjectTrip(selected, trip);
     toast.success(tripId ? t.updated : t.added, { description: `${trip.city} · ${selected.length} ${t.travelers.toLowerCase()}` });
     goBack(backUrl, fallback);
   }
@@ -93,7 +93,7 @@ export function TripFormPage({ projectId, back, tripId }: { projectId?: string; 
     <RecordPageHeader kind="trip" back={backUrl} title={title} {...(project ? { subtitle: `${t.project}: ${project.name}` } : {})} />
     <div className="glass-card w-full p-6">
       <div className="space-y-6">
-        {!projectId && <Field label={t.project} htmlFor="pt-project" required error={errors.project}>
+        {!projectId && !organization && <Field label={t.project} htmlFor="pt-project" required error={errors.project}>
           <Select value={selectedProjectId} onValueChange={(value) => {
             setSelectedProjectId(value); setIds([]); set("milestone", "");
             setErrors((e) => ({ ...e, project: undefined, travelers: undefined }));
@@ -103,14 +103,14 @@ export function TripFormPage({ projectId, back, tripId }: { projectId?: string; 
           {date("from", t.travelStart)}{date("until", t.travelEnd)}
           {date("workFrom", t.workStart)}{date("workUntil", t.workEnd)}
         </div>)}
-        {section(t.travelers, <Field error={errors.travelers} hint={datesReady ? t.travelersHint : undefined}>
+        {section(t.travelers, <Field error={errors.travelers} hint={datesReady ? organization ? t.organizationTravelersHint : t.travelersHint : undefined}>
           <MultiSelectField id="pt-travelers" options={available.map((m) => ({ value: m.id, label: m.name }))} value={selected} invalid={!!errors.travelers}
-            disabled={!project || !datesReady} placeholder={!project ? t.pickProjectFirst : datesReady ? t.searchPeople : t.pickDatesFirst}
+            disabled={(!organization && !project) || !datesReady} placeholder={!organization && !project ? t.pickProjectFirst : datesReady ? t.searchPeople : t.pickDatesFirst}
             onChange={(v) => { setIds(v); setErrors((e) => ({ ...e, travelers: undefined })); }} />
         </Field>)}
         {section(t.tripDetails, <div className="grid gap-4 sm:grid-cols-2">
           <Field label={t.purpose} htmlFor="pt-purpose"><Input id="pt-purpose" placeholder={t.purposeHint} value={f.purpose} onChange={(e) => set("purpose", e.target.value)} /></Field>
-          <Field label={t.milestone} htmlFor="pt-ms"><Select value={f.milestone || "__none"} onValueChange={(v) => set("milestone", v === "__none" ? "" : v)}><SelectTrigger id="pt-ms"><SelectValue>{f.milestone || t.none}</SelectValue></SelectTrigger><SelectContent><SelectItem value="__none">{t.none}</SelectItem>{milestones.map((m) => <SelectItem key={m} value={m}>{m}</SelectItem>)}</SelectContent></Select></Field>
+          {!organization && <Field label={t.milestone} htmlFor="pt-ms"><Select value={f.milestone || "__none"} onValueChange={(v) => set("milestone", v === "__none" ? "" : v)}><SelectTrigger id="pt-ms"><SelectValue>{f.milestone || t.none}</SelectValue></SelectTrigger><SelectContent><SelectItem value="__none">{t.none}</SelectItem>{milestones.map((m) => <SelectItem key={m} value={m}>{m}</SelectItem>)}</SelectContent></Select></Field>}
         </div>)}
         {section(t.destination, <div className="grid gap-4 sm:grid-cols-2">
           <Field label={t.country} htmlFor="pt-country" required error={errors.country}><Select value={f.country} onValueChange={(country) => { if (country !== f.country) set("city", ""); set("country", country); }}><SelectTrigger id="pt-country" aria-invalid={!!errors.country}><SelectValue placeholder="Select country" /></SelectTrigger><SelectContent>{Object.keys(LOCATIONS).map((c) => <SelectItem key={c} value={c}>{c}</SelectItem>)}</SelectContent></Select></Field>

@@ -13,6 +13,16 @@ test("company Trips includes every employee trip without merging groups from dif
   assert.ok(riyadh.length > 1);
 });
 
+test("company Trips separates project and organization travel", () => {
+  const groups = companyTrips(SEED_EMPLOYEES);
+  const organization = filterCompanyTrips(groups, { ...filters, tripType: "organization" });
+  const project = filterCompanyTrips(groups, { ...filters, tripType: "project" });
+  assert.equal(organization.length, 2);
+  assert.ok(organization.every((group) => !group.trip.project));
+  assert.ok(project.every((group) => Boolean(group.trip.project)));
+  assert.equal(organization.find((group) => group.trip.groupId === "org-pmo-summit-2027")?.travelers.length, 2);
+});
+
 test("company Trips combines search with project, country, employee and year filters", () => {
   const groups = companyTrips(SEED_EMPLOYEES);
   const matching = filterCompanyTrips(groups, { query: "Mei", projects: ["ERP System Upgrade"], countries: ["United Arab Emirates"], employees: ["EMP-003"], years: ["2027"] });

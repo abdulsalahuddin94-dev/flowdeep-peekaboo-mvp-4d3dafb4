@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { addMeiCalendarExamples, SEED_EMPLOYEES } from "./employees-store";
+import { addMeiCalendarExamples, addEmployeeOvertimeExamples, SEED_EMPLOYEES } from "./employees-store";
 import { workCalendars } from "./mock-data";
 
 test("Mei has leave, a trip and a holiday in November 2026", () => {
@@ -26,4 +26,20 @@ test("saved demo examples upgrade once without duplicating leave or changing oth
   assert.equal(addMeiCalendarExamples(other), other);
   const real = { ...saved, demo: false };
   assert.equal(addMeiCalendarExamples(real), real);
+});
+
+test("overtime demo preserves existing records and financial plans", () => {
+  const mei = SEED_EMPLOYEES.find((employee) => employee.id === "EMP-003");
+  assert.ok(mei);
+  const existing = { id: "custom-overtime", date: "2026-12-01", hours: 6, remark: "User record" };
+  const saved = { ...mei, overtime: [existing] };
+  const upgraded = addEmployeeOvertimeExamples(saved);
+  assert.equal(upgraded.overtime?.length, 6);
+  assert.deepEqual(upgraded.overtime?.[0], existing);
+  assert.equal(upgraded.salary, saved.salary);
+  assert.equal(upgraded.capacity, saved.capacity);
+  assert.deepEqual(upgraded.monthly, saved.monthly);
+  assert.deepEqual(addEmployeeOvertimeExamples(upgraded), upgraded);
+  assert.equal(addEmployeeOvertimeExamples({ ...saved, demo: false }).overtime?.length, 1);
+  assert.equal(addEmployeeOvertimeExamples({ ...saved, deleted: true }).overtime?.length, 1);
 });

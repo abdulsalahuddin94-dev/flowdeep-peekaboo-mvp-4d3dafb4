@@ -89,6 +89,20 @@ export function addErpClosureTrips(employee: Employee): Employee {
   return { ...employee, trips: [...employee.trips, trip] };
 }
 
+const MEI_OVERTIME_EXAMPLES: EmployeeOvertime[] = [
+  { id: "overtime-mei-2026-01", date: "2026-10-15", hours: 2, remark: "Security review follow-up" },
+  { id: "overtime-mei-2026-02", date: "2026-11-05", hours: 3.5, remark: "Go-live support" },
+  { id: "overtime-mei-2026-03", date: "2026-11-19", hours: 1.5, remark: "Access audit" },
+  { id: "overtime-mei-2026-04", date: "2026-12-02", hours: 4, remark: "Incident investigation" },
+  { id: "overtime-mei-2026-05", date: "2026-12-08", hours: 2.5, remark: "Release security checks" },
+];
+
+export function addEmployeeOvertimeExamples(employee: Employee): Employee {
+  if (employee.id !== "EMP-003" || !employee.demo || employee.deleted) return employee;
+  const records = employee.overtime ?? [];
+  return { ...employee, overtime: [...records, ...MEI_OVERTIME_EXAMPLES.filter((example) => !records.some((record) => record.id === example.id))] };
+}
+
 const initialEmployees: Employee[] = resources.map((r, i) => {
   const allocations: EmployeeAllocation[] = (seedAllocs[i] ?? []).map(([ref, percent, from, until, task], j) => ({ id: `seed-${i}-${j}`, project: projects.find((p) => p.id === ref)?.name ?? ref, role: r.role, percent, from, until, task }));
   const names = Array.from(new Set(allocations.map((a) => a.project)));
@@ -129,7 +143,7 @@ POOL_ROLES.forEach(([role, dept], ri) => {
     initialEmployees.push({ id: `EMP-${String(i + 1).padStart(3, "0")}`, name, role, seniority: SENIORITY_LEVELS[(n + ri) % SENIORITY_LEVELS.length], dept, email: `${name.toLowerCase().replace(/\s+/g, ".")}${n}@company.com`, salary: 9000 + (n % 6) * 1000, capacity: DEFAULT_MONTHLY_CAPACITY, util: currentUtilization(allocations), employmentTypeId: types[n % 3]?.id ?? "ET-1", joinedOn: `${2019 + n % 6}-0${(n % 9) + 1}-10`, projects: allocations.map((a) => a.project), tasks: [], allocations, leave: [], trips: [], monthly: {}, vacationEntitlement: 24, demo: true, employeeNumber: String(7300000 + n * 37), active: true, shortName: name.split(" ")[0], gender: n % 2 ? "Male" : "Female", tags: [] });
   }
 });
-initialEmployees.forEach((employee, i) => { initialEmployees[i] = addErpClosureTrips(employee); });
+initialEmployees.forEach((employee, i) => { initialEmployees[i] = addEmployeeOvertimeExamples(addErpClosureTrips(employee)); });
 const SENIORITY_SHORT: Record<string, string> = { Junior: "Jr", Mid: "Mid", Senior: "Sr", Lead: "Lead" };
 /** Compact "Sr PM" style title: seniority abbreviation + role initials. */
 export function employeeShortTitle(e: Pick<Employee, "role" | "seniority">): string {
@@ -137,7 +151,7 @@ export function employeeShortTitle(e: Pick<Employee, "role" | "seniority">): str
   const role = words.length > 1 ? words.map((w) => (/^[A-Z]{2,}$/.test(w) ? w : w[0].toUpperCase())).join("") : e.role;
   return [e.seniority ? SENIORITY_SHORT[e.seniority] ?? e.seniority : "", role].filter(Boolean).join(" ");
 }
-const defaults = { employees: initialEmployees, employmentTypes: types, demoCalendarExamplesVersion: 3 };
+const defaults = { employees: initialEmployees, employmentTypes: types, demoCalendarExamplesVersion: 3, demoOvertimeExamplesVersion: 1 };
 /** Demo seed rows, kept exported so tests can assert against them. */
 export const SEED_EMPLOYEES = initialEmployees;
 let state = defaults;
@@ -167,6 +181,10 @@ function load() {
       }
       if ((saved.demoCalendarExamplesVersion ?? 0) < 3) {
         state = { ...state, demoCalendarExamplesVersion: 3, employees: state.employees.map(addErpClosureTrips) };
+        window.localStorage.setItem(storageKey, JSON.stringify(state));
+      }
+      if ((saved.demoOvertimeExamplesVersion ?? 0) < 1) {
+        state = { ...state, demoOvertimeExamplesVersion: 1, employees: state.employees.map(addEmployeeOvertimeExamples) };
         window.localStorage.setItem(storageKey, JSON.stringify(state));
       }
     }

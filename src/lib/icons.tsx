@@ -77,6 +77,7 @@ export const NavApprovals = solar("clipboard-check");
 export const NavRisks = solar("shield-warning");
 export const NavActionTracker = solar("checklist-minimalistic");
 export const NavMeetings = solar("calendar-minimalistic");
+export const NavTrips = solar("suitcase");
 export const CalendarDays = sax("Calendar");
 export const CalendarIcon = CalendarDays;
 export const Calendar = CalendarDays;

@@ -1,7 +1,7 @@
 import { Link, useRouterState } from "@tanstack/react-router";
 import {
   NavDashboard, NavOrganization, NavClientsVendors, NavPortfolio, NavResources,
-  NavFinancials, NavApprovals, NavRisks, NavActionTracker, NavMeetings, ChevronDown,
+  NavFinancials, NavApprovals, NavRisks, NavActionTracker, NavMeetings, NavTrips, ChevronDown,
 } from "@/lib/icons";
 import {
   Sidebar, SidebarContent, SidebarFooter, SidebarGroup, SidebarGroupContent,
@@ -88,6 +88,7 @@ const allItems: NavItem[] = [
   },
   { title: "Action Tracker", url: "/action-tracker", icon: NavActionTracker },
   { title: "Meetings", url: "/meetings", icon: NavMeetings },
+  { title: "Trips", url: "/trips", icon: NavTrips },
 ];
 
 const iconSize = "h-6 w-6";

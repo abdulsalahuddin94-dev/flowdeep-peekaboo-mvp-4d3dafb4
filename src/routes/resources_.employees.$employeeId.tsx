@@ -5,7 +5,7 @@ import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/comp
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { RequestPeriod } from "@/components/RequestPeriod";
 import { useEffect, useState, type ReactNode } from "react";
-import { useEmployees, monthRange, type Employee, type EmployeeTrip, type EmployeeLeave } from "@/lib/employees-store";
+import { useEmployees, monthRange, type Employee, type EmployeeTrip, type EmployeeLeave, type EmployeeOvertime } from "@/lib/employees-store";
 import { PLAN_CACHE } from "@/lib/plan-cache";
 import { seedMilestones } from "@/lib/plan-seeds";
 import { employeeMonth, averageUtilization, capacityOverrideMonths } from "@/lib/employee-finance";
@@ -59,8 +59,8 @@ const H = {
 };
 const th = H.en;
 const C = {
- en: { inProgress: "In progress", availableDays: "Available days", workingDays: "Working days", leaves: "Leaves", overtime: "Overtime", overtimeEmpty: "No overtime records yet", overtimeHours: "Overtime hours", addOvertime: "Add overtime", date: "Date", invalidOvertime: "Enter a date and hours between 0 and 24.", overwriteCapacityT: "Overwrite existing capacity?", overwriteCapacityD: "Some selected months already have a capacity plan. Continuing will overwrite their capacity and working days.", affectedMonths: "Months that will be overwritten", overwrite: "Overwrite" },
- ar: { inProgress: "قيد التنفيذ", availableDays: "الأيام المتاحة", workingDays: "أيام العمل", leaves: "الإجازات", overtime: "العمل الإضافي", overtimeEmpty: "لا توجد سجلات عمل إضافي بعد", overtimeHours: "ساعات العمل الإضافي", addOvertime: "إضافة عمل إضافي", date: "التاريخ", invalidOvertime: "أدخل تاريخًا وساعات أكثر من صفر وحتى ٢٤.", overwriteCapacityT: "استبدال السعة الحالية؟", overwriteCapacityD: "بعض الشهور المختارة لديها خطة سعة بالفعل. بالمتابعة سيتم استبدال السعة وعدد أيام العمل في هذه الشهور.", affectedMonths: "الشهور التي سيتم استبدالها", overwrite: "استبدال" },
+ en: { inProgress: "In progress", availableDays: "Available days", workingDays: "Working days", leaves: "Leaves", overtime: "Overtime", overtimeEmpty: "No overtime records yet", overtimeHours: "Overtime hours", addOvertime: "Add overtime", editOvertime: "Edit overtime", deleteOvertimeT: "Delete this overtime record?", deleteOvertimeD: "This record will be permanently removed. This cannot be undone.", overtimeSaved: "Overtime saved", overtimeRemoved: "Overtime deleted", date: "Date", invalidOvertime: "Enter a date and hours between 0 and 24.", overwriteCapacityT: "Overwrite existing capacity?", overwriteCapacityD: "Some selected months already have a capacity plan. Continuing will overwrite their capacity and working days.", affectedMonths: "Months that will be overwritten", overwrite: "Overwrite" },
+ ar: { inProgress: "قيد التنفيذ", availableDays: "الأيام المتاحة", workingDays: "أيام العمل", leaves: "الإجازات", overtime: "العمل الإضافي", overtimeEmpty: "لا توجد سجلات عمل إضافي بعد", overtimeHours: "ساعات العمل الإضافي", addOvertime: "إضافة عمل إضافي", editOvertime: "تعديل العمل الإضافي", deleteOvertimeT: "حذف سجل العمل الإضافي هذا؟", deleteOvertimeD: "سيتم حذف هذا السجل نهائيًا ولا يمكن التراجع عن الحذف.", overtimeSaved: "تم حفظ العمل الإضافي", overtimeRemoved: "تم حذف العمل الإضافي", date: "التاريخ", invalidOvertime: "أدخل تاريخًا وساعات أكثر من صفر وحتى ٢٤.", overwriteCapacityT: "استبدال السعة الحالية؟", overwriteCapacityD: "بعض الشهور المختارة لديها خطة سعة بالفعل. بالمتابعة سيتم استبدال السعة وعدد أيام العمل في هذه الشهور.", affectedMonths: "الشهور التي سيتم استبدالها", overwrite: "استبدال" },
 };
 const tc = C.en;
 // Labels for the single period slot that sits under the tab line on every tab that carries one.
@@ -87,6 +87,8 @@ function EmployeeDetails() {
  const { enabled: emptyPreview } = useEmptyPreview();
  const { calendars } = useCalendars();
  const [overtimeOpen, setOvertimeOpen] = useState(false);
+ const [overtimeEdit, setOvertimeEdit] = useState<EmployeeOvertime | null>(null);
+ const [overtimeDelete, setOvertimeDelete] = useState<EmployeeOvertime | null>(null);
  const [capacityCount, setCapacityCount] = useState(12);
  const [capacityPlan, setCapacityPlan] = useState<CapacityPlan | null>(null);
  const [tab, setTab] = useState("overview"); const [year, setYear] = useState("2026"); const [selectedMonth, setSelectedMonth] = useState("2026-10"); const [salaryMonth, setSalaryMonth] = useState<string | null>(null);
@@ -318,7 +320,16 @@ function EmployeeDetails() {
       </section>
    </TabsContent>
    <TabsContent value="overtime" className="mt-0">
-   <section className="space-y-5"><div className="flex items-center justify-between gap-3"><h2 className="text-base font-semibold">{tc.overtime}</h2><Button variant="outline" onClick={() => setOvertimeOpen(true)}><Plus className="mr-1 h-4 w-4" />{tc.addOvertime}</Button></div>{overtimeRecords.length ? <DataTable headers={[tc.date, tc.overtimeHours, t.remark, ""]} rows={overtimeRecords.map((v) => [formatDateWithYear(v.date), `${v.hours}h`, v.remark || "—", <Button size="icon" variant="dangerOutline" aria-label={th.del} onClick={() => updateEmployee(employee.id, { overtime: (employee.overtime ?? []).filter((r) => r.id !== v.id) })}><Trash2 className="h-4 w-4" /></Button>])} /> : <EmptyState art="calendar" title={tc.overtimeEmpty} description="" />}</section>
+    <section className="min-w-0 space-y-5">
+     <div className="flex items-center justify-between gap-3"><h2 className="text-base font-semibold">{tc.overtime}</h2><Button variant="outline" onClick={() => { setOvertimeEdit(null); setOvertimeOpen(true); }}><Plus className="mr-1 h-4 w-4" />{tc.addOvertime}</Button></div>
+     {!emptyPreview && overtimeRecords.length ? <DataTable headers={[tc.date, tc.overtimeHours, t.remark, ""]} rows={[...overtimeRecords].sort((a, b) => b.date.localeCompare(a.date)).map((v) => [
+      formatDateWithYear(v.date), <span className="num-mono">{v.hours}h</span>, <span className="text-muted-foreground">{v.remark || "—"}</span>,
+      <TooltipProvider delayDuration={100}><div className="flex items-center justify-end gap-2">
+       <Tooltip><TooltipTrigger asChild><Button size="icon" variant="ghost" className="h-9 w-9 rounded-full bg-muted/40" aria-label={tc.editOvertime} onClick={() => { setOvertimeEdit(v); setOvertimeOpen(true); }}><Pencil className="h-4 w-4" /></Button></TooltipTrigger><TooltipContent>{tc.editOvertime}</TooltipContent></Tooltip>
+       <Tooltip><TooltipTrigger asChild><Button size="icon" variant="dangerOutline" className="h-9 w-9 rounded-full" aria-label={tc.deleteOvertimeT} onClick={() => setOvertimeDelete(v)}><Trash2 className="h-4 w-4" /></Button></TooltipTrigger><TooltipContent>{th.del}</TooltipContent></Tooltip>
+      </div></TooltipProvider>,
+     ])} /> : <EmptyState art="calendar" title={tc.overtimeEmpty} description="" />}
+    </section>
    </TabsContent>
    <TabsContent value="actions" className="mt-0 min-w-0">
     <EmptyRegion id="employee-actions">{employeeActions.length ? <DataTable
@@ -361,7 +372,15 @@ function EmployeeDetails() {
     updateEmployee(employee.id, (e) => ({ monthly: { ...e.monthly, ...Object.fromEntries(Object.entries(capacityPlanMonths(capacityPlan, calendar)).map(([m, v]) => [m, { ...e.monthly[m], ...v }])) } }));
     setCapacityPlan(null); toast.success(t.capacityPlanApplied);
   }}>{capacityPlan && <p className="text-sm text-muted-foreground">{capacityOverrideMonths(employee, capacityPlan.start, capacityPlan.count).map(monthLabel).join(" · ")}</p>}</ConfirmDialog>
-  <OvertimeDialog open={overtimeOpen} onClose={() => setOvertimeOpen(false)} onSave={(record) => { updateEmployee(employee.id, { overtime: [...(employee.overtime ?? []), { ...record, id: crypto.randomUUID() }] }); setOvertimeOpen(false); }} />
+  <OvertimeDialog open={overtimeOpen} record={overtimeEdit} onClose={() => { setOvertimeOpen(false); setOvertimeEdit(null); }} onSave={(record) => {
+   updateEmployee(employee.id, (e) => ({ overtime: overtimeEdit ? (e.overtime ?? []).map((v) => v.id === overtimeEdit.id ? { ...record, id: v.id } : v) : [...(e.overtime ?? []), { ...record, id: crypto.randomUUID() }] }));
+   setOvertimeOpen(false); setOvertimeEdit(null); toast.success(tc.overtimeSaved);
+  }} />
+  <ConfirmDialog open={!!overtimeDelete} onOpenChange={(open) => { if (!open) setOvertimeDelete(null); }} tone="danger" title={tc.deleteOvertimeT} description={tc.deleteOvertimeD} cancelLabel={t.cancel} confirmLabel={th.del} onConfirm={() => {
+   if (!overtimeDelete) return;
+   updateEmployee(employee.id, (e) => ({ overtime: (e.overtime ?? []).filter((v) => v.id !== overtimeDelete.id) }));
+   setOvertimeDelete(null); toast.success(tc.overtimeRemoved);
+  }}>{overtimeDelete && <div className="space-y-1 text-sm"><p>{formatDateWithYear(overtimeDelete.date)} · {overtimeDelete.hours}h</p>{overtimeDelete.remark && <p className="text-muted-foreground">{overtimeDelete.remark}</p>}</div>}</ConfirmDialog>
   <MonthlyPlanDialog employee={employee} field={planField === "salary" ? "salary" : null} onClose={() => setPlanField(null)} defaultStart={selectedMonth} onApply={requestMonthlyPlan} />
   <MonthEditDialog employee={employee} edit={editMonth} onClose={() => setEditMonth(null)} onSave={(m, field, value) => { setMonthOverride(employee.id, m, { [field]: value }); setEditMonth(null); toast.success(t.monthUpdated, { description: monthLabel(m) }); }} />
   <LeaveDialog open={leaveOpen} onClose={() => setLeaveOpen(false)} onAdd={(leave) => { addLeave(employee.id, leave); setLeaveOpen(false); toast.success(t.leaveAdded, { description: leave.type === "Partial" ? t.partialOption : t.leaveOption }); }} />
@@ -514,8 +533,8 @@ function LeaveDialog({ open, onClose, onAdd }: { open: boolean; onClose: () => v
  </Dialog>;
 }
 
-function OvertimeDialog({ open, onClose, onSave }: { open: boolean; onClose: () => void; onSave: (record: { date: string; hours: number; remark: string }) => void }) {
+function OvertimeDialog({ open, record, onClose, onSave }: { open: boolean; record: EmployeeOvertime | null; onClose: () => void; onSave: (record: { date: string; hours: number; remark: string }) => void }) {
  const [date, setDate] = useState(''); const [hours, setHours] = useState(''); const [remark, setRemark] = useState(''); const [error, setError] = useState(false);
- useEffect(() => { if (open) { setDate(''); setHours(''); setRemark(''); setError(false); } }, [open]);
- return <Dialog open={open} onOpenChange={(v) => { if (!v) onClose(); }}><DialogContent className="max-w-md"><DialogHeader><DialogTitle>{tc.addOvertime}</DialogTitle></DialogHeader><div className="grid gap-4"><Field label={tc.date} htmlFor="overtime-date"><Input id="overtime-date" type="date" value={date} onChange={(e) => setDate(e.target.value)} /></Field><Field label={tc.overtimeHours} htmlFor="overtime-hours"><Input id="overtime-hours" type="number" min={0.1} max={24} step="any" value={hours} onChange={(e) => setHours(e.target.value)} /></Field><Field label={t.remark} htmlFor="overtime-remark"><Textarea id="overtime-remark" value={remark} onChange={(e) => setRemark(e.target.value)} /></Field></div>{error && <p className="text-sm text-destructive" role="alert">{tc.invalidOvertime}</p>}<DialogFooter><Button variant="secondary" onClick={onClose}>{t.cancel}</Button><Button variant="primary" onClick={() => { if (!date || Number(hours) <= 0 || Number(hours) > 24) { setError(true); return; } onSave({ date, hours: Number(hours), remark }); }}>{t.save}</Button></DialogFooter></DialogContent></Dialog>;
+ useEffect(() => { if (open) { setDate(record?.date ?? ''); setHours(record ? String(record.hours) : ''); setRemark(record?.remark ?? ''); setError(false); } }, [open, record]);
+ return <Dialog open={open} onOpenChange={(v) => { if (!v) onClose(); }}><DialogContent className="max-w-md"><DialogHeader><DialogTitle>{record ? tc.editOvertime : tc.addOvertime}</DialogTitle></DialogHeader><div className="grid gap-4"><Field label={tc.date} htmlFor="overtime-date"><Input id="overtime-date" type="date" value={date} onChange={(e) => setDate(e.target.value)} /></Field><Field label={tc.overtimeHours} htmlFor="overtime-hours"><Input id="overtime-hours" type="number" min={0.1} max={24} step="any" value={hours} onChange={(e) => setHours(e.target.value)} /></Field><Field label={t.remark} htmlFor="overtime-remark"><Textarea id="overtime-remark" value={remark} onChange={(e) => setRemark(e.target.value)} /></Field></div>{error && <p className="text-sm text-destructive" role="alert">{tc.invalidOvertime}</p>}<DialogFooter><Button variant="secondary" onClick={onClose}>{t.cancel}</Button><Button variant="primary" onClick={() => { if (!date || Number(hours) <= 0 || Number(hours) > 24) { setError(true); return; } onSave({ date, hours: Number(hours), remark }); }}>{t.save}</Button></DialogFooter></DialogContent></Dialog>;
 }

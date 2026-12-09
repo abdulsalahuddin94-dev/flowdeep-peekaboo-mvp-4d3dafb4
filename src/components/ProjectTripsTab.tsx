@@ -94,7 +94,7 @@ export function ProjectTripsTab({ project, projectId }: { project: string; proje
   </section>;
 }
 
-function TravelersCell({ travelers, employees }: { travelers: { id: string; name: string }[]; employees: { id: string; name: string; role: string; avatar?: string }[] }) {
+export function TravelersCell({ travelers, employees }: { travelers: { id: string; name: string }[]; employees: { id: string; name: string; role: string; avatar?: string }[] }) {
   const [open, setOpen] = useState(false);
   const byId = useMemo(() => new Map(employees.map((e) => [e.id, e])), [employees]);
   // Click, not hover: the stack is a button that opens the standard people-list popup.

@@ -33,6 +33,7 @@ import { Route as PortfolioProjectIdRouteImport } from './routes/portfolio.$proj
 import { Route as PortfolioNewRouteImport } from './routes/portfolio.new'
 import { Route as RisksRiskIdRouteImport } from './routes/risks_.$riskId'
 import { Route as RisksNewRouteImport } from './routes/risks_.new'
+import { Route as TripsIndexRouteImport } from './routes/trips.index'
 import { Route as TripsNewRouteImport } from './routes/trips.new'
 import { Route as PortfolioProjectIdEditRouteImport } from './routes/portfolio.$projectId_.edit'
 import { Route as ResourcesEmployeesEmployeeIdRouteImport } from './routes/resources_.employees.$employeeId'
@@ -160,6 +161,11 @@ const RisksNewRoute = RisksNewRouteImport.update({
   path: '/risks/new',
   getParentRoute: () => rootRouteImport,
 } as any)
+const TripsIndexRoute = TripsIndexRouteImport.update({
+  id: '/trips/',
+  path: '/trips/',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const TripsNewRoute = TripsNewRouteImport.update({
   id: '/trips/new',
   path: '/trips/new',
@@ -213,6 +219,7 @@ export interface FileRoutesByFullPath {
   '/risks/new': typeof RisksNewRoute
   '/trips/new': typeof TripsNewRoute
   '/portfolio/': typeof PortfolioIndexRoute
+  '/trips/': typeof TripsIndexRoute
   '/portfolio/$projectId/edit': typeof PortfolioProjectIdEditRoute
   '/resources/employees/$employeeId': typeof ResourcesEmployeesEmployeeIdRoute
   '/resources/employees/new': typeof ResourcesEmployeesNewRoute
@@ -244,6 +251,7 @@ export interface FileRoutesByTo {
   '/risks/new': typeof RisksNewRoute
   '/trips/new': typeof TripsNewRoute
   '/portfolio': typeof PortfolioIndexRoute
+  '/trips': typeof TripsIndexRoute
   '/portfolio/$projectId/edit': typeof PortfolioProjectIdEditRoute
   '/resources/employees/$employeeId': typeof ResourcesEmployeesEmployeeIdRoute
   '/resources/employees/new': typeof ResourcesEmployeesNewRoute
@@ -276,6 +284,7 @@ export interface FileRoutesById {
   '/risks_/new': typeof RisksNewRoute
   '/trips/new': typeof TripsNewRoute
   '/portfolio/': typeof PortfolioIndexRoute
+  '/trips/': typeof TripsIndexRoute
   '/portfolio/$projectId_/edit': typeof PortfolioProjectIdEditRoute
   '/resources_/employees/$employeeId': typeof ResourcesEmployeesEmployeeIdRoute
   '/resources_/employees/new': typeof ResourcesEmployeesNewRoute
@@ -309,6 +318,7 @@ export interface FileRouteTypes {
     | '/risks/new'
     | '/trips/new'
     | '/portfolio/'
+    | '/trips/'
     | '/portfolio/$projectId/edit'
     | '/resources/employees/$employeeId'
     | '/resources/employees/new'
@@ -340,6 +350,7 @@ export interface FileRouteTypes {
     | '/risks/new'
     | '/trips/new'
     | '/portfolio'
+    | '/trips'
     | '/portfolio/$projectId/edit'
     | '/resources/employees/$employeeId'
     | '/resources/employees/new'
@@ -371,6 +382,7 @@ export interface FileRouteTypes {
     | '/risks_/new'
     | '/trips/new'
     | '/portfolio/'
+    | '/trips/'
     | '/portfolio/$projectId_/edit'
     | '/resources_/employees/$employeeId'
     | '/resources_/employees/new'
@@ -403,6 +415,7 @@ export interface RootRouteChildren {
   RisksNewRoute: typeof RisksNewRoute
   TripsNewRoute: typeof TripsNewRoute
   PortfolioIndexRoute: typeof PortfolioIndexRoute
+  TripsIndexRoute: typeof TripsIndexRoute
   PortfolioProjectIdEditRoute: typeof PortfolioProjectIdEditRoute
   ResourcesEmployeesEmployeeIdRoute: typeof ResourcesEmployeesEmployeeIdRoute
   ResourcesEmployeesNewRoute: typeof ResourcesEmployeesNewRoute
@@ -579,6 +592,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof RisksNewRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/trips/': {
+      id: '/trips/'
+      path: '/trips'
+      fullPath: '/trips/'
+      preLoaderRoute: typeof TripsIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/trips/new': {
       id: '/trips/new'
       path: '/trips/new'
@@ -643,6 +663,7 @@ const rootRouteChildren: RootRouteChildren = {
   RisksNewRoute: RisksNewRoute,
   TripsNewRoute: TripsNewRoute,
   PortfolioIndexRoute: PortfolioIndexRoute,
+  TripsIndexRoute: TripsIndexRoute,
   PortfolioProjectIdEditRoute: PortfolioProjectIdEditRoute,
   ResourcesEmployeesEmployeeIdRoute: ResourcesEmployeesEmployeeIdRoute,
   ResourcesEmployeesNewRoute: ResourcesEmployeesNewRoute,

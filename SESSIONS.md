@@ -1,3 +1,13 @@
+## 2026-12-09 — Company-wide Trips register
+- Added Trips directly below Meetings in the sidebar with a dedicated company-wide page; aggregates existing employee trips by project and trip group without duplicating shared journeys or merging different projects.
+- Shared DS02 search and filter drawer support project, country, employee and year; search also matches destination, purpose and traveler names. Shows project links, travelers popup, travel/work dates and summed traveler costs.
+- Verification: 19 tests passed; browser checked sidebar navigation, search and empty search results, country filtering, travelers popup and 390px layout without page overflow. Overtime edit, cancelled deletion and confirmed deletion persisted after reload; no runtime errors and build OK.
+
+## 2026-12-09 — Overtime demo and record actions
+- Added five dated overtime examples to Mei's profile using a one-time upgrade with stable IDs; existing records, edits and later deletions are preserved.
+- Overtime uses the shared DS02 table, icon buttons, tooltips and form controls. Edit reuses the Add dialog and updates the original record; Delete opens the shared danger confirmation with the record date and hours.
+- Overtime remains hours-only without salary or capacity effects; empty preview is preserved.
+
 ## 2026-12-09 — Employee tab order
 - Moved Leaves and Overtime directly after Actions, keeping Trips last; register contents and calculations are unchanged.
 

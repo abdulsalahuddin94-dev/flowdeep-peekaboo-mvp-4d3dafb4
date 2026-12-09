@@ -1,5 +1,6 @@
 import { CapacityPlanDialog } from "@/components/CapacityPlanDialog";
 import { EmployeeAssignmentPeriod } from "@/components/EmployeeAssignmentPeriod";
+import { TableRowActions } from "@/components/TableRowActions";
 import { capacityPlanMonths, projectChargePercent, type CapacityPlan } from "@/lib/capacity-plan";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
@@ -324,10 +325,7 @@ function EmployeeDetails() {
      <div className="flex items-center justify-between gap-3"><h2 className="text-base font-semibold">{tc.overtime}</h2><Button variant="outline" onClick={() => { setOvertimeEdit(null); setOvertimeOpen(true); }}><Plus className="mr-1 h-4 w-4" />{tc.addOvertime}</Button></div>
      {!emptyPreview && overtimeRecords.length ? <DataTable headers={[tc.date, tc.overtimeHours, t.remark, ""]} rows={[...overtimeRecords].sort((a, b) => b.date.localeCompare(a.date)).map((v) => [
       formatDateWithYear(v.date), <span className="num-mono">{v.hours}h</span>, <span className="text-muted-foreground">{v.remark || "—"}</span>,
-      <TooltipProvider delayDuration={100}><div className="flex items-center justify-end gap-2">
-       <Tooltip><TooltipTrigger asChild><Button size="icon" variant="ghost" className="h-9 w-9 rounded-full bg-muted/40" aria-label={tc.editOvertime} onClick={() => { setOvertimeEdit(v); setOvertimeOpen(true); }}><Pencil className="h-4 w-4" /></Button></TooltipTrigger><TooltipContent>{tc.editOvertime}</TooltipContent></Tooltip>
-       <Tooltip><TooltipTrigger asChild><Button size="icon" variant="dangerOutline" className="h-9 w-9 rounded-full" aria-label={tc.deleteOvertimeT} onClick={() => setOvertimeDelete(v)}><Trash2 className="h-4 w-4" /></Button></TooltipTrigger><TooltipContent>{th.del}</TooltipContent></Tooltip>
-      </div></TooltipProvider>,
+      <TableRowActions editLabel={tc.editOvertime} deleteLabel={tc.deleteOvertimeT} onEdit={() => { setOvertimeEdit(v); setOvertimeOpen(true); }} onDelete={() => setOvertimeDelete(v)} />,
      ])} /> : <EmptyState art="calendar" title={tc.overtimeEmpty} description="" />}
     </section>
    </TabsContent>

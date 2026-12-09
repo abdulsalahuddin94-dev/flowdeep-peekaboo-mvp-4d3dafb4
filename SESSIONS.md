@@ -1,3 +1,7 @@
+## 2026-12-09 — Overtime row actions match Organization
+- Replaced bespoke always-visible Edit/Delete buttons with the same TableRowActions used in Organization: circular secondary surfaces, shared action icons, and row-hover/keyboard-focus visibility.
+- Kept the existing edit dialog and Delete confirmation unchanged.
+
 ## 2026-12-09 — Company-wide Trips register
 - Added Trips directly below Meetings in the sidebar with a dedicated company-wide page; aggregates existing employee trips by project and trip group without duplicating shared journeys or merging different projects.
 - Shared DS02 search and filter drawer support project, country, employee and year; search also matches destination, purpose and traveler names. Shows project links, travelers popup, travel/work dates and summed traveler costs.

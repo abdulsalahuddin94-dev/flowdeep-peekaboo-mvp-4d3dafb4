@@ -1,3 +1,8 @@
+## 2026-12-15 — Employee calendar weekends
+- Monthly and yearly employee calendars now mark fixed weekends from the employee's selected Organization work calendar instead of assuming the same weekdays for everyone.
+- Weekend cells use a subdued DS02 surface with a shared Weekend legend; yearly cells also expose a Weekend tooltip. Existing project, leave, meeting, trip and holiday markers and all capacity calculations remain unchanged.
+- Added focused coverage for Sunday–Thursday and Monday–Friday calendars. Verification: 12 focused tests passed; browser confirmed Mei's December Friday/Saturday dates in both views, Sunday as a working day, the yearly tooltip and no runtime errors. Build OK.
+
 ## 2026-12-09 — Employee metrics, calendar capacity and organization trips
 - Mei's demo now has four assigned projects with exactly two In progress; the total uses foreground white and the in-progress count uses the accent. Added through a one-time versioned demo upgrade with stable project membership.
 - Salary chart heading includes the selected month (for example Monthly salary distribution · Dec 2026). Yearly Project charges and Project charges percentage are separate columns; the zero-capacity tooltip remains on the charge amount.

@@ -5,7 +5,7 @@ import { PartyPopper, Umbrella, X } from "@/lib/icons";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 import { cn } from "@/lib/utils";
-import { isCalendarWeekend } from "@/lib/calendar-weekend";
+import { isCalendarWeekend, shouldShowProjectWork } from "@/lib/calendar-weekend";
 
 /** One dated piece of work for the employee: a task inside a project milestone. */
 export type WorkEntry = { project: string; milestone: string; task: string; from: string; until: string };
@@ -93,9 +93,9 @@ function MonthGrid({ today, workingDays, holidays, events, y, month, entries, le
         const date = iso(new Date(y, month, d));
         const holiday = holidays.find((h) => h.date === date);
         const off = leave.find((v) => v.from <= date && date <= (v.until || v.from));
-        const groups = holiday || off ? [] : byProject(entries.filter((e) => e.from <= date && date <= e.until));
-        const isToday = date === today;
         const weekend = isCalendarWeekend(date, workingDays);
+        const groups = holiday || off || !shouldShowProjectWork(date, workingDays) ? [] : byProject(entries.filter((e) => e.from <= date && date <= e.until));
+        const isToday = date === today;
         return <div key={i} data-date={date} data-weekend={weekend ? "true" : undefined} aria-label={weekend ? `${date} — ${l.weekend}` : date} aria-current={isToday ? "date" : undefined} className={cn("min-w-0 min-h-24 space-y-1.5 border-b border-e border-border p-2", weekend && "bg-muted/25", isToday && "bg-muted/30")}>
           <div className="flex h-8 items-center justify-between gap-1"><span className={cn("inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-base font-semibold", weekend && !isToday && "text-muted-foreground/60", isToday && "bg-accent text-accent-foreground")}>{d}</span>{isToday ? <span className="text-xs font-medium text-accent">{l.today}</span> : weekend ? <span className="hidden text-[10px] font-medium text-muted-foreground/70 2xl:inline">{l.weekend}</span> : null}</div>
           <DayItems date={date} d={d} isToday={isToday} holiday={holiday} off={off} events={eventsOn(events, date)} groups={groups} color={color} />

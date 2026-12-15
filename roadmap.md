@@ -120,6 +120,7 @@
 - [x] WBS Request new role: reuse the Team request dialog with Specific task, the opening task and one employee locked; add Pick from the team instead, verify and log.
 - [x] Employee page: rename Projects & allocation tab to Calendar; show meetings, trips and holidays.
 - [x] Employee Calendar: mark weekends from the employee's selected Organization calendar in monthly and yearly views; test, browser-verify and log.
+- [x] Employee Calendar: suppress project-work bars on weekend cells while preserving other calendar markers; test, browser-verify and log.
 - [x] Employee page: read-only Actions tab before Trips.
 - [x] Employees table: row checkboxes + bulk Set Capacity button (disabled until selection).
 - [x] Meeting form: attendees dropdown from Resources employees.

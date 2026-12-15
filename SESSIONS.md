@@ -1,3 +1,7 @@
+## 2026-12-15 — No project work on employee weekends
+- Monthly employee calendars no longer render project-work bars on weekend dates derived from the selected Organization calendar. Working-day project bars are unchanged, and leave, holiday, meeting and trip markers remain available.
+- Verification: 13 focused tests passed. Browser confirmed both demo project bars on a working Tuesday, neither bar on any December Friday/Saturday, a preserved Sunday leave marker and no runtime errors. Build OK.
+
 ## 2026-12-15 — Employee calendar weekends
 - Monthly and yearly employee calendars now mark fixed weekends from the employee's selected Organization work calendar instead of assuming the same weekdays for everyone.
 - Weekend cells use a subdued DS02 surface with a shared Weekend legend; yearly cells also expose a Weekend tooltip. Existing project, leave, meeting, trip and holiday markers and all capacity calculations remain unchanged.

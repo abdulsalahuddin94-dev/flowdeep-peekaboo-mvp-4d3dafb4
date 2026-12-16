@@ -428,6 +428,10 @@
   --accent-foreground:    var(--p-white);
   --accent-dim:           var(--p-indigo-a-12);
   --accent-glow:          var(--p-indigo-a-25);
+  --cost-capital:         var(--p-indigo-600);
+  --cost-capital-surface: var(--p-indigo-a-12);
+  --cost-operating:         var(--p-blue-700);
+  --cost-operating-surface: var(--p-blue-50);
   --breadcrumb-muted:      var(--p-neutral-400);
   --breadcrumb-current:    var(--p-lavender-200);
   --breadcrumb-hover:      var(--p-lavender-500);
@@ -551,6 +555,10 @@
   --accent-foreground:    var(--p-neutral-950);
   --accent-dim:           var(--p-lavender-a-15);
   --accent-glow:          var(--p-lavender-a-30);
+  --cost-capital:         var(--p-lavender-200);
+  --cost-capital-surface: color-mix(in srgb, var(--p-lavender-200) 20%, transparent);
+  --cost-operating:         var(--p-blue-500);
+  --cost-operating-surface: var(--p-blue-900);
   --breadcrumb-muted:      var(--p-neutral-400);
   --breadcrumb-current:    var(--p-lavender-200);
   --breadcrumb-hover:      var(--p-lavender-500);
@@ -680,6 +688,10 @@
   --color-rag-amber: var(--rag-amber);
   --color-rag-red:   var(--rag-red);
   --color-rag-blue:  var(--rag-blue);
+  --color-cost-capital: var(--cost-capital);
+  --color-cost-capital-surface: var(--cost-capital-surface);
+  --color-cost-operating: var(--cost-operating);
+  --color-cost-operating-surface: var(--cost-operating-surface);
   --color-rag-grey:  var(--rag-grey);
   --color-rag-teal:  var(--rag-teal);
   --color-rag-rose:  var(--rag-rose);

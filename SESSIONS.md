@@ -1,3 +1,8 @@
+## 2026-12-16 — Cost classification reference styling
+- Cost Milestone and project Cost Breakdown share compact filled classification labels, with lavender CapEx and blue OpEx as confirmed by the user. Rounded rectangles are an explicit exception to the general pill-badge rule; there is no visible outline.
+- Project category names retain their inline classification labels with clearer spacing and natural CapEx / OpEx casing. Financial values, filters, navigation and actual-spend actions are unchanged.
+- Verification: browser checked both tables' colors and corners, plus actual-spend expansion. No page errors during the checks; build OK.
+
 ## 2026-12-15 — No project work on employee weekends
 - Monthly employee calendars no longer render project-work bars on weekend dates derived from the selected Organization calendar. Working-day project bars are unchanged, and leave, holiday, meeting and trip markers remain available.
 - Verification: 13 focused tests passed. Browser confirmed both demo project bars on a working Tuesday, neither bar on any December Friday/Saturday, a preserved Sunday leave marker and no runtime errors. Build OK.

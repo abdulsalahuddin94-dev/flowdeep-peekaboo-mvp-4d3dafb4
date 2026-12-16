@@ -1,6 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useNavigate } from "@tanstack/react-router";
 import { PageHeader } from "@/components/PageHeader";
+import { CostTypeBadge } from "@/components/CostTypeBadge";
 import { PageToolbar, EmptyRow } from "@/components/ds/PageToolbar";
 import { EmptyRegion } from "@/lib/empty-preview";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
@@ -654,7 +655,7 @@ function FinancialsPage() {
                     <TableCell className="text-sm">{c.item}</TableCell>
                     <TableCell className="text-xs text-muted-foreground">{c.cat}</TableCell>
                     <TableCell>
-                      <span className={`inline-flex h-7 items-center whitespace-nowrap rounded-full border px-3 text-xs font-medium ${c.type === "CapEx" ? "border-accent/60 bg-accent/10 text-accent" : "border-role-director/60 bg-role-director/10 text-role-director"}`}>{c.type}</span>
+                      <CostTypeBadge type={c.type === "CapEx" ? "CapEx" : "OpEx"} />
                     </TableCell>
                     <TableCell className="num-mono font-medium">{money(c.planned)}</TableCell>
                     <TableCell className="num-mono">{money(c.actual)}</TableCell>

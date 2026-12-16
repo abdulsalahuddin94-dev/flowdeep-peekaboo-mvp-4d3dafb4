@@ -98,6 +98,7 @@
 - [x] Employee profile: replace the lavender pill back button with the standard plain back link + breadcrumb used on other record pages; verify and log.
 
 ## Current
+- [x] Match Cost Milestone and project Cost Breakdown classification labels to the supplied references: confirmed lavender CapEx, blue OpEx and rounded rectangles; both tables browser-verified.
 - [x] Stage Gates: require saved changes before Complete stage, remove its icon, circular row actions and Assignee label; 14 tests and browser flow verified.
 - [x] Stage Gates: shared top add/edit composer, immediate draft deletion and counted confirmation on Save; 11 tests and browser flow verified.
 - [x] Stage Gates: replace Next stage with Complete Stage bulk completion, automatic next-stage unlocking, completed-stage read-only mode and delete confirmation; test and browser-verify.

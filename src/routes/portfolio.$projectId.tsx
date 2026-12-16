@@ -2,6 +2,7 @@ import { Cell, Pie, PieChart, Tooltip as RechartsTooltip, ResponsiveContainer } 
 import { createFileRoute, Link, useNavigate, useBlocker } from "@tanstack/react-router";
 import { useState, useMemo, useEffect, useCallback, useRef, Fragment } from "react";
 import { PageHeader } from "@/components/PageHeader";
+import { CostTypeBadge } from "@/components/CostTypeBadge";
 import { PlanChangesTable } from "@/components/PlanChangesTable";
 import { ProjectFormPage } from "@/components/project/ProjectFormPage";
 import { ProjectCashFlowChart } from "@/components/project/ProjectCashFlowChart";
@@ -3825,12 +3826,10 @@ export function CostBreakdownTable({
                 </TableCell>
                 <TableCell className="text-xs text-muted-foreground">{e.desc ?? "—"}</TableCell>
                 <TableCell className="font-medium text-foreground">
-                  <span className="inline-flex items-center gap-1.5">
+                  <span className="inline-flex items-center gap-2.5 whitespace-nowrap">
                     {e.cat ?? e.c}
                     {e.classification && (
-                      <span className={`rounded px-1.5 py-0.5 text-[10px] uppercase leading-none ${e.classification === "capex" ? "bg-accent/15 text-accent" : "bg-secondary/40 text-muted-foreground"}`}>
-                        {e.classification === "capex" ? "Capex" : "Opex"}
-                      </span>
+                      <CostTypeBadge type={e.classification} />
                     )}
                   </span>
                 </TableCell>

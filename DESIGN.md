@@ -569,7 +569,21 @@ All user-visible calendar dates use one English, day-first format:
 **Control metrics & font:** every `Button` is height **36px**, radius **8px**. All button labels — including the Main CTA (`size="sm"` primary in the toolbar) — render at **`text-sm` = 14px**. The `sm` size only narrows horizontal padding (`px-3`); it never reduces the label to `text-xs`. Buttons that genuinely need a smaller label override explicitly with `text-xs`/`text-[11px]`.
 
 ### Badges & Status Pills
-**Pill rule (mandatory):** every badge, tag, chip, and status indicator is a **fully rounded pill** — `rounded-full`, height **28px** (`h-7`), `px-3`, `text-xs font-medium`. Never a rounded rectangle (`rounded-sm` / `rounded-md`). The shared `Badge` component already encodes this, so use it instead of hand-rolled spans.
+**Pill rule (mandatory):** every badge, tag, chip, and status indicator is a **fully rounded pill** — `rounded-full`, height **28px** (`h-7`), `px-3`, `text-xs font-medium`. Never a rounded rectangle (`rounded-sm` / `rounded-md`), except for the cost classification labels defined below. The shared `Badge` component already encodes this, so use it instead of hand-rolled spans.
+
+#### Cost classification labels — CapEx / OpEx
+
+Use the shared `CostTypeBadge` for cost classifications. Cost Milestone and project Cost Breakdown must use identical styling; do not reverse their colors.
+
+| Classification | Dark text | Dark fill | Light text | Light fill |
+|---|---|---|---|---|
+| CapEx | Lavender `#DEC9FF` | Lavender at 20% opacity | Indigo `#434C7D` | `rgba(81,91,146,0.12)` |
+| OpEx | Blue `#17A1FF` | Dark blue `#151E2F` | Blue `#0670B8` | Light blue `#DBEAFF` |
+
+- Semantic tokens: `cost-capital` / `cost-capital-surface` and `cost-operating` / `cost-operating-surface`; components never hardcode the palette values.
+- Compact rounded rectangles: `rounded-lg` (currently 10px), 28px height (`h-7`), horizontal spacing `px-3`, 12px Poppins medium (`text-xs font-medium`), no visible outline.
+- This is the explicit exception to the pill rule; other badges remain fully rounded.
+- Preserve exact casing **CapEx** / **OpEx**. In Cost Breakdown, place the classification beside the category name with `gap-2.5`.
 
 Map to RAG: green=approved/active, amber=pending/risk, red=rejected/critical, blue=new/draft, grey=archived/hold.
 

@@ -1,3 +1,8 @@
+## 2026-12-16 — Save cost classification design-system rules
+- Saved CapEx / OpEx colors, theme-specific fills, semantic tokens, exact casing and compact rounded-rectangle geometry in DESIGN.md and DS02/DESIGN.md.
+- Documented the explicit exception to the general pill rule and the shared CostTypeBadge requirement. Existing table appearance and financial behavior are unchanged.
+- Verification: documented values checked against the shared component and current CSS tokens.
+
 ## 2026-12-16 — Cost classification reference styling
 - Cost Milestone and project Cost Breakdown share compact filled classification labels, with lavender CapEx and blue OpEx as confirmed by the user. Rounded rectangles are an explicit exception to the general pill-badge rule; there is no visible outline.
 - Project category names retain their inline classification labels with clearer spacing and natural CapEx / OpEx casing. Financial values, filters, navigation and actual-spend actions are unchanged.

@@ -172,8 +172,16 @@ Theme controlled via `data-theme` attribute on `<html>`:
 ### DS02.v3.8 (2026-09-22)
 **Shape Rule — Badges are fully rounded pills**
 - Every badge, tag, chip, and status indicator is a fully rounded pill: `rounded-full`, height 28px (`h-7`), `px-3`, `text-xs font-medium`, 1px border.
-- Rounded rectangles (`rounded-sm` / `rounded-md`) are no longer allowed for badges; the rule is encoded in the shared `Badge` component so all future badges inherit it.
+- Rounded rectangles (`rounded-sm` / `rounded-md`) are no longer allowed for badges except the cost classifications below; the rule is encoded in the shared `Badge` component so all other badges inherit it.
 - Aligns all modules with the Organization module status-pill treatment.
+
+**Cost Classification Labels — CapEx / OpEx (saved 2026-12-16)**
+- Reuse `CostTypeBadge` for identical labels in Cost Milestone and project Cost Breakdown. Never swap the classification colors between tables.
+- CapEx: lavender text `#DEC9FF` over a 20%-opacity lavender fill in dark mode; indigo text `#434C7D` over `rgba(81,91,146,0.12)` in light mode.
+- OpEx: blue text `#17A1FF` over dark blue `#151E2F` in dark mode; blue text `#0670B8` over light blue `#DBEAFF` in light mode.
+- Use semantic tokens `cost-capital`, `cost-capital-surface`, `cost-operating`, and `cost-operating-surface`, not hardcoded component colors.
+- Geometry: compact rounded rectangle, `rounded-lg` (currently 10px), `h-7` (28px), `px-3`, `text-xs font-medium` (12px Poppins), no visible outline. This is the explicit exception to the general pill rule.
+- Preserve exact casing CapEx / OpEx; category cells show the label beside the category name with `gap-2.5`.
 
 ### DS02.v3.7 (2026-09-22)
 **Display Rule — Calendar Dates**

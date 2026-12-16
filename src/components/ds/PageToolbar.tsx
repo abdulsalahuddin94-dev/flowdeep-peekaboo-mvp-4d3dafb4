@@ -188,6 +188,7 @@ export function PageToolbar({
         <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
         <Input
           dir="auto"
+          data-search-input="true"
           value={query}
           onChange={(e) => onQueryChange(e.target.value)}
           placeholder={placeholder ?? "Search by …"}
@@ -199,14 +200,14 @@ export function PageToolbar({
       {filterGroups.length > 0 && (
         <Button
           type="button"
-          variant="outline"
+          variant="filter"
           onClick={openDrawer}
-          className="gap-2 rounded-md border-[var(--btn-outline-border)] bg-[var(--btn-secondary-bg)] px-5 text-[var(--btn-secondary-fg)] hover:bg-[var(--btn-outline-bg-hover)] hover:text-[var(--btn-secondary-fg)]"
+          className="gap-2 rounded-md px-5"
         >
-          <Filter className="h-4 w-4 text-[var(--btn-outline-border)]" />
+          <Filter className="h-4 w-4" />
           Filter
           {activeCount > 0 && (
-            <span className="ml-1 flex h-5 min-w-5 items-center justify-center rounded-full bg-[rgba(255,255,255,0.14)] px-1.5 text-[11px] font-medium text-[var(--btn-secondary-fg)]">
+            <span className="ml-1 flex h-5 min-w-5 items-center justify-center rounded-full bg-accent-dim px-1.5 text-[11px] font-medium">
               {activeCount}
             </span>
           )}

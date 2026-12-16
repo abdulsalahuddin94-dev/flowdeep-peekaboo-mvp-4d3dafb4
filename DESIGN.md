@@ -387,7 +387,7 @@ in one right-aligned toolbar row — never split across the page.
 - Search: `Input` with leading `Search` icon (`pl-9`), width `w-72` (full width on mobile).
   Every search input across pages, drawers, and popups uses fill `#292931`, stroke `#46464F`,
   and placeholder text `#767680` through the shared search-field tokens.
-- Filter: `variant="outline"` with accent-lavender border + icon, numeric badge for active filters,
+- Filter: shared `variant="filter"` with fill `#292931`, stroke `#46464F`, and matching lavender `#DEC9FF` text + icon in dark mode, numeric badge for active filters,
   opens a **right side drawer** (`Sheet`, 380px) with drill-down groups, applied-filter chips,
   and Clear / Cancel / Apply.
 - Primary CTA: single primary button (`<Button variant="primary">` with `Plus` icon). `Add X` always uses the primary brand fill.

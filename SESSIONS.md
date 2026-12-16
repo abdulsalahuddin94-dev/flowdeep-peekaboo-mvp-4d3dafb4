@@ -1,3 +1,7 @@
+## 2026-12-16 — Shared search and filter styling
+- Search and filter controls share the dark DS02 fill #292931 and stroke #46464F; Filter text and icon both use #DEC9FF.
+- Added a shared filter button variant for PageToolbar and Portfolio, preserving existing filtering behavior and light-theme contrast. Saved the design-system rule.
+
 ## 2026-12-16 — Save cost classification design-system rules
 - Saved CapEx / OpEx colors, theme-specific fills, semantic tokens, exact casing and compact rounded-rectangle geometry in DESIGN.md and DS02/DESIGN.md.
 - Documented the explicit exception to the general pill rule and the shared CostTypeBadge requirement. Existing table appearance and financial behavior are unchanged.

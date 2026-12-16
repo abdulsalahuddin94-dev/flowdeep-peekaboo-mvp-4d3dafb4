@@ -30,6 +30,12 @@
 
 ## 1. Color System
 
+### Search and Filter Controls
+- Dark mode search and Filter CTA share fill `#292931` and 1px stroke `#46464F`.
+- Filter CTA label and icon both use lavender `#DEC9FF`, including hover. Use the shared Button `filter` variant and `filter-control` semantic tokens.
+- Search uses `search-field` tokens and placeholder `#767680`; preserve visible keyboard focus, 36px height, 8px corners and physical-left placement in RTL.
+- Light mode uses the light search surface/border and indigo filter text for contrast.
+
 ### Status Colors (RAG) — Production Verified
 
 All RAG status colors are consistent across Light & Dark modes for universal legibility:

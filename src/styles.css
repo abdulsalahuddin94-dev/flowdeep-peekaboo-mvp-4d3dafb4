@@ -1320,6 +1320,9 @@
   --search-field-bg:          var(--p-search-fill);
   --search-field-border:      var(--p-search-stroke);
   --search-field-placeholder: var(--p-search-placeholder);
+  --filter-control-bg: var(--search-field-bg);
+  --filter-control-border: var(--search-field-border);
+  --filter-control-fg: var(--p-lavender-200);
 }
 
 /* Light theme field counterparts */
@@ -1346,6 +1349,7 @@
   --search-field-bg:          var(--p-neutral-50);
   --search-field-border:      var(--p-neutral-300);
   --search-field-placeholder: var(--p-neutral-400);
+  --filter-control-fg: var(--p-indigo-600);
 }
 
 /* Unlayered so field states beat Tailwind utilities from earlier code. */

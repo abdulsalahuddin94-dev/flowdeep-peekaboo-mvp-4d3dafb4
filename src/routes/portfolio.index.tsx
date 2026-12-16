@@ -198,9 +198,9 @@ function AllProjectsTab({ restrict, projectList, initialView = "grid" }: { restr
         </div>
         <Button
           type="button"
-          variant="outline"
+          variant="filter"
           onClick={() => setFilterOpen((o) => !o)}
-          className={cn("gap-2 px-4", (panelActiveCount > 0 || filterOpen) && "border-accent text-accent")}
+          className="gap-2 px-4"
           aria-expanded={filterOpen}
         >
           <Filter className="h-4 w-4" />

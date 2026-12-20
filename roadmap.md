@@ -155,4 +155,4 @@
 - [x] Run focused tests and browser flows; update SESSIONS.md and commit.
 - [x] Split project Risks and Issues tabs; rename Collected to Recognized; remove Employees summary cards; new heatmap bands.
 - [x] Request role capacity %, Resources Add allocation flow, employee Projects & allocation monthly table; verified.
-- [ ] Project Schedule fixed header — waiting on the user's answer about what should stay fixed.
+- [x] Project Schedule fixed header — user confirmed keeping the existing header unchanged; no app changes requested.

@@ -1,12 +1,12 @@
-import { EMPLOYMENT_PERCENT, employmentFromFte, requestQuantity, requestAssignees, type ResourceRequest } from "./projects-store";
+import { requestCapacityPercent, requestQuantity, requestAssignees, type ResourceRequest } from "./projects-store";
 import { currentUtilization, type Employee } from "./employees-store";
 
 type Priority = ResourceRequest["priority"];
 const RANK: Record<Priority, number> = { Critical: 4, High: 3, Medium: 2, Low: 1 };
 
-/** Full time = 1 FTE, Part time = 0.5 FTE, matching the request's employment. */
+/** FTE follows the requested capacity share: 100% = 1 FTE, 50% = 0.5 FTE. */
 export function requestFte(r: ResourceRequest): number {
-  return EMPLOYMENT_PERCENT[r.employment ?? employmentFromFte(r.fte)] / 100;
+  return requestCapacityPercent(r) / 100;
 }
 const round = (n: number) => Math.round(n * 10) / 10;
 const deptOf = (role: string, pool: Employee[]) => pool.find((e) => e.role === role)?.dept ?? "—";

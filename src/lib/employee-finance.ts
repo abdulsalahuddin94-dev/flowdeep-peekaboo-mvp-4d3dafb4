@@ -74,3 +74,11 @@ export function averageUtilization(employee: Employee, year: string) {
   if (!measurable.length) return 0;
   return Math.round(measurable.reduce((sum, v) => sum + v.effectiveUtilization, 0) / measurable.length);
 }
+
+/** Projects the employee is allocated to in a "YYYY-MM" month, one row per project with its summed allocation %. */
+export function monthlyProjectAllocations(employee: Employee, month: string) {
+  const byProject = new Map<string, number>();
+  for (const a of employeeMonth(employee, month).allocations) byProject.set(a.project, (byProject.get(a.project) ?? 0) + a.percent);
+  const projects = Array.from(byProject, ([project, percent]) => ({ project, percent }));
+  return { projects, total: projects.reduce((sum, p) => sum + p.percent, 0) };
+}

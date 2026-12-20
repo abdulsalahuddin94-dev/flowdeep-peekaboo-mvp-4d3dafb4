@@ -68,6 +68,9 @@ test("allocation buckets follow the utilization thresholds", () => {
     { percent: 50, noCapacity: false, tone: "under" });
   assert.deepEqual(heatmapCellState(employee({ allocations: allocated(100, "2026-03", "2026-03") }), "2026-03"),
     { percent: 100, noCapacity: false, tone: "full" });
+  assert.equal(heatmapCellState(employee({ allocations: allocated(79, "2026-03", "2026-03") }), "2026-03").tone, "under");
+  assert.equal(heatmapCellState(employee({ allocations: allocated(80, "2026-03", "2026-03") }), "2026-03").tone, "full");
+  assert.equal(heatmapCellState(employee({ allocations: allocated(101, "2026-03", "2026-03") }), "2026-03").tone, "over");
   assert.deepEqual(heatmapCellState(employee({ allocations: allocated(150, "2026-03", "2026-03") }), "2026-03"),
     { percent: 150, noCapacity: false, tone: "over" });
 });

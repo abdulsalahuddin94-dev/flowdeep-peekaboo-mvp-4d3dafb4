@@ -83,9 +83,9 @@ const REVENUE_ITEMS: RevenueItem[] = projects.slice(0, 12).flatMap((p, pi) =>
   }),
 );
 const costStatusOf = (c: CostItem) => (c.actual >= c.planned ? "Paid" : c.actual > 0 ? "Partially paid" : c.due < TODAY ? "Overdue" : "Planned");
-const revStatusOf = (r: RevenueItem) => (r.collected >= r.planned ? "Collected" : r.collected > 0 ? "Partially collected" : r.due < TODAY ? "Overdue" : "Planned");
+const revStatusOf = (r: RevenueItem) => (r.collected >= r.planned ? "Recognized" : r.collected > 0 ? "Partially recognized" : r.due < TODAY ? "Overdue" : "Planned");
 const statusPill = (st: string) =>
-  st === "Paid" || st === "Collected" ? "border-rag-green/60 bg-rag-green/10 text-rag-green"
+  st === "Paid" || st === "Recognized" ? "border-rag-green/60 bg-rag-green/10 text-rag-green"
   : st.startsWith("Partially") ? "border-rag-amber/60 bg-rag-amber/10 text-rag-amber"
   : st === "Overdue" ? "border-rag-red/60 bg-rag-red/10 text-rag-red"
   : "border-border/60 bg-secondary/40 text-muted-foreground";
@@ -678,20 +678,20 @@ function FinancialsPage() {
             filterGroups={[
               { key: "month", label: "Due month", value: revMonth, onChange: setRevMonth, options: [{ value: "all", label: "All months" }, ...monthOptions] },
               { key: "line", label: "Project Type", value: revLine, onChange: setRevLine, options: lineOptions },
-              { key: "status", label: "Collection Status", value: revStatus, onChange: setRevStatus, options: [{ value: "all", label: "All statuses" }, ...["Planned", "Partially collected", "Collected", "Overdue"].map((value) => ({ value, label: value }))] },
+              { key: "status", label: "Recognition Status", value: revStatus, onChange: setRevStatus, options: [{ value: "all", label: "All statuses" }, ...["Planned", "Partially recognized", "Recognized", "Overdue"].map((value) => ({ value, label: value }))] },
             ]}
           />
           <Strip cells={[
             { label: "Planned revenue", value: money(revTot.planned), hint: `${filteredRevenueItems.length} revenue events · ${projCount(filteredRevenueItems)} projects` },
-            { label: "Collected", value: money(revTot.collected), hint: `${revTot.planned ? Math.round((revTot.collected / revTot.planned) * 100) : 0}% of planned`, tint: "text-rag-green" },
-            { label: "To be collected", value: money(revTot.planned - revTot.collected), hint: "Outstanding on these revenue events" },
-            { label: "Overdue", value: money(revTot.overdue), hint: "Past due, not collected", tint: revTot.overdue > 0 ? "text-rag-red" : undefined },
+            { label: "Recognized", value: money(revTot.collected), hint: `${revTot.planned ? Math.round((revTot.collected / revTot.planned) * 100) : 0}% of planned`, tint: "text-rag-green" },
+            { label: "To be recognized", value: money(revTot.planned - revTot.collected), hint: "Outstanding on these revenue events" },
+            { label: "Overdue", value: money(revTot.overdue), hint: "Past due, not recognized", tint: revTot.overdue > 0 ? "text-rag-red" : undefined },
           ]} />
           
           <Table>
             <TableHeader><TableRow className="hover:bg-transparent bg-transparent border-0">
               <TableHead>Project</TableHead><TableHead>Project Type</TableHead><TableHead>Revenue Event</TableHead><TableHead>Due</TableHead>
-              <TableHead>Planned</TableHead><TableHead>Collected</TableHead><TableHead>Outstanding</TableHead><TableHead>% Collected</TableHead><TableHead>Status</TableHead>
+              <TableHead>Planned</TableHead><TableHead>Recognized</TableHead><TableHead>Outstanding</TableHead><TableHead>% Recognized</TableHead><TableHead>Status</TableHead>
             </TableRow></TableHeader>
             <TableBody>
             {filteredRevenueItems.length === 0 && <EmptyRow colSpan={9} />}

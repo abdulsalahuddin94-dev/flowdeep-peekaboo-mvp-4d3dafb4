@@ -14,6 +14,9 @@ export function filterHeatmapMembers<T extends { name: string; role: string; dep
   );
 }
 
+/** Allocation from this percent up to 100% reads as fully used (green); anything lower is under-used (yellow). */
+export const HEATMAP_FULL_FROM = 80;
+
 export type HeatmapTone = "empty" | "under" | "full" | "over";
 
 export type HeatmapCell = { percent: number; noCapacity: boolean; tone: HeatmapTone };
@@ -29,7 +32,7 @@ export function heatmapCellState(employee: Employee, month: string): HeatmapCell
   const noCapacity = value.noCapacityWithHours;
   const tone: HeatmapTone = percent === 0 ? "empty"
     : noCapacity || percent > 100 ? "over"
-    : percent === 100 ? "full"
+    : percent >= HEATMAP_FULL_FROM ? "full"
     : "under";
   return { percent, noCapacity, tone };
 }

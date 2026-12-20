@@ -1,3 +1,13 @@
+## 2026-12-20 — Project tabs, Recognized revenue, Resources allocation updates
+- Project workspace: Risks and Issues are two separate tabs; older combined links still open the right one.
+- Revenue Event and project Revenue Breakdown: "Collected" wording renamed to "Recognized" (labels, statuses, filter).
+- Resources: summary cards removed from the Employees list; heatmap bands are grey not allocated, yellow under 80%, green 80-100%, red over 100%.
+- Request role: Seniority and Employment removed, Capacity (%) added (1-100); requests, Team cards and fulfilment use that percentage. Older requests read as 100% / 50%.
+- Resources: new Add allocation flow (project, employee, period, allocation %) with over-allocation preview; the person joins the project Team.
+- Employee profile: new Projects & allocation tab with one row per month listing projects, allocation % and the month total.
+- Open: Project Schedule fixed header waits on the user's answer about what should stay fixed.
+- Verification: 23 tests (allocation rules, heatmap bands, team, demand) and browser checks of every changed screen.
+
 ## 2026-12-16 — Shared search and filter styling
 - Search and filter controls share the dark DS02 fill #292931 and stroke #46464F; Filter text and icon both use #DEC9FF.
 - Added a shared filter button variant for PageToolbar and Portfolio, preserving existing filtering behavior and light-theme contrast. Saved the design-system rule.

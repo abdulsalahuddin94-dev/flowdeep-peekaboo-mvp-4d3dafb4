@@ -28,7 +28,7 @@
 - Employee detail navigation and panels share one Tabs root so selection and accessibility stay synchronized; keep layout changes independent of employee financial calculations.
 - Employee Salary uses a hydrated current-month default and month stepping tied to the existing employeeMonth calculation; keep its yearly table synchronized to the selected month's year so navigation and overrides agree.
 - Standalone record pages share RecordPageHeader for contextual list back links or project breadcrumbs and shared form CTA labels; retain full-width DS02 form surfaces so field contrast stays consistent without narrow popup-style width caps.
-- Project record breadcrumbs include a section link carrying the project tab and riskTab selection; this returns users to the correct register rather than the project overview.
+- Risks and Issues are separate project tabs; record breadcrumbs link to the matching tab and legacy "Risk & Issues" links resolve through resolveProjectTab.
 - Reuse the action creation form in ActionAddDialog for toolbar and linked-record quick adds; keep Action details standalone to avoid stacked edit/update dialogs.
 
 - Tailwind v4 arbitrary custom properties must be written `w-[var(--x)]` or `w-(--x)`; the legacy `w-[--x]` form compiles to nothing and silently drops the style (this is what made a popover ignore its trigger width).

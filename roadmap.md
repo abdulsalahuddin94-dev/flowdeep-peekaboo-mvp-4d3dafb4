@@ -153,3 +153,6 @@
 - [x] Trips: Project trips / Organization trips views; organization creation has no project or milestone.
 - [x] Assigned tasks: separate Assignment period and Duration, with working hours on Duration hover.
 - [x] Run focused tests and browser flows; update SESSIONS.md and commit.
+- [x] Split project Risks and Issues tabs; rename Collected to Recognized; remove Employees summary cards; new heatmap bands.
+- [x] Request role capacity %, Resources Add allocation flow, employee Projects & allocation monthly table; verified.
+- [ ] Project Schedule fixed header — waiting on the user's answer about what should stay fixed.

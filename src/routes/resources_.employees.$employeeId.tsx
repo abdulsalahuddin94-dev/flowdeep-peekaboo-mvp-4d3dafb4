@@ -9,7 +9,7 @@ import { useEffect, useState, type ReactNode } from "react";
 import { useEmployees, monthRange, type Employee, type EmployeeTrip, type EmployeeLeave, type EmployeeOvertime } from "@/lib/employees-store";
 import { PLAN_CACHE } from "@/lib/plan-cache";
 import { seedMilestones } from "@/lib/plan-seeds";
-import { employeeMonth, averageUtilization, capacityOverrideMonths } from "@/lib/employee-finance";
+import { employeeMonth, averageUtilization, capacityOverrideMonths, monthlyProjectAllocations } from "@/lib/employee-finance";
 import { currentEmployeeMonth, stepEmployeeMonth } from "@/lib/employee-period";
 import { useCalendars, useProjects, useResourceRequests } from "@/lib/projects-store";
 import { Badge } from "@/components/ui/badge";
@@ -60,8 +60,8 @@ const H = {
 };
 const th = H.en;
 const C = {
- en: { inProgress: "In progress", total: "total", availableDays: "Available days", workingDays: "Working days", leaves: "Leaves", overtime: "Overtime", overtimeEmpty: "No overtime records yet", overtimeHours: "Overtime hours", addOvertime: "Add overtime", editOvertime: "Edit overtime", deleteOvertimeT: "Delete this overtime record?", deleteOvertimeD: "This record will be permanently removed. This cannot be undone.", overtimeSaved: "Overtime saved", overtimeRemoved: "Overtime deleted", date: "Date", invalidOvertime: "Enter a date and hours between 0 and 24.", overwriteCapacityT: "Overwrite existing capacity?", overwriteCapacityD: "Some selected months already have a capacity plan. Continuing will overwrite their capacity and working days.", affectedMonths: "Months that will be overwritten", overwrite: "Overwrite" },
- ar: { inProgress: "قيد التنفيذ", total: "إجمالي", availableDays: "الأيام المتاحة", workingDays: "أيام العمل", leaves: "الإجازات", overtime: "العمل الإضافي", overtimeEmpty: "لا توجد سجلات عمل إضافي بعد", overtimeHours: "ساعات العمل الإضافي", addOvertime: "إضافة عمل إضافي", editOvertime: "تعديل العمل الإضافي", deleteOvertimeT: "حذف سجل العمل الإضافي هذا؟", deleteOvertimeD: "سيتم حذف هذا السجل نهائيًا ولا يمكن التراجع عن الحذف.", overtimeSaved: "تم حفظ العمل الإضافي", overtimeRemoved: "تم حذف العمل الإضافي", date: "التاريخ", invalidOvertime: "أدخل تاريخًا وساعات أكثر من صفر وحتى ٢٤.", overwriteCapacityT: "استبدال السعة الحالية؟", overwriteCapacityD: "بعض الشهور المختارة لديها خطة سعة بالفعل. بالمتابعة سيتم استبدال السعة وعدد أيام العمل في هذه الشهور.", affectedMonths: "الشهور التي سيتم استبدالها", overwrite: "استبدال" },
+ en: { projectsAllocation: "Projects & allocation", allocationPercent: "Allocation %", totalAllocation: "Total allocation", noAllocT: "No project allocations yet", noAllocD: "Projects this employee is allocated to will appear here month by month.", inProgress: "In progress", total: "total", availableDays: "Available days", workingDays: "Working days", leaves: "Leaves", overtime: "Overtime", overtimeEmpty: "No overtime records yet", overtimeHours: "Overtime hours", addOvertime: "Add overtime", editOvertime: "Edit overtime", deleteOvertimeT: "Delete this overtime record?", deleteOvertimeD: "This record will be permanently removed. This cannot be undone.", overtimeSaved: "Overtime saved", overtimeRemoved: "Overtime deleted", date: "Date", invalidOvertime: "Enter a date and hours between 0 and 24.", overwriteCapacityT: "Overwrite existing capacity?", overwriteCapacityD: "Some selected months already have a capacity plan. Continuing will overwrite their capacity and working days.", affectedMonths: "Months that will be overwritten", overwrite: "Overwrite" },
+ ar: { projectsAllocation: "المشاريع والتخصيص", allocationPercent: "نسبة التخصيص", totalAllocation: "إجمالي التخصيص", noAllocT: "لا توجد تخصيصات مشاريع بعد", noAllocD: "ستظهر هنا المشاريع المخصص لها هذا الموظف شهرًا بشهر.", inProgress: "قيد التنفيذ", total: "إجمالي", availableDays: "الأيام المتاحة", workingDays: "أيام العمل", leaves: "الإجازات", overtime: "العمل الإضافي", overtimeEmpty: "لا توجد سجلات عمل إضافي بعد", overtimeHours: "ساعات العمل الإضافي", addOvertime: "إضافة عمل إضافي", editOvertime: "تعديل العمل الإضافي", deleteOvertimeT: "حذف سجل العمل الإضافي هذا؟", deleteOvertimeD: "سيتم حذف هذا السجل نهائيًا ولا يمكن التراجع عن الحذف.", overtimeSaved: "تم حفظ العمل الإضافي", overtimeRemoved: "تم حذف العمل الإضافي", date: "التاريخ", invalidOvertime: "أدخل تاريخًا وساعات أكثر من صفر وحتى ٢٤.", overwriteCapacityT: "استبدال السعة الحالية؟", overwriteCapacityD: "بعض الشهور المختارة لديها خطة سعة بالفعل. بالمتابعة سيتم استبدال السعة وعدد أيام العمل في هذه الشهور.", affectedMonths: "الشهور التي سيتم استبدالها", overwrite: "استبدال" },
 };
 const tc = C.en;
 // Labels for the single period slot that sits under the tab line on every tab that carries one.
@@ -122,7 +122,7 @@ function EmployeeDetails() {
  const months = Array.from({ length: 12 }, (_, i) => `${year}-${String(i + 1).padStart(2, "0")}`);
  const years = Array.from(new Set(["2025", "2026", "2027", year, employee.joinedOn.slice(0, 4), ...Object.keys(employee.monthly).map((m) => m.slice(0, 4)), ...(employee.overtime ?? []).map((v) => v.date.slice(0, 4)), ...employee.leave.map((v) => v.from.slice(0, 4)), ...employee.allocations.flatMap((a) => [a.from.slice(0, 4), a.until.slice(0, 4)]).filter(Boolean)])).sort();
  // One period control, pinned to the same slot under the tab line: a month stepper on the work calendar, a year stepper on the dated registers.
- const showPeriod = tab === "leave" || tab === "overtime" || tab === "allocation" || tab === "salary" || tab === "capacity" || tab === "trips";
+ const showPeriod = tab === "projects" || tab === "leave" || tab === "overtime" || tab === "allocation" || tab === "salary" || tab === "capacity" || tab === "trips";
  const yi = years.indexOf(year);
  const isCalMonth = tab === "allocation" && calView === "monthly";
  const periodLabel = tab === "salary" ? monthLabel(selectedMonth) : isCalMonth ? new Date(Number(year), calMonth, 1).toLocaleDateString("en-US", { month: "long", year: "numeric" }) : year;
@@ -233,7 +233,7 @@ function EmployeeDetails() {
   </div>
   <Tabs value={tab} onValueChange={setTab} className="min-w-0 space-y-7">
    <div className="flex min-w-0 items-end justify-between gap-4 border-b border-border">
-    <TabsList className="h-auto min-w-0 flex-wrap gap-x-6 gap-y-1 overflow-visible border-b-0">{([["overview", t.overview], ["salary", t.salaryTab], ["capacity", t.capacityTab], ["allocation", t.allocation], ["leave", tc.leaves], ["overtime", tc.overtime], ["tasks", t.tasks], ["actions", t.actionsTab], ["trips", t.tripsTab]] as const).map(([value, label]) => value === "allocation" ? (
+    <TabsList className="h-auto min-w-0 flex-wrap gap-x-6 gap-y-1 overflow-visible border-b-0">{([["overview", t.overview], ["salary", t.salaryTab], ["capacity", t.capacityTab], ["projects", tc.projectsAllocation], ["allocation", t.allocation], ["leave", tc.leaves], ["overtime", tc.overtime], ["tasks", t.tasks], ["actions", t.actionsTab], ["trips", t.tripsTab]] as const).map(([value, label]) => value === "allocation" ? (
      <DropdownMenu key={value}>
       <DropdownMenuTrigger asChild>
        <span className="group inline-flex"><TabsTrigger value={value} onMouseDown={(e) => e.preventDefault()} onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") e.preventDefault(); }} className="shrink-0 gap-1.5 px-0">{label}<ChevronDown className="h-4 w-4 transition-transform group-data-[state=open]:rotate-180" aria-hidden /></TabsTrigger></span>
@@ -258,6 +258,17 @@ function EmployeeDetails() {
     <TabsContent value="allocation" className="mt-0">
      <EmptyRegion id="employee-allocation">{hasAllocation ? <EmployeeWorkCalendar workingDays={workCalendar?.workingDays} holidays={workCalendar?.holidays} events={calendarEvents} entries={workEntries} leave={calendarLeave} allocations={employee.allocations} year={year} view={calView} month={calMonth} monthStats={(m) => employeeMonth(employee, m)} /> : <EmptyState art="calendar" title={te.allocationT} description={te.allocationD} />}</EmptyRegion>
     </TabsContent>
+   <TabsContent value="projects" className="mt-0">
+    <EmptyRegion id="employee-projects">{months.some((m) => monthlyProjectAllocations(employee, m).total > 0) ? <DataTable
+     headers={[t.month, t.project, tc.allocationPercent, tc.totalAllocation]}
+     rows={months.map((m) => { const row = monthlyProjectAllocations(employee, m); return [
+      monthLabel(m),
+      row.projects.length ? <div className="space-y-1.5">{row.projects.map((a) => <div key={a.project}>{projectLink(a.project)}</div>)}</div> : <span className="text-muted-foreground">—</span>,
+      row.projects.length ? <div className="space-y-1.5">{row.projects.map((a) => <div key={a.project} className="num-mono">{a.percent}%</div>)}</div> : <span className="text-muted-foreground">—</span>,
+      <span className={`num-mono font-medium ${row.total > 100 ? "text-rag-red" : "text-foreground"}`}>{row.total}%</span>,
+     ]; })}
+    /> : <EmptyState art="charts" title={tc.noAllocT} description={tc.noAllocD} />}</EmptyRegion>
+   </TabsContent>
    <TabsContent value="tasks" className="mt-0 space-y-5">
     <PageToolbar query={taskQuery} onQueryChange={setTaskQuery} placeholder={t.searchTasks} filterGroups={[{ key: "project", label: t.project, value: taskProject, onChange: setTaskProject, options: [{ value: t.allProjects, label: t.allProjects }, ...taskProjects.map((p) => ({ value: p, label: p }))] }]} />
     <EmptyRegion id="employee-tasks">{visibleTasks.length

@@ -1945,7 +1945,7 @@ export function ProjectSchedule({
         onClose={() => setRolesFor(null)}
         teamMembers={teamMembers}
         onPickMember={(m) => { if (rolesFor) patch(rolesFor, { assignee: m.name, roles: [{ role: m.role, skill: "Mid", fte: m.employment === "Full time" ? 1 : 0.5 }] }); }}
-        onRequestRole={(value) => { if (rolesFor) { patch(rolesFor, { roles: [{ role: value.role, skill: value.skill, fte: value.employment === "Full time" ? 1 : 0.5 }] }); onRequestSkill?.(rolesFor, value); } }}
+        onRequestRole={(value) => { if (rolesFor) { patch(rolesFor, { roles: [{ role: value.role, skill: value.skill, fte: value.capacity / 100 }] }); onRequestSkill?.(rolesFor, value); } }}
       />
     </div>
   );

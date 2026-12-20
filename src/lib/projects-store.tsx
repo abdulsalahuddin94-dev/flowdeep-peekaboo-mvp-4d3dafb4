@@ -309,6 +309,10 @@ export type RfpEntry = {
 export type Employment = "Full time" | "Part time";
 export const EMPLOYMENT_PERCENT: Record<Employment, number> = { "Full time": 100, "Part time": 50 };
 export function employmentFromFte(fte: number): Employment { return fte >= 1 ? "Full time" : "Part time"; }
+/** Share of the employee's capacity a request asks for. Older requests only carry Full time (100%) / Part time (50%). */
+export function requestCapacityPercent(r: Pick<ResourceRequest, "capacityPercent" | "employment" | "fte">): number {
+  return r.capacityPercent ?? EMPLOYMENT_PERCENT[r.employment ?? employmentFromFte(r.fte)];
+}
 
 /** Headcount a request asks for (defaults to 1). */
 export function requestQuantity(r: Pick<ResourceRequest, "quantity">): number { return Math.max(1, r.quantity ?? 1); }
@@ -337,8 +341,10 @@ export type ResourceRequest = {
   scope?: "team" | "task";
   /** What the request was raised for. Absent on older requests: derived from scope/task. */
   coverage?: "project" | "task" | "period";
-  /** Full time = 100% of capacity, Part time = 50%. */
+  /** Legacy Full time = 100% / Part time = 50%; newer requests carry capacityPercent instead. */
   employment?: Employment;
+  /** Requested share of the employee's capacity, 1-100. */
+  capacityPercent?: number;
   /** How many employees this role request asks for (default 1). */
   quantity?: number;
   /** People assigned so far; request is Fulfilled once this reaches quantity. */

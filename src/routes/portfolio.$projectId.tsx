@@ -103,9 +103,11 @@ export const Route = createFileRoute("/portfolio/$projectId")({
 });
 
 const TABS = [
-  "Overview", "Project Schedule", "Cost Breakdown", "Revenue Breakdown", "Team", "Risk & Issues", "Action Tracker", "Meetings", "Trips", "Recent Activity", "Status Reports",
+  "Overview", "Project Schedule", "Cost Breakdown", "Revenue Breakdown", "Team", "Risks", "Issues", "Action Tracker", "Meetings", "Trips", "Recent Activity", "Status Reports",
 ];
 /** Tabs covered by the baseline — the only ones shown while in Change Plan. */
+/** Older links still carry the combined "Risk & Issues" tab plus a riskTab selection. */
+const resolveProjectTab = (tab?: string, riskTab?: string) => (tab === "Risk & Issues" ? (riskTab === "issues" ? "Issues" : "Risks") : tab);
 const FOCUS_TABS = ["Basic info", "Project Schedule", "Cost Breakdown", "Revenue Breakdown"];
 const T = {
   en: {
@@ -250,10 +252,12 @@ function ProjectDetail() {
     if (project.ragNote === "New") updateProject(project.id, { ragNote: undefined });
   }
   const { tab: initialTab, actionRef, riskTab, stageGates } = Route.useSearch();
-  const [activeTab, setActiveTab] = useState<string>(() => (initialTab && TABS.includes(initialTab) ? initialTab : TABS[0]));
+  const requestedTab = resolveProjectTab(initialTab, riskTab);
+  const [activeTab, setActiveTab] = useState<string>(() => (requestedTab && TABS.includes(requestedTab) ? requestedTab : TABS[0]));
+  const [issueRiskFilter, setIssueRiskFilter] = useState<string[]>([]);
   useEffect(() => {
-    if (initialTab && TABS.includes(initialTab)) setActiveTab(initialTab);
-  }, [initialTab, actionRef]);
+    if (requestedTab && TABS.includes(requestedTab)) setActiveTab(requestedTab);
+  }, [requestedTab, actionRef]);
   const [overviewRiskId, setOverviewRiskId] = useState<string | null>(null);
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const cached = PLAN_CACHE.get(loaderProject.id) as any;
@@ -1214,7 +1218,7 @@ function ProjectDetail() {
             onCompleteStage={openStageGates}
             onRiskSelect={(riskId) => {
               setOverviewRiskId(riskId);
-              setActiveTab("Risk & Issues");
+              setActiveTab("Risks");
             }}
           />
         </TabsContent>
@@ -1308,8 +1312,9 @@ function ProjectDetail() {
                 scope: "task",
                 role: role.role,
                 skill: role.skill,
-                fte: role.employment === "Full time" ? 1 : 0.5,
+                fte: role.capacity / 100,
                 employment: role.employment,
+                capacityPercent: role.capacity,
                 coverage: "task",
                 quantity: role.quantity,
                 from: (taskItem?.startDate ?? new Date().toISOString()).slice(0, 7),
@@ -1328,7 +1333,7 @@ function ProjectDetail() {
                 ),
               );
               toast.success("Skill request sent to Resources", {
-                description: `${role.skill} ${role.role} · ${role.employment}`,
+                description: `${role.role} · ${role.capacity}%`,
                 action: {
                   label: "Undo",
                   onClick: () => {
@@ -1486,12 +1491,21 @@ function ProjectDetail() {
         )}
 
 
-        <TabsContent value="Risk & Issues" className="mt-5">
-          <ProjectRiskIssuesTab
-            projectName={project.name}
-            initialView={riskTab}
+        <TabsContent value="Risks" className="mt-5">
+          <RiskRegisterTab
+            project={project.name}
             milestoneOptions={milestones.filter((m) => m.kind === "Milestone").map((m) => m.name)}
-            initialRiskId={overviewRiskId}
+            initialViewId={overviewRiskId}
+            onViewLinkedIssues={(riskId) => { setIssueRiskFilter([riskId]); setActiveTab("Issues"); }}
+          />
+        </TabsContent>
+
+        <TabsContent value="Issues" className="mt-5">
+          <IssuesLogTab
+            project={project.name}
+            milestoneOptions={milestones.filter((m) => m.kind === "Milestone").map((m) => m.name)}
+            riskFilter={issueRiskFilter}
+            onRiskFilterChange={setIssueRiskFilter}
           />
         </TabsContent>
 
@@ -3434,7 +3448,7 @@ function FinancialsTab({
                     : undefined,
               },
               { l: "Received", v: money(revTotals.actual) },
-              { l: "Collected", v: `${revTotals.util}%`, c: revTotals.util >= 100 ? "text-rag-green" : "text-rag-amber" },
+              { l: "Recognized", v: `${revTotals.util}%`, c: revTotals.util >= 100 ? "text-rag-green" : "text-rag-amber" },
             ].map((k) => (
               <div key={k.l} className="glass-card p-4">
                 <div className="label-eyebrow">{k.l}</div>
@@ -3551,7 +3565,7 @@ export function RevenuePlanTable({
           <TableHead>Revenue event</TableHead>
           <TableHead className="text-right">Planned ($)</TableHead>
           <TableHead className="text-right">Actual ($)</TableHead>
-          <TableHead className="text-right">Collected</TableHead>
+          <TableHead className="text-right">Recognized</TableHead>
           <TableHead>Linked to</TableHead>
           <TableHead>Expected date</TableHead>
           <TableHead className="w-40 text-center">Status</TableHead>
@@ -7750,44 +7764,6 @@ function TeamAllocationTab({
   );
 }
 
-// ── Risk & Issues tab ─────────────────────────────────────────────────────────
-
-function ProjectRiskIssuesTab({ projectName, milestoneOptions, initialRiskId, initialView }: { projectName: string; milestoneOptions: string[]; initialRiskId?: string | null; initialView?: string }) {
-  const [view, setView] = useState<"register" | "issues">(initialView === "issues" ? "issues" : "register");
-  useEffect(() => { setView(initialView === "issues" ? "issues" : "register"); }, [initialView]);
-  const [issueRiskFilter, setIssueRiskFilter] = useState<string[]>([]);
-
-  return (
-    <div className="space-y-4">
-      <Tabs value={view} onValueChange={(v) => setView(v as typeof view)}>
-        <TabsList className="grid h-11 w-full grid-cols-2 gap-0 rounded-lg border border-border bg-[var(--field-bg-filled)] p-1">
-          <TabsTrigger value="register" className="h-9 gap-2 rounded-md border border-transparent bg-transparent px-4 text-xs text-muted-foreground data-[state=active]:border-accent/50 data-[state=active]:bg-accent/10 data-[state=active]:text-accent">
-            <ClipboardCheck size={15} />Risk Register
-          </TabsTrigger>
-          <TabsTrigger value="issues" className="h-9 gap-2 rounded-md border border-transparent bg-transparent px-4 text-xs text-muted-foreground data-[state=active]:border-accent/50 data-[state=active]:bg-accent/10 data-[state=active]:text-accent">
-            <AlertTriangle size={15} />Issues Log
-          </TabsTrigger>
-        </TabsList>
-        <TabsContent value="register" className="mt-5">
-          <RiskRegisterTab
-            project={projectName}
-            milestoneOptions={milestoneOptions}
-            initialViewId={initialRiskId}
-            onViewLinkedIssues={(riskId) => { setIssueRiskFilter([riskId]); setView("issues"); }}
-          />
-        </TabsContent>
-        <TabsContent value="issues" className="mt-5">
-          <IssuesLogTab
-            project={projectName}
-            milestoneOptions={milestoneOptions}
-            riskFilter={issueRiskFilter}
-            onRiskFilterChange={setIssueRiskFilter}
-          />
-        </TabsContent>
-      </Tabs>
-    </div>
-  );
-}
 
 // ── Financial Link dialog (opened from the WBS "Financial Link" cell) ─────────
 function ScheduleFinancialLinkDialog({

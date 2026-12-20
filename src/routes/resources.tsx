@@ -1,4 +1,6 @@
 import { CapacityPlanDialog } from "@/components/CapacityPlanDialog";
+import { AddAllocationDialog } from "@/components/AddAllocationDialog";
+import { applyDirectAllocation, allocationImpact, type DirectAllocationInput } from "@/lib/direct-allocation";
 import { capacityPlanMonths, type CapacityPlan } from "@/lib/capacity-plan";
 import { useEmployeeLifecycle, guardDeletedEmployee } from "@/components/EmployeeLifecycle";
 import { isEmployeeAvailable } from "@/lib/employee-links";
@@ -39,14 +41,14 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Textarea } from "@/components/ui/textarea";
 import { MultiSelectField } from "@/components/ui/multi-select-field";
 import { projects, departments } from "@/lib/mock-data";
-import { useCalendars, useResourceRequests, useJobRoles, EMPLOYMENT_PERCENT, employmentFromFte, requestQuantity, requestAssignees, requestCoverage } from "@/lib/projects-store";
+import { useCalendars, useResourceRequests, useJobRoles, requestCapacityPercent, requestQuantity, requestAssignees, requestCoverage } from "@/lib/projects-store";
 import type { ResourceRequest } from "@/lib/projects-store";
 import { Upload, Plus, CheckCircle2, XCircle, Clock, AlertTriangle, UserCheck, ChevronLeft, ChevronRight } from "@/lib/icons";
 import { toast } from "@/lib/toast";
 import { formatDateWithYear } from "@/lib/date-format";
 import { useEmployees, type Employee, SENIORITY_LEVELS, currentUtilization, periodUtilization, monthRange, employeeShortTitle } from "@/lib/employees-store";
 import { averageUtilization } from "@/lib/employee-finance";
-import { filterHeatmapMembers, heatmapCellState, HEATMAP_PAGE_SIZE } from "@/lib/resource-heatmap";
+import { filterHeatmapMembers, heatmapCellState, HEATMAP_FULL_FROM, HEATMAP_PAGE_SIZE } from "@/lib/resource-heatmap";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 
 /** Yearly average utilization (hours vs available capacity) — same formula as the employee profile KPI. */
@@ -97,7 +99,8 @@ function ResourcesPage() {
   const { tab = "requests" } = Route.useSearch();
   const navigate = useNavigate({ from: Route.fullPath });
   const { employees: pool, setEmployees: setPool } = useEmployees();
-  const { resourceRequests: requests, updateResourceRequest } = useResourceRequests();
+  const { resourceRequests: requests, addResourceRequest, updateResourceRequest } = useResourceRequests();
+  const [allocationOpen, setAllocationOpen] = useState(false);
 
   const pendingCount = requests.filter((r) => r.status === "Pending").length;
   const avgUtilization = pool.length ? Math.round(pool.reduce((sum, r) => sum + Math.min(yearlyUtilization(r), 100), 0) / pool.length) : 0;
@@ -106,11 +109,29 @@ function ResourcesPage() {
   const capacityGap = manpower.reduce((sum, row) => sum + Math.max(0, row.demand - row.supply), 0);
 
 
-  /** Allocation is fixed by the request's employment (Full time 100% / Part time 50%) over the task/team period. */
+  /** Direct allocation: Resources places the employee itself, recorded as an already-fulfilled request so the project Team shows them. */
+  function addAllocation(input: DirectAllocationInput) {
+    const person = pool.find((p) => p.id === input.employeeId);
+    if (!person) return;
+    const { before, after } = allocationImpact(person, input.from, input.until, input.percent);
+    const id = addResourceRequest({
+      project: input.project, scope: "team", coverage: "period", role: person.role, skill: "Mid",
+      fte: input.percent / 100, capacityPercent: input.percent, from: input.from, until: input.until,
+      periodStart: input.from, periodEnd: input.until, priority: "Medium", submittedBy: "Resources", notes: "",
+    });
+    updateResourceRequest(id, {
+      status: "Fulfilled", assignedTo: person.name, assignees: [person.name], allocation: input.percent,
+      utilBefore: before, utilAfter: after, utilByPerson: { [person.name]: { before, after } }, decidedOn: new Date().toISOString().slice(0, 10),
+    });
+    setPool((prev) => prev.map((p) => (p.id === person.id ? applyDirectAllocation(p, input, id) : p)));
+    toast.success(`${person.name} allocated to ${input.project}`, { description: `${input.percent}% · ${formatDateWithYear(input.from)} → ${formatDateWithYear(input.until)}` });
+  }
+
+  /** Allocation is the request's capacity percentage over the task/team period. */
   function fulfillRequest(id: string, names: string[]) {
     const req = requests.find((r) => r.id === id);
     if (!req || names.length === 0) return;
-    const alloc = EMPLOYMENT_PERCENT[req.employment ?? employmentFromFte(req.fte)];
+    const alloc = requestCapacityPercent(req);
     const utilByPerson = { ...(req.utilByPerson ?? {}) };
     for (const n of names) {
       const person = pool.find((p) => p.name === n);
@@ -158,16 +179,20 @@ function ResourcesPage() {
               <Button variant="outline" size="sm"><Upload className="mr-1 h-4 w-4" />Import Excel</Button>
               <Button size="sm" variant="primary" onClick={() => navigate({ to: "/resources/employees/new" })}><Plus className="mr-1 h-4 w-4" />Add Employee</Button>
             </>
+          ) : tab === "requests" || tab === "heatmap" ? (
+            <Button size="sm" variant="primary" onClick={() => setAllocationOpen(true)}><Plus className="mr-1 h-4 w-4" />Add allocation</Button>
           ) : undefined
         }
       />
 
-      <div className="mb-6 grid grid-cols-2 gap-3 lg:grid-cols-4">
+      <AddAllocationDialog open={allocationOpen} onOpenChange={setAllocationOpen} pool={pool} onAdd={addAllocation} />
+
+      {tab !== "people" && <div className="mb-6 grid grid-cols-2 gap-3 lg:grid-cols-4">
         <KpiCard label="Employees" value={pool.length} className="p-4" />
         <KpiCard label="Avg utilization" value={`${avgUtilization}%`} accent={avgUtilization > 80 ? "amber" : "teal"} className="p-4" />
         <KpiCard label="Open requests" value={pendingCount} accent={pendingCount ? "amber" : undefined} className="p-4" />
         <KpiCard label="Capacity gap" value={`-${capacityGap}`} accent={capacityGap ? "red" : "green"} className="p-4" />
-      </div>
+      </div>}
 
       <Tabs value={tab} onValueChange={(value) => navigate({ search: { tab: value } })}>
         <TabsContent value="requests" className="mt-0">
@@ -241,8 +266,8 @@ function RequestsTable({ requests, pool, onFulfill, onDecline }: {
       ]} />
         <StyledTable wrapperClassName="">
           <StyledTableHeader><StyledTableHeaderRow>
-            <StyledTableHead>Role / Skill</StyledTableHead><StyledTableHead>Task</StyledTableHead><StyledTableHead>Project</StyledTableHead>
-            <StyledTableHead>Request for</StyledTableHead><StyledTableHead>Employment</StyledTableHead><StyledTableHead>Period</StyledTableHead>
+            <StyledTableHead>Role</StyledTableHead><StyledTableHead>Task</StyledTableHead><StyledTableHead>Project</StyledTableHead>
+            <StyledTableHead>Request for</StyledTableHead><StyledTableHead>Capacity</StyledTableHead><StyledTableHead>Period</StyledTableHead>
             <StyledTableHead>Priority</StyledTableHead><StyledTableHead>Submitted On</StyledTableHead>
             <StyledTableHead className="w-44 text-center">Status</StyledTableHead>
           </StyledTableHeaderRow></StyledTableHeader>
@@ -253,11 +278,11 @@ function RequestsTable({ requests, pool, onFulfill, onDecline }: {
                   className="group cursor-pointer"
                   onClick={() => setOpenId(req.id)}
                 >
-                  <StyledTableCell><div className="font-medium text-foreground">{req.role}</div><div className="text-xs text-muted-foreground">{requestQuantity(req) > 1 ? <span className="num-mono">{requestQuantity(req)}x </span> : null}{req.skill}</div></StyledTableCell>
+                  <StyledTableCell><div className="font-medium text-foreground">{req.role}</div>{requestQuantity(req) > 1 ? <div className="text-xs text-muted-foreground"><span className="num-mono">{requestQuantity(req)}</span> employees</div> : null}</StyledTableCell>
                   <StyledTableCell>{req.task ?? <span className="text-muted-foreground">—</span>}</StyledTableCell>
                   <StyledTableCell>{req.project}</StyledTableCell>
                   <StyledTableCell>{COVERAGE_LABEL[requestCoverage(req)]}</StyledTableCell>
-                  <StyledTableCell>{req.employment ?? employmentFromFte(req.fte)}</StyledTableCell>
+                  <StyledTableCell className="num-mono">{requestCapacityPercent(req)}%</StyledTableCell>
                   <StyledTableCell><RequestPeriod from={req.periodStart ?? req.from} until={req.periodEnd ?? req.until} durationHours={req.durationHours} /></StyledTableCell>
                   <StyledTableCell><Badge variant="outline" className={PRIORITY_STYLE[req.priority]}>{req.priority}</Badge></StyledTableCell>
                   <StyledTableCell><div>{req.submittedBy}</div><div className="text-xs text-muted-foreground">{/^\d{4}-\d{2}-\d{2}$/.test(req.date) ? formatDateWithYear(req.date) : req.date}</div></StyledTableCell>
@@ -310,7 +335,7 @@ function AssignedSection({ req }: { req: ResourceRequest }) {
   const [active, setActive] = useState(names[0]);
   const tone = (v: number) => v > 100 ? "text-rag-red" : v > 80 ? "text-rag-amber" : "text-rag-green";
   const bar = (v: number) => v > 100 ? "bg-rag-red" : v > 80 ? "bg-rag-amber" : "bg-rag-green";
-  const share = (req.employment ?? employmentFromFte(req.fte)) === "Part time" ? 50 : 100;
+  const share = requestCapacityPercent(req);
   const utilOf = (n: string) => req.utilByPerson?.[n] ?? (n === req.assignedTo && req.utilAfter != null ? { before: req.utilBefore ?? 0, after: req.utilAfter } : undefined);
   const cur = names.includes(active) ? active : names[0];
   const u = cur ? utilOf(cur) : undefined;
@@ -380,7 +405,7 @@ function RequestSheet({ req, onClose }: { req: ResourceRequest | null; onClose: 
                 <Badge variant="outline" className={statusTone(req.status)}>{req.status}</Badge>
                 <Badge variant="outline" className={PRIORITY_STYLE[req.priority]}>{req.priority}</Badge>
               </div>
-              <SheetTitle className="mt-2 text-lg">{req.role} <span className="text-sm font-normal text-muted-foreground">({req.skill})</span></SheetTitle>
+              <SheetTitle className="mt-2 text-lg">{req.role}</SheetTitle>
               <SheetDescription className="sr-only">Resource request details and decision outcome.</SheetDescription>
             </SheetHeader>
 
@@ -389,7 +414,7 @@ function RequestSheet({ req, onClose }: { req: ResourceRequest | null; onClose: 
                 <h4 className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">Request</h4>
                 <DrawerRow label="Project" value={req.project} />
                 <DrawerRow label="Task" value={req.task ?? "—"} />
-                <DrawerRow label="Employment" value={req.employment ?? employmentFromFte(req.fte)} />
+                <DrawerRow label="Capacity" value={`${requestCapacityPercent(req)}%`} valueClass="num-mono" />
                 {requestQuantity(req) > 1 && <DrawerRow label="Employees needed" value={`${requestAssignees(req).length} / ${requestQuantity(req)} filled`} valueClass="num-mono" />}
                 <DrawerRow label="Period" value={<RequestPeriod from={req.periodStart ?? req.from} until={req.periodEnd ?? req.until} durationHours={req.durationHours} inline />} valueClass="num-mono" />
                 <DrawerRow label="Submitted On" value={req.submittedBy} />
@@ -625,8 +650,7 @@ function FulfillDialog({
   const [open, setOpen] = useState(false);
   const [names, setNames] = useState<string[]>([]);
   const [personError, setPersonError] = useState("");
-  const employment = req.employment ?? employmentFromFte(req.fte);
-  const alloc = EMPLOYMENT_PERCENT[employment];
+  const alloc = requestCapacityPercent(req);
   const periodOf = (r: PoolResource) => periodUtilization(r.allocations, req.from, req.until).peak;
   const tone = (v: number) => v > 100 ? "text-rag-red" : v > 80 ? "text-rag-amber" : "text-rag-green";
   const remaining = Math.max(1, requestQuantity(req) - requestAssignees(req).length);
@@ -659,7 +683,7 @@ function FulfillDialog({
         </DialogHeader>
 
         <div className="rounded-md border border-border bg-secondary/30 p-3 text-sm">
-          <div className="font-medium text-foreground">{req.role} <span className="text-muted-foreground text-xs">({req.skill})</span></div>
+          <div className="font-medium text-foreground">{req.role}</div>
           <div className="mt-0.5 text-xs text-muted-foreground">
             {req.project} · {COVERAGE_LABEL[requestCoverage(req)]} · <RequestPeriod from={req.periodStart ?? req.from} until={req.periodEnd ?? req.until} durationHours={req.durationHours} inline />
           </div>
@@ -708,7 +732,7 @@ function FulfillDialog({
           )}
           <div className="flex items-center justify-between rounded-md border border-border bg-background/30 px-3 py-2 text-sm">
             <span className="text-muted-foreground">Allocation on this project</span>
-            <span className="font-medium text-foreground">{employment} · <span className="num-mono">{alloc}%</span></span>
+            <span className="num-mono font-medium text-foreground">{alloc}%</span>
           </div>
           {focused && (() => { const before = periodOf(focused); const projected = before + alloc; return (
             <div className="rounded-md border border-border bg-background/30 p-3 text-xs space-y-2">
@@ -816,9 +840,9 @@ function Heatmap({ pool }: { pool: PoolResource[] }) {
         <PeriodStepper label={String(year)} onPrev={() => setYear((value) => value - 1)} onNext={() => setYear((value) => value + 1)} prevDisabled={year <= 2025} nextDisabled={year >= 2027} prevLabel={t.previous} nextLabel={t.next} />
       </div>
       <div className="mb-3 flex flex-wrap gap-4 text-xs text-muted-foreground">
-        <span className="inline-flex items-center gap-2"><span className="h-3 w-3 rounded-full bg-secondary/40" />Not allocated</span>
-        <span className="inline-flex items-center gap-2"><span className="h-3 w-3 rounded-full bg-heat-under" />Under 100%</span>
-        <span className="inline-flex items-center gap-2"><span className="h-3 w-3 rounded-full bg-heat-full" />100%</span>
+        <span className="inline-flex items-center gap-2"><span className="h-3 w-3 rounded-full bg-muted-foreground/40" />Not allocated</span>
+        <span className="inline-flex items-center gap-2"><span className="h-3 w-3 rounded-full bg-heat-under" />Under {HEATMAP_FULL_FROM}%</span>
+        <span className="inline-flex items-center gap-2"><span className="h-3 w-3 rounded-full bg-heat-full" />{HEATMAP_FULL_FROM}–100%</span>
         <span className="inline-flex items-center gap-2"><span className="h-3 w-3 rounded-full bg-heat-over" />Over 100%</span>
         <span className="inline-flex items-center gap-2"><AlertTriangle className="h-3 w-3 shrink-0 text-heat-over" />No capacity</span>
       </div>
@@ -835,7 +859,7 @@ function Heatmap({ pool }: { pool: PoolResource[] }) {
                 const toneClass = cell.tone === "over" ? "border-heat-over/50 bg-heat-over/20 text-heat-over-ink"
                   : cell.tone === "full" ? "border-heat-full/50 bg-heat-full/20 text-heat-full-ink"
                   : cell.tone === "under" ? "border-heat-under/50 bg-heat-under/20 text-heat-under-ink"
-                  : "border-border/40 bg-secondary/20 text-muted-foreground";
+                  : "border-muted-foreground/25 bg-muted-foreground/15 text-muted-foreground";
                 const label = `${r.name} ${m}: ${cell.percent}%${cell.noCapacity ? ", no capacity" : ""}`;
                 const node = (
                   <div className={`flex h-7 items-center justify-center rounded border text-xs font-medium num-mono ${toneClass}`} aria-label={label}>

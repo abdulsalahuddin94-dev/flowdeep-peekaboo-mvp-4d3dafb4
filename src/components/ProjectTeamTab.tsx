@@ -3,7 +3,7 @@ import { formatDateWithYear } from "@/lib/date-format";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { useMemo, useState } from "react";
 import { RequestPeriod } from "@/components/RequestPeriod";
-import { useResourceRequests, useJobRoles, employmentFromFte, requestQuantity, requestAssignees, requestCoverage, type Employment, type ResourceRequest } from "@/lib/projects-store";
+import { useResourceRequests, useJobRoles, employmentFromFte, requestCapacityPercent, requestQuantity, requestAssignees, requestCoverage, type Employment, type ResourceRequest } from "@/lib/projects-store";
 import { Button } from "@/components/ui/button";
 import { Field } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
@@ -26,7 +26,7 @@ import { TableRowActions } from "@/components/TableRowActions";
 import { ConfirmDeleteDialog } from "@/components/ConfirmDeleteDialog";
 import { MultiSelectField } from "@/components/ui/multi-select-field";
 
-export type TeamMember = { name: string; role: string; employment: Employment; /** What the request that placed them here was raised for. */ coverage: "project" | "task" | "period"; /** Allocation window from task/period requests; undefined = whole project. */ window?: { from: string; until: string }; displayPeriod?: { from: string; until: string; durationHours?: number | undefined }; /** Joined only for specific tasks — no extra task assignment. */ taskOnly?: boolean };
+export type TeamMember = { name: string; role: string; employment: Employment; /** Highest capacity share requested for this person on the project. */ percent: number; /** What the request that placed them here was raised for. */ coverage: "project" | "task" | "period"; /** Allocation window from task/period requests; undefined = whole project. */ window?: { from: string; until: string }; displayPeriod?: { from: string; until: string; durationHours?: number | undefined }; /** Joined only for specific tasks — no extra task assignment. */ taskOnly?: boolean };
 const dayFrom = (d: string) => (d.length === 7 ? `${d}-01` : d.slice(0, 10));
 const dayUntil = (d: string) => (d.length === 7 ? `${d}-31` : d.slice(0, 10));
 /** Tasks whose dates fall outside the member's allocation window — a soft, non-blocking warning. */
@@ -46,15 +46,17 @@ export function projectTeam(project: string, requests: ResourceRequest[]): TeamM
   for (const r of requests) {
     if (r.project !== project || r.status === "Declined") continue;
     const employment = r.employment ?? employmentFromFte(r.fte);
+    const percent = requestCapacityPercent(r);
     const cov = requestCoverage(r);
     for (const name of requestAssignees(r)) {
       const prev = map.get(name);
       const w = cov === "project" ? undefined : { from: dayFrom(r.periodStart ?? r.from), until: dayUntil(r.periodEnd ?? r.until) };
       const taskOnly = cov === "task";
       const displayPeriod = cov === "project" ? undefined : { from: r.periodStart ?? r.from, until: r.periodEnd ?? r.until, durationHours: r.durationHours };
-      if (!prev) map.set(name, { name, role: r.role, employment, window: w, taskOnly, coverage: cov, ...(displayPeriod ? { displayPeriod } : {}) });
+      if (!prev) map.set(name, { name, role: r.role, employment, percent, window: w, taskOnly, coverage: cov, ...(displayPeriod ? { displayPeriod } : {}) });
       else {
         if (employment === "Full time") prev.employment = "Full time";
+        prev.percent = Math.max(prev.percent, percent);
         prev.taskOnly = prev.taskOnly && taskOnly;
         if (COV_RANK[cov] > COV_RANK[prev.coverage]) prev.coverage = cov;
         prev.window = !prev.window || !w ? undefined : { from: w.from < prev.window.from ? w.from : prev.window.from, until: w.until > prev.window.until ? w.until : prev.window.until };
@@ -85,8 +87,8 @@ export function isWorkingNow(name: string, items: Item[], today = new Date()) {
 }
 
 const T = {
-  en: { team: "Team", requests: "Requests", request: "Request role", member: "Member", role: "Role", employment: "Employment", tasks: "Tasks", status: "Status", seniority: "Seniority", priority: "Priority", notes: "Notes", coverage: "Request for", fullProject: "Full Project", forTask: "Specific task", period: "Period of time", selectTask: "Select a task", startD: "Start date", endD: "End date", fromD: "From", untilD: "To", periodCol: "Period", project: "Project", active: "Active", inactive: "Inactive", emptyT: "No team members yet", emptyD: "Request the roles you need. Once Resources fulfills a request, the employee joins the team.", submit: "Send request", cancel: "Cancel", dlgDesc: "Resources will assign an employee for this role.", task: "Task", headcount: "Employees needed", filled: "filled", noReqT: "No requests yet", reqEmptyD: "Ask Resources for people — for the whole project, a specific task, or a period of time.", waitingT: "Waiting on Resources", waitingD: (n: number) => n === 1 ? "1 request is with Resources. The employee joins the team as soon as it is fulfilled." : `${n} requests are with Resources. Each employee joins the team as soon as their request is fulfilled.`, viewReq: "View requests", tasksOf: (n: string) => `${n} · Tasks`, noTasksYet: "No tasks assigned in this project yet.", assignTask: "Assign to task", assignDesc: (n: string) => `Pick one or more tasks in this project to assign to ${n}.`, pickTask: "Select tasks", assign: "Assign", assigned: (n: number): string => n === 1 ? "Task assigned" : "Tasks assigned", noFreeTasks: "All tasks already have this assignee.", progress: "Progress", dates: "Dates", editReq: "Edit request", save: "Save changes", actions: "Actions", reqUpdated: "Request updated", reqDeleted: "Request deleted", outT: "Outside allocation period", outD: (n: string, f: string, u: string) => `${n} is allocated to this project from ${f} to ${u}. These tasks start or end outside that period:`, assignAnyway: "Assign anyway", pickTeam: "Pick from the team instead" },
-  ar: { team: "الفريق", requests: "الطلبات", request: "طلب دور", member: "العضو", role: "الدور", employment: "نوع الدوام", tasks: "المهام", status: "الحالة", seniority: "الخبرة", priority: "الأولوية", notes: "ملاحظات", coverage: "الطلب لـ", fullProject: "المشروع كامل", forTask: "مهمة محددة", period: "فترة زمنية", selectTask: "اختر مهمة", startD: "تاريخ البداية", endD: "تاريخ النهاية", fromD: "من", untilD: "إلى", periodCol: "الفترة", project: "المشروع", active: "نشط", inactive: "غير نشط", emptyT: "لا يوجد أعضاء بعد", emptyD: "اطلب الأدوار التي تحتاجها. وبعد تنفيذ الطلب من الموارد، ينضم الموظف إلى الفريق.", submit: "إرسال الطلب", cancel: "إلغاء", dlgDesc: "ستقوم الموارد بتعيين موظف لهذا الدور.", task: "مهمة", headcount: "عدد الموظفين المطلوب", filled: "تم تعيينهم", noReqT: "لا توجد طلبات بعد", reqEmptyD: "اطلب من الموارد موظفين — للمشروع كامل، أو لمهمة محددة، أو لفترة زمنية.", waitingT: "في انتظار الموارد", waitingD: (n: number) => `لديك ${n} ${n === 1 ? "طلب" : "طلبات"} لدى الموارد. ينضم كل موظف إلى الفريق فور تنفيذ طلبه.`, viewReq: "عرض الطلبات", tasksOf: (n: string) => `${n} · المهام`, noTasksYet: "لا توجد مهام مسندة في هذا المشروع بعد.", assignTask: "إسناد مهمة", assignDesc: (n: string) => `اختر مهمة أو أكثر في هذا المشروع لإسنادها إلى ${n}.`, pickTask: "اختر المهام", assign: "إسناد", assigned: (n: number): string => n === 1 ? "تم إسناد المهمة" : "تم إسناد المهام", noFreeTasks: "كل المهام مسندة بالفعل لهذا الموظف.", progress: "التقدم", dates: "التواريخ", editReq: "تعديل الطلب", save: "حفظ التغييرات", actions: "الإجراءات", reqUpdated: "تم تحديث الطلب", reqDeleted: "تم حذف الطلب", outT: "خارج فترة التخصيص", outD: (n: string, f: string, u: string) => `${n} مخصص لهذا المشروع من ${f} إلى ${u}. هذه المهام تبدأ أو تنتهي خارج هذه الفترة:`, assignAnyway: "إسناد على أي حال", pickTeam: "اختر من الفريق بدلاً من ذلك" },
+  en: { team: "Team", requests: "Requests", request: "Request role", member: "Member", role: "Role", employment: "Employment", tasks: "Tasks", status: "Status", seniority: "Seniority", capacity: "Capacity (%)", capacityShort: "Capacity", capacityErr: "Enter a capacity between 1 and 100.", priority: "Priority", notes: "Notes", coverage: "Request for", fullProject: "Full Project", forTask: "Specific task", period: "Period of time", selectTask: "Select a task", startD: "Start date", endD: "End date", fromD: "From", untilD: "To", periodCol: "Period", project: "Project", active: "Active", inactive: "Inactive", emptyT: "No team members yet", emptyD: "Request the roles you need. Once Resources fulfills a request, the employee joins the team.", submit: "Send request", cancel: "Cancel", dlgDesc: "Resources will assign an employee for this role.", task: "Task", headcount: "Employees needed", filled: "filled", noReqT: "No requests yet", reqEmptyD: "Ask Resources for people — for the whole project, a specific task, or a period of time.", waitingT: "Waiting on Resources", waitingD: (n: number) => n === 1 ? "1 request is with Resources. The employee joins the team as soon as it is fulfilled." : `${n} requests are with Resources. Each employee joins the team as soon as their request is fulfilled.`, viewReq: "View requests", tasksOf: (n: string) => `${n} · Tasks`, noTasksYet: "No tasks assigned in this project yet.", assignTask: "Assign to task", assignDesc: (n: string) => `Pick one or more tasks in this project to assign to ${n}.`, pickTask: "Select tasks", assign: "Assign", assigned: (n: number): string => n === 1 ? "Task assigned" : "Tasks assigned", noFreeTasks: "All tasks already have this assignee.", progress: "Progress", dates: "Dates", editReq: "Edit request", save: "Save changes", actions: "Actions", reqUpdated: "Request updated", reqDeleted: "Request deleted", outT: "Outside allocation period", outD: (n: string, f: string, u: string) => `${n} is allocated to this project from ${f} to ${u}. These tasks start or end outside that period:`, assignAnyway: "Assign anyway", pickTeam: "Pick from the team instead" },
+  ar: { team: "الفريق", requests: "الطلبات", request: "طلب دور", member: "العضو", role: "الدور", employment: "نوع الدوام", tasks: "المهام", status: "الحالة", seniority: "الخبرة", capacity: "السعة (%)", capacityShort: "السعة", capacityErr: "أدخل سعة بين 1 و100.", priority: "الأولوية", notes: "ملاحظات", coverage: "الطلب لـ", fullProject: "المشروع كامل", forTask: "مهمة محددة", period: "فترة زمنية", selectTask: "اختر مهمة", startD: "تاريخ البداية", endD: "تاريخ النهاية", fromD: "من", untilD: "إلى", periodCol: "الفترة", project: "المشروع", active: "نشط", inactive: "غير نشط", emptyT: "لا يوجد أعضاء بعد", emptyD: "اطلب الأدوار التي تحتاجها. وبعد تنفيذ الطلب من الموارد، ينضم الموظف إلى الفريق.", submit: "إرسال الطلب", cancel: "إلغاء", dlgDesc: "ستقوم الموارد بتعيين موظف لهذا الدور.", task: "مهمة", headcount: "عدد الموظفين المطلوب", filled: "تم تعيينهم", noReqT: "لا توجد طلبات بعد", reqEmptyD: "اطلب من الموارد موظفين — للمشروع كامل، أو لمهمة محددة، أو لفترة زمنية.", waitingT: "في انتظار الموارد", waitingD: (n: number) => `لديك ${n} ${n === 1 ? "طلب" : "طلبات"} لدى الموارد. ينضم كل موظف إلى الفريق فور تنفيذ طلبه.`, viewReq: "عرض الطلبات", tasksOf: (n: string) => `${n} · المهام`, noTasksYet: "لا توجد مهام مسندة في هذا المشروع بعد.", assignTask: "إسناد مهمة", assignDesc: (n: string) => `اختر مهمة أو أكثر في هذا المشروع لإسنادها إلى ${n}.`, pickTask: "اختر المهام", assign: "إسناد", assigned: (n: number): string => n === 1 ? "تم إسناد المهمة" : "تم إسناد المهام", noFreeTasks: "كل المهام مسندة بالفعل لهذا الموظف.", progress: "التقدم", dates: "التواريخ", editReq: "تعديل الطلب", save: "حفظ التغييرات", actions: "الإجراءات", reqUpdated: "تم تحديث الطلب", reqDeleted: "تم حذف الطلب", outT: "خارج فترة التخصيص", outD: (n: string, f: string, u: string) => `${n} مخصص لهذا المشروع من ${f} إلى ${u}. هذه المهام تبدأ أو تنتهي خارج هذه الفترة:`, assignAnyway: "إسناد على أي حال", pickTeam: "اختر من الفريق بدلاً من ذلك" },
 };
 
 export function ProjectTeamTab({ project, projectId, pm, items, lang = "en", onAssignTask }: { project: string; projectId: string; pm: string; items: Item[]; lang?: "en" | "ar"; /** Assigning staff to tasks is not a plan change, so it works outside Change Plan. */ onAssignTask?: (tasks: string[], member: TeamMember) => void }) {
@@ -156,7 +158,7 @@ export function ProjectTeamTab({ project, projectId, pm, items, lang = "en", onA
                   </div>
                 </div>
                 <div className="mt-4 flex items-center justify-between gap-2">
-                  <span className="text-xs text-muted-foreground">{m.employment}</span>
+                  <span className="text-xs text-muted-foreground">{t.capacityShort} <span className="num-mono text-foreground">{m.percent}%</span></span>
                   <Pill label={covCard[m.coverage]} tone={covTone[m.coverage]} className="shrink-0 px-2.5 text-[11px]" />
                 </div>
               </>
@@ -188,16 +190,16 @@ export function ProjectTeamTab({ project, projectId, pm, items, lang = "en", onA
       {!reqs.length ? <EmptyState art="note" title={t.noReqT} description={t.reqEmptyD} ctaLabel={t.request} onCta={() => setOpen(true)} /> : (
         <div className="space-y-3">
           <StyledTable>
-            <StyledTableHeader><StyledTableHeaderRow>{[t.role, t.coverage, t.task, t.employment, t.priority, t.notes, t.status].map((h, i) => <StyledTableHead key={i}>{h}</StyledTableHead>)}</StyledTableHeaderRow></StyledTableHeader>
+            <StyledTableHeader><StyledTableHeaderRow>{[t.role, t.coverage, t.task, t.capacityShort, t.priority, t.notes, t.status].map((h, i) => <StyledTableHead key={i}>{h}</StyledTableHead>)}</StyledTableHeaderRow></StyledTableHeader>
             <StyledTableBody>
               {reqs.map((r) => {
                 const statusPill = <Pill label={r.status} tone={r.status === "Fulfilled" ? "border-rag-green/40 text-rag-green" : r.status === "Declined" ? "border-rag-red/40 text-rag-red" : "border-rag-amber/40 text-rag-amber"} />;
                 return (
                 <StyledTableRow key={r.id}>
-                  <StyledTableCell><div className="font-medium text-foreground">{r.role}{requestQuantity(r) > 1 ? <span className="num-mono text-muted-foreground"> × {requestQuantity(r)}</span> : null}</div><div className="text-xs text-muted-foreground">{r.skill}{requestQuantity(r) > 1 ? ` · ${requestAssignees(r).length} / ${requestQuantity(r)} ${t.filled}` : ""}</div></StyledTableCell>
+                  <StyledTableCell><div className="font-medium text-foreground">{r.role}{requestQuantity(r) > 1 ? <span className="num-mono text-muted-foreground"> × {requestQuantity(r)}</span> : null}</div>{requestQuantity(r) > 1 ? <div className="text-xs text-muted-foreground">{requestAssignees(r).length} / {requestQuantity(r)} {t.filled}</div> : null}</StyledTableCell>
                   <StyledTableCell>{covLabel[requestCoverage(r)]}</StyledTableCell>
                   <StyledTableCell><div>{r.task ?? "—"}</div>{(r.periodStart || (!r.task && r.from.length > 7)) ? <RequestPeriod from={r.periodStart ?? r.from} until={r.periodEnd ?? r.until} durationHours={r.durationHours} lang={lang} /> : null}</StyledTableCell>
-                  <StyledTableCell>{r.employment ?? employmentFromFte(r.fte)}</StyledTableCell>
+                  <StyledTableCell className="num-mono">{requestCapacityPercent(r)}%</StyledTableCell>
                   <StyledTableCell>{r.priority}</StyledTableCell>
                   <StyledTableCell><div className="max-w-72 break-words text-xs text-muted-foreground">{r.notes || "—"}</div></StyledTableCell>
                   {/* Status is the last column and steps aside for Edit/Delete on row hover
@@ -217,11 +219,11 @@ export function ProjectTeamTab({ project, projectId, pm, items, lang = "en", onA
       <MemberTasksDialog member={tasksFor} items={items} t={t} onClose={() => setTasksFor(null)} />
       <AssignTaskDialog member={assignFor} items={items} t={t} onClose={() => setAssignFor(null)} onAssign={(tasks) => { if (assignFor) { onAssignTask?.(tasks, assignFor); toast.success(t.assigned(tasks.length), { description: `${tasks.join(", ")} → ${assignFor.name}` }); } setAssignFor(null); }} />
       <RequestRoleDialog key={editing?.id ?? "edit"} open={!!editing} onOpenChange={(o) => { if (!o) setEditing(null); }} lang={lang} title={t.editReq} submitLabel={t.save}
-        initial={editing ? { role: editing.role, skill: editing.skill, employment: editing.employment ?? employmentFromFte(editing.fte), priority: editing.priority, notes: editing.notes ?? "", quantity: requestQuantity(editing), coverage: requestCoverage(editing), task: editing.task ?? "", start: requestCoverage(editing) === "period" ? editing.from : "", end: requestCoverage(editing) === "period" ? editing.until : "" } : undefined}
+        initial={editing ? { role: editing.role, skill: editing.skill, employment: editing.employment ?? employmentFromFte(editing.fte), capacity: requestCapacityPercent(editing), priority: editing.priority, notes: editing.notes ?? "", quantity: requestQuantity(editing), coverage: requestCoverage(editing), task: editing.task ?? "", start: requestCoverage(editing) === "period" ? editing.from : "", end: requestCoverage(editing) === "period" ? editing.until : "" } : undefined}
         tasks={items.filter((i) => i.kind === "Task").map((i) => i.name)} onSubmit={(v) => {
           if (!editing) return;
           const { task, from, until, periodStart, periodEnd } = rangeFor(v);
-          updateResourceRequest(editing.id, { scope: task ? "task" : "team", coverage: v.coverage, task: task?.name, role: v.role, skill: v.skill, employment: v.employment, fte: v.employment === "Full time" ? 1 : 0.5, quantity: v.quantity, from, until, periodStart, periodEnd, durationHours: undefined, priority: v.priority, notes: v.notes });
+          updateResourceRequest(editing.id, { scope: task ? "task" : "team", coverage: v.coverage, task: task?.name, role: v.role, skill: v.skill, employment: v.employment, capacityPercent: v.capacity, fte: v.capacity / 100, quantity: v.quantity, from, until, periodStart, periodEnd, durationHours: undefined, priority: v.priority, notes: v.notes });
           toast.success(t.reqUpdated);
         }} />
       <ConfirmDeleteDialog label={deleting ? `${deleting.role}${requestQuantity(deleting) > 1 ? ` × ${requestQuantity(deleting)}` : ""}` : undefined} onCancel={() => setDeleting(null)} onConfirm={() => { if (deleting) { removeResourceRequest(deleting.id); toast.success(t.reqDeleted); } setDeleting(null); }} />
@@ -232,16 +234,19 @@ export function ProjectTeamTab({ project, projectId, pm, items, lang = "en", onA
         const [from, until] = task ? [task.startDate, task.endDate]
           : v.coverage === "period" ? [v.start, v.end]
           : [starts[0] ?? month, ends[ends.length - 1] ?? month];
-        addResourceRequest({ project, scope: task ? "task" : "team", coverage: v.coverage, task: task?.name, role: v.role, skill: v.skill, employment: v.employment, fte: v.employment === "Full time" ? 1 : 0.5, quantity: v.quantity, from: from.slice(0, 10), until: until.slice(0, 10), periodStart: from, periodEnd: until, priority: v.priority, submittedBy: pm, notes: v.notes });
+        addResourceRequest({ project, scope: task ? "task" : "team", coverage: v.coverage, task: task?.name, role: v.role, skill: v.skill, employment: v.employment, capacityPercent: v.capacity, fte: v.capacity / 100, quantity: v.quantity, from: from.slice(0, 10), until: until.slice(0, 10), periodStart: from, periodEnd: until, priority: v.priority, submittedBy: pm, notes: v.notes });
         toast.success("Role request sent to Resources");
       }} />
     </div>
   );
 }
 
-export type RoleRequestValue = { role: string; skill: ResourceRequest["skill"]; employment: Employment; priority: ResourceRequest["priority"]; notes: string; quantity: number; coverage: "project" | "task" | "period"; task: string; start: string; end: string };
+/** A role can be requested for any whole share of capacity from 1% to 100%. */
+export const isValidCapacityPercent = (value: number) => Number.isInteger(value) && value >= 1 && value <= 100;
 
-const blankRoleRequest = (fixedTask?: string): RoleRequestValue => ({ role: "", skill: "Mid", employment: "Full time", priority: "Medium", notes: "", quantity: 1, coverage: fixedTask ? "task" : "project", task: fixedTask ?? "", start: "", end: "" });
+export type RoleRequestValue = { role: string; skill: ResourceRequest["skill"]; employment: Employment; /** Requested share of the employee's capacity, 1-100. */ capacity: number; priority: ResourceRequest["priority"]; notes: string; quantity: number; coverage: "project" | "task" | "period"; task: string; start: string; end: string };
+
+const blankRoleRequest = (fixedTask?: string): RoleRequestValue => ({ role: "", skill: "Mid", employment: "Full time", capacity: 100, priority: "Medium", notes: "", quantity: 1, coverage: fixedTask ? "task" : "project", task: fixedTask ?? "", start: "", end: "" });
 
 /** WBS requests are always one person for the task that opened the dialog. */
 export function taskRoleRequestDefaults(task: string): RoleRequestValue {
@@ -254,13 +259,15 @@ export function RequestRoleDialog({ open, onOpenChange, onSubmit, lang = "en", d
   const [v, setV] = useState<RoleRequestValue>(initial ?? blankRoleRequest(fixedTask));
   const [err, setErr] = useState("");
   const [covErr, setCovErr] = useState("");
+  const [capErr, setCapErr] = useState("");
   const submit = () => {
     if (!v.role) { setErr("Select a role."); return; }
     if (tasks && v.coverage === "task" && !v.task) { setCovErr("Select a task."); return; }
     if (tasks && v.coverage === "period" && (!v.start || !v.end)) { setCovErr("Pick start and end dates."); return; }
     if (tasks && v.coverage === "period" && v.end < v.start) { setCovErr("End date must be after start date."); return; }
-    setCovErr("");
-    onSubmit(v); onOpenChange(false); setErr("");
+    if (!isValidCapacityPercent(v.capacity)) { setCapErr(t.capacityErr); return; }
+    setCovErr(""); setCapErr("");
+    onSubmit({ ...v, employment: v.capacity >= 100 ? "Full time" : "Part time" }); onOpenChange(false); setErr("");
     setV(blankRoleRequest(fixedTask));
   };
   return (
@@ -307,30 +314,19 @@ export function RequestRoleDialog({ open, onOpenChange, onSubmit, lang = "en", d
             </>
           )}
           <div className="grid grid-cols-2 gap-3">
-            <Field label={t.seniority}>
-              <Select value={v.skill} onValueChange={(skill) => setV({ ...v, skill: skill as RoleRequestValue["skill"] })}>
-                <SelectTrigger><SelectValue /></SelectTrigger>
-                <SelectContent>{(["Junior", "Mid", "Senior", "Lead"] as const).map((s) => <SelectItem key={s} value={s}>{s}</SelectItem>)}</SelectContent>
-              </Select>
-            </Field>
-            <Field label={t.employment}>
-              <Select value={v.employment} onValueChange={(e) => setV({ ...v, employment: e as Employment })}>
-                <SelectTrigger><SelectValue /></SelectTrigger>
-                <SelectContent>{(["Full time", "Part time"] as const).map((s) => <SelectItem key={s} value={s}>{s}</SelectItem>)}</SelectContent>
-              </Select>
-            </Field>
-          </div>
-          <div className="grid grid-cols-2 gap-3">
-            <Field label={t.priority}>
-              <Select value={v.priority} onValueChange={(p) => setV({ ...v, priority: p as RoleRequestValue["priority"] })}>
-                <SelectTrigger><SelectValue /></SelectTrigger>
-                <SelectContent>{(["Critical", "High", "Medium", "Low"] as const).map((s) => <SelectItem key={s} value={s}>{s}</SelectItem>)}</SelectContent>
-              </Select>
+            <Field label={t.capacity} required error={capErr || undefined}>
+              <Input type="number" inputMode="numeric" min={1} max={100} step={1} value={Number.isFinite(v.capacity) ? v.capacity : ""} onChange={(e) => { setV({ ...v, capacity: e.target.value === "" ? Number.NaN : Number(e.target.value) }); setCapErr(""); }} />
             </Field>
             <Field label={t.headcount}>
               <Input type="number" min={1} max={99} value={v.quantity} disabled={!!fixedTask} onChange={(e) => setV({ ...v, quantity: Math.max(1, Math.min(99, Math.floor(Number(e.target.value) || 1))) })} />
             </Field>
           </div>
+          <Field label={t.priority}>
+            <Select value={v.priority} onValueChange={(p) => setV({ ...v, priority: p as RoleRequestValue["priority"] })}>
+              <SelectTrigger><SelectValue /></SelectTrigger>
+              <SelectContent>{(["Critical", "High", "Medium", "Low"] as const).map((s) => <SelectItem key={s} value={s}>{s}</SelectItem>)}</SelectContent>
+            </Select>
+          </Field>
           <Field label={t.notes} optional>
             <Textarea value={v.notes} onChange={(e) => setV({ ...v, notes: e.target.value })} />
           </Field>

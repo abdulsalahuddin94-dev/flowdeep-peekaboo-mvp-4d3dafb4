@@ -25,8 +25,9 @@ export function RecordPageHeader({ kind, title, subtitle, back, actions }: {
   const linkClass = "inline-flex items-center gap-2 text-sm text-breadcrumb-muted transition-colors hover:text-breadcrumb-hover";
   const target = segments[0] === "risks" ? "/risks" : segments[0] === "meetings" ? "/meetings" : segments[0] === "trips" ? "/trips" : segments[0] === "portfolio" ? "/portfolio" : "/action-tracker";
   const search = Object.fromEntries(destination.searchParams);
-  const projectSection = kind === "risk" || kind === "issue" ? "Risk & Issues" : kind === "meeting" ? "Meetings" : kind === "trip" ? "Trips" : "Action Tracker";
-  const sectionSearch = { ...search, tab: projectSection, ...(kind === "risk" || kind === "issue" ? { riskTab: kind === "risk" ? "register" : "issues" } : {}) };
+  const projectSection = kind === "risk" ? "Risks" : kind === "issue" ? "Issues" : kind === "meeting" ? "Meetings" : kind === "trip" ? "Trips" : "Action Tracker";
+  const { riskTab: _legacyRiskTab, ...sectionBase } = search;
+  const sectionSearch = { ...sectionBase, tab: projectSection };
   return (
     <>
       {project ? (

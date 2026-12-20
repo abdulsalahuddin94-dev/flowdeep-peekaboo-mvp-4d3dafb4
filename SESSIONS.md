@@ -1,3 +1,6 @@
+## 2026-12-20 — Project Risks table only
+- Removed the Table / Heat map switcher from project workspace Risks; the project register always displays its table. The standalone Risk Register retains both views. Search, filters and risk actions are unchanged.
+
 ## 2026-12-20 — Project tabs, Recognized revenue, Resources allocation updates
 - Project workspace: Risks and Issues are two separate tabs; older combined links still open the right one.
 - Revenue Event and project Revenue Breakdown: "Collected" wording renamed to "Recognized" (labels, statuses, filter).

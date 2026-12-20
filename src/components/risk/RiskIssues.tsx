@@ -137,10 +137,10 @@ export function RiskRegisterTab({ project, milestoneOptions, onViewLinkedIssues,
 
       {!project && <RiskKpiStrip risks={list} />}
 
-      <div className="mb-4 flex justify-end" dir="ltr"><div className="inline-flex h-9 items-center rounded-lg border border-border p-0.5" role="group" aria-label={RV.en.view}>
+      {!project && <div className="mb-4 flex justify-end" dir="ltr"><div className="inline-flex h-9 items-center rounded-lg border border-border p-0.5" role="group" aria-label={RV.en.view}>
         {([["table", RV.en.table, List], ["heatmap", RV.en.heatmap, GanttChartSquare]] as const).map(([value, label, Icon]) => <Button key={value} variant="ghost" size="sm" aria-pressed={display === value} className={cn("h-8 gap-1.5 rounded-md px-3 text-xs", display === value ? "bg-secondary text-foreground" : "text-muted-foreground")} onClick={() => setDisplay(value)}><Icon className="h-3.5 w-3.5" />{label}</Button>)}
-      </div></div>
-      {display === "heatmap" ? <RiskHeatmapTab project={project} filteredRows={list} /> : <EmptyRegion id="risks-register">
+      </div></div>}
+      {!project && display === "heatmap" ? <RiskHeatmapTab project={project} filteredRows={list} /> : <EmptyRegion id="risks-register">
         <StyledTable>
           <StyledTableHeader>
             <StyledTableHeaderRow>

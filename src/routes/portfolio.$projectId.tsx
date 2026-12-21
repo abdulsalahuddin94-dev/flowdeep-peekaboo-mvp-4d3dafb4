@@ -38,6 +38,7 @@ import type { Rag, Project } from "@/lib/mock-data";
 import { findCircularItems, findItemsOutsideProject } from "@/lib/schedule-validation";
 import { projects, vendors as vendorList, resources as resourcePool, parseLabelDate, projectDurationDays } from "@/lib/mock-data";
 import { useProjects, useNotifications, useRfps, useResourceRequests, useCalendars, useJobRoles, useApprovals, type RfpEntry, type ResourceRequest } from "@/lib/projects-store";
+import { fulfilledRequestNames } from "@/lib/direct-allocation";
 import { FINANCIAL_CATALOG, findFinancialItem, useFinanceLinks } from "@/lib/finance-links";
 import { FinancialLinkField } from "@/components/schedule/FinancialLinkField";
 import { DEFAULT_COST_CATEGORIES } from "@/lib/org-cost-categories";
@@ -4475,9 +4476,7 @@ function computeDerivedSchedule(items: Milestone[], reqs: ResourceRequest[]): Mi
       const linked = it.resourceRequestIds
         .map((id) => reqs.find((r) => r.id === id))
         .filter(Boolean) as ResourceRequest[];
-      const fulfilled = linked
-        .filter((r) => r.status === "Fulfilled" && r.assignedTo)
-        .map((r) => r.assignedTo!) as string[];
+      const fulfilled = fulfilledRequestNames(linked);
       if (fulfilled.length) it.assignee = Array.from(new Set(fulfilled)).join(", ");
       else if (linked.length) it.assignee = "Waiting";
     }

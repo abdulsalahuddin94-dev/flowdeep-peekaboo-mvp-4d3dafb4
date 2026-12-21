@@ -347,8 +347,10 @@ export type ResourceRequest = {
   capacityPercent?: number;
   /** How many employees this role request asks for (default 1). */
   quantity?: number;
-  /** People assigned so far; request is Fulfilled once this reaches quantity. */
+  /** People assigned so far; Resources may confirm below the requested capacity. */
   assignees?: string[];
+  /** Actual allocation and precise period for each employee sharing this request. */
+  placements?: Record<string, { percent: number; from: string; until: string }>;
   assignedTo?: string; declineReason?: string;
   /** Outcome details captured when the request is fulfilled or declined. */
   allocation?: number; utilBefore?: number; utilAfter?: number;

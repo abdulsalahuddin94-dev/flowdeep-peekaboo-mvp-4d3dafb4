@@ -1,4 +1,5 @@
 import { currentUtilization, periodUtilization, type Employee } from "./employees-store";
+import { requestAssignees, requestCapacityPercent, requestQuantity, type ResourceRequest } from "./projects-store";
 
 /** An allocation Resources places directly: project, employee, period and share of capacity. */
 export type DirectAllocationInput = { project: string; employeeId: string; from: string; until: string; percent: number };
@@ -28,4 +29,75 @@ export function applyDirectAllocation(employee: Employee, input: DirectAllocatio
     ...employee, allocations, util: currentUtilization(allocations),
     projects: employee.projects.includes(input.project) ? employee.projects : [...employee.projects, input.project],
   };
+}
+
+export type RequestPlacement = { name: string; percent: number; from: string; until: string };
+export function fulfilledRequestNames(requests: ResourceRequest[]) {
+  return [...new Set(requests.filter((r) => r.status === "Fulfilled").flatMap(requestAssignees))];
+}
+export function placementFor(req: ResourceRequest, name: string) {
+  return req.placements?.[name] ?? { percent: requestCapacityPercent(req), from: req.periodStart ?? req.from, until: req.periodEnd ?? req.until };
+}
+
+/** Minimum allocated capacity across the requested months, informational only; it never blocks confirmation. */
+export function requestCoveredPercent(req: ResourceRequest): number {
+  const start = req.from.slice(0, 7), end = req.until.slice(0, 7);
+  let month = start, minimum = Infinity;
+  while (month <= end) {
+    const total = requestAssignees(req).reduce((sum, name) => {
+      const p = placementFor(req, name);
+      return sum + (p.from.slice(0, 7) <= month && p.until.slice(0, 7) >= month ? p.percent : 0);
+    }, 0);
+    minimum = Math.min(minimum, total);
+    month = stepAllocationMonth(month, 1);
+  }
+  return Number.isFinite(minimum) ? minimum : 0;
+}
+export const requestTargetPercent = (req: ResourceRequest) => requestCapacityPercent(req) * requestQuantity(req);
+
+export function validatePlacements(rows: RequestPlacement[], req: ResourceRequest, pool: Employee[]) {
+  if (!rows.length) return "Select at least one person to assign.";
+  if (new Set(rows.map((p) => p.name)).size !== rows.length) return "Select each employee only once.";
+  for (const row of rows) {
+    const person = pool.find((p) => p.name === row.name);
+    if (!person || person.active === false || person.deleted || person.role.trim().toLowerCase() !== req.role.trim().toLowerCase() || requestAssignees(req).includes(row.name)) return "Select available employees with the requested role.";
+    if (Object.keys(validateDirectAllocation({ ...row, project: req.project, employeeId: person.id })).length) return "Enter valid dates and an allocation between 1 and 100 for every employee.";
+  }
+  return "";
+}
+
+export function applyRequestPlacement(employee: Employee, req: ResourceRequest, row: RequestPlacement): Employee {
+  const next = applyDirectAllocation(employee, { ...row, project: req.project, employeeId: employee.id }, req.id);
+  return { ...next, allocations: next.allocations.map((a, i) => i === next.allocations.length - 1 ? { ...a, periodStart: row.from, periodEnd: row.until, ...(req.task ? { task: req.task } : {}) } : a), tasks: req.task && !next.tasks.includes(req.task) ? [...next.tasks, req.task] : next.tasks };
+}
+
+function stepAllocationMonth(month: string, offset: number) {
+  const [year, m] = month.split("-").map(Number);
+  return new Date(Date.UTC(year, m - 1 + offset, 1)).toISOString().slice(0, 7);
+}
+
+/** Split existing records at the edited month, retaining request IDs and task links. */
+export function editMonthlyProjectAllocations(employee: Employee, month: string, values: Record<string, number>): Employee {
+  for (const percent of Object.values(values)) if (!Number.isInteger(percent) || percent < 0 || percent > 100) throw new Error("Enter an allocation between 0 and 100.");
+  const active = employee.allocations.filter((a) => a.from <= month && a.until >= month);
+  const totals = new Map<string, number>();
+  active.forEach((a) => totals.set(a.project, (totals.get(a.project) ?? 0) + a.percent));
+  const used = new Map<string, number>();
+  const count = new Map<string, number>();
+  active.forEach((a) => count.set(a.project, (count.get(a.project) ?? 0) + 1));
+  const allocations = employee.allocations.flatMap((a) => {
+    const value = values[a.project];
+    if (value === undefined || a.from > month || a.until < month) return [a];
+    const remaining = (count.get(a.project) ?? 1) - 1;
+    count.set(a.project, remaining);
+    const total = totals.get(a.project) ?? 0;
+    const percent = remaining === 0 ? value - (used.get(a.project) ?? 0) : Math.floor(value * (total ? a.percent / total : 1 / active.filter((v) => v.project === a.project).length));
+    used.set(a.project, (used.get(a.project) ?? 0) + percent);
+    return [
+      ...(a.from < month ? [{ ...a, until: stepAllocationMonth(month, -1) }] : []),
+      { ...a, from: month, until: month, percent },
+      ...(a.until > month ? [{ ...a, from: stepAllocationMonth(month, 1) }] : []),
+    ];
+  });
+  return { ...employee, allocations, util: currentUtilization(allocations) };
 }

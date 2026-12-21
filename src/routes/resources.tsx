@@ -1,6 +1,6 @@
 import { CapacityPlanDialog } from "@/components/CapacityPlanDialog";
 import { AddAllocationDialog } from "@/components/AddAllocationDialog";
-import { applyDirectAllocation, allocationImpact, type DirectAllocationInput } from "@/lib/direct-allocation";
+import { applyDirectAllocation, allocationImpact, applyRequestPlacement, placementFor, requestCoveredPercent, requestTargetPercent, validatePlacements, type RequestPlacement, type DirectAllocationInput } from "@/lib/direct-allocation";
 import { capacityPlanMonths, type CapacityPlan } from "@/lib/capacity-plan";
 import { useEmployeeLifecycle, guardDeletedEmployee } from "@/components/EmployeeLifecycle";
 import { isEmployeeAvailable } from "@/lib/employee-links";
@@ -127,36 +127,24 @@ function ResourcesPage() {
     toast.success(`${person.name} allocated to ${input.project}`, { description: `${input.percent}% · ${formatDateWithYear(input.from)} → ${formatDateWithYear(input.until)}` });
   }
 
-  /** Allocation is the request's capacity percentage over the task/team period. */
-  function fulfillRequest(id: string, names: string[]) {
+  function fulfillRequest(id: string, rows: RequestPlacement[]) {
     const req = requests.find((r) => r.id === id);
-    if (!req || names.length === 0) return;
-    const alloc = requestCapacityPercent(req);
+    if (!req || validatePlacements(rows, req, pool)) return;
+    const placements = { ...(req.placements ?? {}) };
     const utilByPerson = { ...(req.utilByPerson ?? {}) };
-    for (const n of names) {
-      const person = pool.find((p) => p.name === n);
-      if (person) { const b = periodUtilization(person.allocations, req.from, req.until).peak; utilByPerson[n] = { before: b, after: b + alloc }; }
+    for (const row of rows) {
+      placements[row.name] = { percent: row.percent, from: row.from, until: row.until };
+      const person = pool.find((p) => p.name === row.name);
+      if (person) utilByPerson[row.name] = allocationImpact(person, row.from, row.until, row.percent);
     }
+    const assignees = [...requestAssignees(req), ...rows.map((p) => p.name)];
+    const covered = requestCoveredPercent({ ...req, assignees, placements });
     setPool((prev) => prev.map((p) => {
-      if (!names.includes(p.name)) return p;
-      const allocations = [...p.allocations, { id: req.id, project: req.project, role: req.role, percent: alloc, from: req.from, until: req.until, task: req.task }];
-      return {
-        ...p, allocations, util: currentUtilization(allocations),
-        projects: !p.projects.includes(req.project) ? [...p.projects, req.project] : p.projects,
-        tasks: req.task && !p.tasks.includes(req.task) ? [...p.tasks, req.task] : p.tasks,
-      };
+      const row = rows.find((r) => r.name === p.name);
+      return row ? applyRequestPlacement(p, req, row) : p;
     }));
-    const assignees = [...requestAssignees(req), ...names];
-    const qty = requestQuantity(req);
-    const complete = assignees.length >= qty;
-    const last = names[names.length - 1];
-    updateResourceRequest(id, {
-      status: complete ? "Fulfilled" : "Pending", assignedTo: last, assignees, allocation: alloc, utilByPerson,
-      utilBefore: utilByPerson[last]?.before, utilAfter: utilByPerson[last]?.after, decidedOn: new Date().toISOString().slice(0, 10),
-    });
-    toast.success(`${req.role} assigned to ${req.project}`, {
-      description: `${names.join(", ")} · ${assignees.length} of ${qty} filled${complete ? " — request fulfilled" : ""}`,
-    });
+    updateResourceRequest(id, { status: "Fulfilled", assignees, placements, utilByPerson, decidedOn: new Date().toISOString().slice(0, 10) });
+    toast.success(`${req.role} assigned to ${req.project}`, { description: `${covered}% / ${requestTargetPercent(req)}% covered — request fulfilled` });
   }
 
   function declineRequest(id: string, reason: string) {
@@ -226,7 +214,7 @@ function ResourcesPage() {
 function RequestsTable({ requests, pool, onFulfill, onDecline }: {
   requests: ResourceRequest[];
   pool: PoolResource[];
-  onFulfill: (id: string, names: string[]) => void;
+  onFulfill: (id: string, rows: RequestPlacement[]) => void;
   onDecline: (id: string, reason: string) => void;
 }) {
   const [query, setQuery] = useState("");
@@ -331,23 +319,24 @@ function AssignedSection({ req }: { req: ResourceRequest }) {
   const { employees } = useEmployees();
   const navigate = useNavigate();
   const names = requestAssignees(req);
-  const qty = Math.max(requestQuantity(req), names.length);
+  const target = requestTargetPercent(req);
+  const coverage = requestCoveredPercent(req);
   const [active, setActive] = useState(names[0]);
   const tone = (v: number) => v > 100 ? "text-rag-red" : v > 80 ? "text-rag-amber" : "text-rag-green";
   const bar = (v: number) => v > 100 ? "bg-rag-red" : v > 80 ? "bg-rag-amber" : "bg-rag-green";
-  const share = requestCapacityPercent(req);
   const utilOf = (n: string) => req.utilByPerson?.[n] ?? (n === req.assignedTo && req.utilAfter != null ? { before: req.utilBefore ?? 0, after: req.utilAfter } : undefined);
   const cur = names.includes(active) ? active : names[0];
+  const share = cur ? placementFor(req, cur).percent : requestCapacityPercent(req);
   const u = cur ? utilOf(cur) : undefined;
   const total = u?.after ?? share;
   return (
     <div className="space-y-3">
-      {qty > 1 && (
+      {names.length > 0 && (
         <div className="space-y-1.5">
           <div className="flex items-center justify-between text-xs text-muted-foreground">
-            <span>Assigned</span><span className="num-mono">{names.length} / {qty}</span>
+            <span>Request coverage</span><span className="num-mono">{coverage}% / {target}%</span>
           </div>
-          <Progress value={(names.length / qty) * 100} className="h-1.5" />
+          <Progress value={Math.min(100, coverage / target * 100)} className="h-1.5" />
         </div>
       )}
       <ul className="space-y-1">
@@ -373,6 +362,7 @@ function AssignedSection({ req }: { req: ResourceRequest }) {
           );
         })}
       </ul>
+      {cur && <DrawerRow label="Assignment period" value={<RequestPeriod from={placementFor(req, cur).from} until={placementFor(req, cur).until} inline />} />}
       {req.decidedOn && <DrawerRow label="Assigned on" value={formatDateWithYear(req.decidedOn)} />}
       {cur && (
         <div className="space-y-3 rounded-lg border border-border p-4">
@@ -636,24 +626,36 @@ function HeatmapView({ pool }: { pool: PoolResource[] }) {
   </>;
 }
 
+const FULFILL_T = {
+  en: { title: "Fulfill resource request", people: "Assign people", coverage: "Request coverage", allocation: "Allocation on this project (%)", start: "Start date", end: "End date", gap: "You can confirm this assignment without covering the full request.", cancel: "Cancel", confirm: "Confirm assignment" },
+  ar: { title: "تنفيذ طلب موارد", people: "تعيين موظفين", coverage: "تغطية الطلب", allocation: "التخصيص على هذا المشروع (%)", start: "تاريخ البداية", end: "تاريخ النهاية", gap: "يمكن تأكيد التخصيص دون تغطية الطلب بالكامل.", cancel: "إلغاء", confirm: "تأكيد التعيين" },
+};
 function FulfillDialog({
   req,
   pool,
   onFulfill,
   compact = false,
+  lang = "en",
 }: {
   req: ResourceRequest;
   pool: PoolResource[];
-  onFulfill: (id: string, names: string[]) => void;
+  onFulfill: (id: string, rows: RequestPlacement[]) => void;
   compact?: boolean;
+  lang?: "en" | "ar";
 }) {
+  const t = FULFILL_T[lang];
   const [open, setOpen] = useState(false);
   const [names, setNames] = useState<string[]>([]);
   const [personError, setPersonError] = useState("");
-  const alloc = requestCapacityPercent(req);
-  const periodOf = (r: PoolResource) => periodUtilization(r.allocations, req.from, req.until).peak;
+  const [values, setValues] = useState<Record<string, { percent: number; from: string; until: string }>>({});
+  const defaultPeriod = { from: req.periodStart ?? `${req.from.slice(0, 7)}-01`, until: req.periodEnd ?? new Date(Date.UTC(Number(req.until.slice(0, 4)), Number(req.until.slice(5, 7)), 0)).toISOString().slice(0, 10) };
+  const valueFor = (name: string) => values[name] ?? { percent: requestCapacityPercent(req), ...defaultPeriod };
+  const changeValue = (name: string, patch: Partial<ReturnType<typeof valueFor>>) => setValues((prev) => ({ ...prev, [name]: { ...valueFor(name), ...patch } }));
+  const rows = names.map((name) => ({ name, ...valueFor(name) }));
+  const projectedRequest = { ...req, assignees: [...requestAssignees(req), ...names], placements: { ...req.placements, ...Object.fromEntries(rows.map(({ name, ...value }) => [name, value])) } };
+  const covered = requestCoveredPercent(projectedRequest);
+  const periodOf = (r: PoolResource) => { const v = valueFor(r.name); return allocationImpact(r, v.from, v.until, v.percent).before; };
   const tone = (v: number) => v > 100 ? "text-rag-red" : v > 80 ? "text-rag-amber" : "text-rag-green";
-  const remaining = Math.max(1, requestQuantity(req) - requestAssignees(req).length);
   const sameRole = (r: PoolResource) => r.role.trim().toLowerCase() === req.role.trim().toLowerCase();
   const candidates = pool.filter((r) => isEmployeeAvailable(r) && sameRole(r) && !requestAssignees(req).includes(r.name));
   const [focusName, setFocusName] = useState<string | null>(null);
@@ -664,10 +666,13 @@ function FulfillDialog({
 
   function handleSave() {
     if (names.length === 0) { setPersonError("Select at least one person to assign."); return; }
-    onFulfill(req.id, names);
+    const error = validatePlacements(rows, req, pool);
+    if (error) { setPersonError(error); return; }
+    onFulfill(req.id, rows);
     setOpen(false);
     setNames([]);
     setFocusName(null);
+    setValues({});
   }
 
   return (
@@ -677,9 +682,9 @@ function FulfillDialog({
           <CheckCircle2 className={compact ? "h-4 w-4" : "mr-1 h-3.5 w-3.5"} />{compact ? null : "Fulfill"}
         </Button>
       </DialogTrigger>
-      <DialogContent className="max-w-md min-w-0">
+      <DialogContent className="max-w-lg min-w-0 max-h-[90vh] overflow-y-auto" dir={lang === "ar" ? "rtl" : "ltr"}>
         <DialogHeader>
-          <DialogTitle>Fulfill resource request</DialogTitle>
+          <DialogTitle>{t.title}</DialogTitle>
         </DialogHeader>
 
         <div className="rounded-md border border-border bg-secondary/30 p-3 text-sm">
@@ -691,11 +696,9 @@ function FulfillDialog({
         </div>
 
         <div className="grid min-w-0 grid-cols-1 gap-3">
-          <Field label={remaining > 1 ? `Assign people (up to ${remaining})` : "Assign person"} htmlFor="fulfill-person" required error={personError}>
-            {remaining > 1 ? (
+          <Field label={t.people} htmlFor="fulfill-person" required error={personError}>
             <MultiSelectField
               id="fulfill-person"
-              max={remaining}
               maxVisible={2}
               value={names}
               onChange={(v) => { setNames(v); setPersonError(""); if (v.length > names.length) setFocusName(v[v.length - 1]); }}
@@ -704,23 +707,14 @@ function FulfillDialog({
               options={candidates.map((r) => ({ value: r.name, label: optionLabel(r) }))}
               renderOptionMeta={(o) => { const p = pool.find((r) => r.name === o.value); return p ? <span className={`num-mono shrink-0 text-xs ${tone(periodOf(p))}`}>{periodOf(p)}%</span> : null; }}
             />
-            ) : (
-            <Select value={names[0] ?? ""} onValueChange={(v) => { setNames([v]); setFocusName(v); setPersonError(""); }}>
-              <SelectTrigger id="fulfill-person"><SelectValue placeholder={`Select a ${req.role} from resource pool…`} /></SelectTrigger>
-              <SelectContent>
-                {candidates.length === 0 ? <div className="px-3 py-2 text-sm text-muted-foreground">No available employees with the {req.role} role.</div> : candidates.map((r) => (
-                  <SelectItem key={r.name} value={r.name}>{optionLabel(r)} <span className={`num-mono ${tone(periodOf(r))}`}>{periodOf(r)}%</span></SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-            )}
+
           </Field>
 
           {names.length > 1 && (
             <div className="flex min-w-0 items-center gap-1">
               <Button type="button" size="icon" variant="ghost" className="h-8 w-8 shrink-0" aria-label="Scroll left" onClick={() => scrollCarousel(-1)}><ChevronLeft className="h-4 w-4 rtl:rotate-180" /></Button>
               <div ref={carouselRef} className="no-scrollbar flex min-w-0 flex-1 gap-2 overflow-x-auto scroll-smooth">
-                {names.map((n) => { const active = n === focused?.name; const p = pool.find((r) => r.name === n); const over100 = p ? periodOf(p) + alloc > 100 : false; return (
+                {names.map((n) => { const active = n === focused?.name; const p = pool.find((r) => r.name === n); const over100 = p ? periodOf(p) + valueFor(n).percent > 100 : false; return (
                   <button key={n} type="button" onClick={() => setFocusName(n)} aria-pressed={active}
                     className={`h-7 shrink-0 whitespace-nowrap rounded-full border px-3 text-xs transition-colors ${active ? "border-primary bg-primary/15 text-foreground" : "border-border text-muted-foreground hover:text-foreground"}`}>
                     {n}{over100 && <span className="ms-1 text-rag-red">⚠</span>}
@@ -730,11 +724,20 @@ function FulfillDialog({
               <Button type="button" size="icon" variant="ghost" className="h-8 w-8 shrink-0" aria-label="Scroll right" onClick={() => scrollCarousel(1)}><ChevronRight className="h-4 w-4 rtl:rotate-180" /></Button>
             </div>
           )}
-          <div className="flex items-center justify-between rounded-md border border-border bg-background/30 px-3 py-2 text-sm">
-            <span className="text-muted-foreground">Allocation on this project</span>
-            <span className="num-mono font-medium text-foreground">{alloc}%</span>
+          <div className="flex items-center justify-between rounded-lg border border-border bg-secondary/30 px-3 py-2 text-sm">
+            <span className="text-muted-foreground">{t.coverage}</span>
+            <span className="num-mono">{covered}% / {requestTargetPercent(req)}%</span>
           </div>
-          {focused && (() => { const before = periodOf(focused); const projected = before + alloc; return (
+          {focused && <div className="space-y-3 rounded-lg border border-border p-3">
+            <div className="text-sm font-medium">{focused.name}</div>
+            <Field label={t.allocation} htmlFor="fulfill-allocation" required><Input id="fulfill-allocation" type="number" min={1} max={100} value={valueFor(focused.name).percent} onChange={(e) => changeValue(focused.name, { percent: Number(e.target.value) })} /></Field>
+            <div className="grid grid-cols-2 gap-3">
+              <Field label={t.start} htmlFor="fulfill-start" required><Input id="fulfill-start" type="date" value={valueFor(focused.name).from.slice(0, 10)} onChange={(e) => changeValue(focused.name, { from: e.target.value })} /></Field>
+              <Field label={t.end} htmlFor="fulfill-end" required><Input id="fulfill-end" type="date" value={valueFor(focused.name).until.slice(0, 10)} onChange={(e) => changeValue(focused.name, { until: e.target.value })} /></Field>
+            </div>
+          </div>}
+          {names.length > 0 && covered < requestTargetPercent(req) && <p className="text-xs text-muted-foreground">{t.gap}</p>}
+          {focused && (() => { const before = periodOf(focused); const projected = before + valueFor(focused.name).percent; return (
             <div className="rounded-md border border-border bg-background/30 p-3 text-xs space-y-2">
               <div className="flex justify-between">
                 <span className="text-muted-foreground">Peak utilization in this period</span>
@@ -756,9 +759,9 @@ function FulfillDialog({
         </div>
 
         <DialogFooter>
-          <Button variant="outline" onClick={() => setOpen(false)}>Cancel</Button>
+          <Button variant="outline" onClick={() => setOpen(false)}>{t.cancel}</Button>
           <Button variant="primary" onClick={handleSave}>
-            <CheckCircle2 className="mr-1 h-3.5 w-3.5" />Confirm assignment
+            <CheckCircle2 className="mr-1 h-3.5 w-3.5" />{t.confirm}
           </Button>
         </DialogFooter>
       </DialogContent>

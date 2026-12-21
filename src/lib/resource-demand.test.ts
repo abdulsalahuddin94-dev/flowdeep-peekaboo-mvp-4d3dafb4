@@ -32,3 +32,12 @@ test("single-seat requests behave as before", () => {
   assert.equal(row.supply, 1);
   assert.equal(row.action, "Capacity covered");
 });
+
+test("shared fulfillment supply follows actual capacity, not the number of people", () => {
+  const request: ResourceRequest = { ...base, id: "shared", project: "P", role: "QA Engineer", status: "Fulfilled", assignees: ["Ann", "Bob", "Cam"], placements: Object.fromEntries(["Ann", "Bob", "Cam"].map((name) => [name, { percent: 33, from: "2026-01-01", until: "2026-06-30" }])) };
+  const [row] = buildManpowerPlan([request], []);
+  assert.equal(row.demand, 1);
+  assert.equal(row.supply, 1); // display rounds 0.99 FTE to one decimal, not 3 FTE
+  const smaller = { ...request, assignees: ["Ann"], placements: { Ann: { percent: 33, from: "2026-01-01", until: "2026-06-30" } } };
+  assert.equal(buildManpowerPlan([smaller], [])[0].supply, 0.3);
+});

@@ -1,4 +1,6 @@
 import { CapacityPlanDialog } from "@/components/CapacityPlanDialog";
+import { EditProjectAllocationsDialog } from "@/components/EditProjectAllocationsDialog";
+import { editMonthlyProjectAllocations, placementFor } from "@/lib/direct-allocation";
 import { EmployeeAssignmentDuration, EmployeeAssignmentPeriod } from "@/components/EmployeeAssignmentPeriod";
 import { TableRowActions } from "@/components/TableRowActions";
 import { capacityPlanMonths, projectChargePercent, type CapacityPlan } from "@/lib/capacity-plan";
@@ -88,6 +90,7 @@ function EmployeeDetails() {
  const { enabled: emptyPreview } = useEmptyPreview();
  const { calendars } = useCalendars();
  const [leaveEdit, setLeaveEdit] = useState<EmployeeLeave | null>(null);
+ const [allocationEditMonth, setAllocationEditMonth] = useState<string | null>(null);
  const [overtimeOpen, setOvertimeOpen] = useState(false);
  const [overtimeEdit, setOvertimeEdit] = useState<EmployeeOvertime | null>(null);
  const [overtimeDelete, setOvertimeDelete] = useState<EmployeeOvertime | null>(null);
@@ -153,8 +156,8 @@ function EmployeeDetails() {
   period: <EmployeeAssignmentPeriod from={from} until={until} employee={employee} calendar={workCalendarForTasks} recordedHours={recordedHours} percent={percent} />,
   duration: <EmployeeAssignmentDuration from={from} until={until} employee={employee} calendar={workCalendarForTasks} recordedHours={recordedHours} percent={percent} />,
  });
- const requestTasks = resourceRequests.filter((r) => r.status === "Fulfilled" && r.assignedTo === employee.name && r.task).map((r) => ({ task: r.task ?? "", project: r.project, ...(r.periodStart ? assignment(r.periodStart, r.periodEnd ?? r.until, r.durationHours) : assignment(`${r.from}-01`, `${r.until}-${new Date(Number(r.until.slice(0, 4)), Number(r.until.slice(5)), 0).getDate()}`)) }));
- const assignmentTasks = employee.allocations.filter((a) => a.task).map((a) => ({ task: a.task ?? "", project: a.project, ...assignment(`${a.from}-01`, `${a.until}-${new Date(Number(a.until.slice(0, 4)), Number(a.until.slice(5)), 0).getDate()}`, undefined, a.percent) }));
+ const requestTasks = resourceRequests.filter((r) => r.status !== "Declined" && (r.assignees ?? [r.assignedTo]).includes(employee.name) && r.task).map((r) => { const p = placementFor(r, employee.name); return { task: r.task ?? "", project: r.project, ...assignment(p.from.length > 7 ? p.from : `${p.from}-01`, p.until.length > 7 ? p.until : `${p.until}-${new Date(Number(p.until.slice(0, 4)), Number(p.until.slice(5)), 0).getDate()}`, r.durationHours, p.percent) }; });
+ const assignmentTasks = employee.allocations.filter((a) => a.task).map((a) => ({ task: a.task ?? "", project: a.project, ...assignment(a.periodStart ?? `${a.from}-01`, a.periodEnd ?? `${a.until}-${new Date(Number(a.until.slice(0, 4)), Number(a.until.slice(5)), 0).getDate()}`, undefined, a.percent) }));
  const employeeScheduleTasks = projects.filter((p) => employee.projects.includes(p.name)).flatMap((p) => {
    const cached = PLAN_CACHE.get(p.id) as { milestones?: ReturnType<typeof seedMilestones> } | undefined;
    const items = cached?.milestones ?? (employee.demo ? seedMilestones(p) : []);
@@ -260,12 +263,13 @@ function EmployeeDetails() {
     </TabsContent>
    <TabsContent value="projects" className="mt-0">
     <EmptyRegion id="employee-projects">{months.some((m) => monthlyProjectAllocations(employee, m).total > 0) ? <DataTable
-     headers={[t.month, t.project, tc.allocationPercent, tc.totalAllocation]}
+     headers={[t.month, t.project, tc.allocationPercent, tc.totalAllocation, ""]}
      rows={months.map((m) => { const row = monthlyProjectAllocations(employee, m); return [
       monthLabel(m),
       row.projects.length ? <div className="space-y-1.5">{row.projects.map((a) => <div key={a.project}>{projectLink(a.project)}</div>)}</div> : <span className="text-muted-foreground">—</span>,
       row.projects.length ? <div className="space-y-1.5">{row.projects.map((a) => <div key={a.project} className="num-mono">{a.percent}%</div>)}</div> : <span className="text-muted-foreground">—</span>,
       <span className={`num-mono font-medium ${row.total > 100 ? "text-rag-red" : "text-foreground"}`}>{row.total}%</span>,
+      row.projects.length ? <TableRowActions editLabel={`Edit allocations · ${monthLabel(m)}`} onEdit={() => setAllocationEditMonth(m)} /> : null,
      ]; })}
     /> : <EmptyState art="charts" title={tc.noAllocT} description={tc.noAllocD} />}</EmptyRegion>
    </TabsContent>
@@ -395,6 +399,12 @@ function EmployeeDetails() {
    updateEmployee(employee.id, (e) => ({ overtime: (e.overtime ?? []).filter((v) => v.id !== overtimeDelete.id) }));
    setOvertimeDelete(null); toast.success(tc.overtimeRemoved);
   }}>{overtimeDelete && <div className="space-y-1 text-sm"><p>{formatDateWithYear(overtimeDelete.date)} · {overtimeDelete.hours}h</p>{overtimeDelete.remark && <p className="text-muted-foreground">{overtimeDelete.remark}</p>}</div>}</ConfirmDialog>
+  {allocationEditMonth && <EditProjectAllocationsDialog key={allocationEditMonth} employee={employee} month={allocationEditMonth} onClose={() => setAllocationEditMonth(null)} onSave={(values) => {
+   const editedMonth = allocationEditMonth;
+   setEmployees((prev) => prev.map((person) => person.id === employee.id ? editMonthlyProjectAllocations(person, editedMonth, values) : person));
+   setAllocationEditMonth(null);
+   toast.success(t.monthUpdated, { description: monthLabel(editedMonth) });
+  }} />}
   <MonthlyPlanDialog employee={employee} field={planField === "salary" ? "salary" : null} onClose={() => setPlanField(null)} defaultStart={selectedMonth} onApply={requestMonthlyPlan} />
   <MonthEditDialog employee={employee} edit={editMonth} onClose={() => setEditMonth(null)} onSave={(m, field, value) => { setMonthOverride(employee.id, m, { [field]: value }); setEditMonth(null); toast.success(t.monthUpdated, { description: monthLabel(m) }); }} />
   <LeaveDialog open={leaveOpen} record={leaveEdit} onClose={() => { setLeaveOpen(false); setLeaveEdit(null); }} onAdd={(leave) => {

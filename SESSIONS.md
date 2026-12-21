@@ -1,3 +1,10 @@
+## 2026-12-21 — Shared request fulfillment and monthly allocation editing
+- Resources Fulfill always supports multiple same-role active employees, including a one-person request. Each selected employee has editable allocation (%) and start/end dates; switching employee keeps their draft values. Peak utilization and over-allocation warnings follow that employee's inputs.
+- Confirmation resolves the request without requiring 100% capacity coverage, as requested. Actual request coverage remains informational; individual placements populate Team, employee allocations and precise task periods.
+- Projects & allocation monthly rows use the shared hover/focus Edit action. The dialog edits each project's percentage for that month only, shows the total and warns above 100%; saving preserves neighboring months and linked task/request identities.
+- Fixed the schedule's fulfilled-request reader to include all assignees instead of requiring the legacy single assignedTo field. Demand summaries read actual placed capacity rather than treating each assignee as a full seat.
+- Verification: 45 focused tests passed for allocation validation, 50/50 and 33/33/33 splits, individual periods, Team, schedule names, month-isolated edits, heatmap and salary. Browser confirmed multi-selection, individual values retained on switching, below-target confirmation, monthly hover Edit and save/reload with neighboring months unchanged. Review's schedule assignment finding fixed; build OK.
+
 ## 2026-12-20 — Project Risks table only
 - Removed the Table / Heat map switcher from project workspace Risks; the project register always displays its table. The standalone Risk Register retains both views. Search, filters and risk actions are unchanged.
 

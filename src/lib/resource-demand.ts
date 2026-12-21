@@ -1,4 +1,5 @@
-import { requestCapacityPercent, requestQuantity, requestAssignees, type ResourceRequest } from "./projects-store";
+import { requestCoveredPercent, requestTargetPercent } from "./direct-allocation";
+import { requestCapacityPercent, requestQuantity, type ResourceRequest } from "./projects-store";
 import { currentUtilization, type Employee } from "./employees-store";
 
 type Priority = ResourceRequest["priority"];
@@ -17,7 +18,8 @@ export function buildManpowerPlan(requests: ResourceRequest[], pool: Employee[])
   requests.filter((r) => r.status !== "Declined").forEach((r) => {
     const row = map.get(r.role) ?? { demand: 0, supply: 0, pending: 0 };
     const qty = requestQuantity(r);
-    const filled = Math.min(requestAssignees(r).length, qty);
+    const covered = Math.min(requestCoveredPercent(r), requestTargetPercent(r));
+    const filled = covered / requestCapacityPercent(r);
     row.demand += requestFte(r) * qty;
     row.supply += requestFte(r) * filled;
     row.pending += qty - filled;
@@ -33,7 +35,7 @@ export function buildManpowerPlan(requests: ResourceRequest[], pool: Employee[])
 export function buildSkillDemand(requests: ResourceRequest[], pool: Employee[]) {
   const map = new Map<string, { role: string; required: number; priority: Priority; from: string; until: string }>();
   requests.filter((r) => r.status === "Pending").forEach((r) => {
-    const remaining = requestQuantity(r) - Math.min(requestAssignees(r).length, requestQuantity(r));
+    const remaining = Math.max(0, requestTargetPercent(r) - requestCoveredPercent(r)) / requestCapacityPercent(r);
     if (remaining <= 0) return;
     const key = `${r.role} (${r.skill})`;
     const row = map.get(key);

@@ -1,3 +1,4 @@
+import { placementFor } from "@/lib/direct-allocation";
 import { guardDeletedEmployee } from "@/components/EmployeeLifecycle";
 import { formatDateWithYear } from "@/lib/date-format";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
@@ -46,13 +47,14 @@ export function projectTeam(project: string, requests: ResourceRequest[]): TeamM
   for (const r of requests) {
     if (r.project !== project || r.status === "Declined") continue;
     const employment = r.employment ?? employmentFromFte(r.fte);
-    const percent = requestCapacityPercent(r);
     const cov = requestCoverage(r);
     for (const name of requestAssignees(r)) {
+      const placement = placementFor(r, name);
+      const percent = placement.percent;
       const prev = map.get(name);
-      const w = cov === "project" ? undefined : { from: dayFrom(r.periodStart ?? r.from), until: dayUntil(r.periodEnd ?? r.until) };
+      const w = cov === "project" && !r.placements?.[name] ? undefined : { from: dayFrom(placement.from), until: dayUntil(placement.until) };
       const taskOnly = cov === "task";
-      const displayPeriod = cov === "project" ? undefined : { from: r.periodStart ?? r.from, until: r.periodEnd ?? r.until, durationHours: r.durationHours };
+      const displayPeriod = cov === "project" && !r.placements?.[name] ? undefined : { from: placement.from, until: placement.until, durationHours: r.durationHours };
       if (!prev) map.set(name, { name, role: r.role, employment, percent, window: w, taskOnly, coverage: cov, ...(displayPeriod ? { displayPeriod } : {}) });
       else {
         if (employment === "Full time") prev.employment = "Full time";
@@ -60,7 +62,7 @@ export function projectTeam(project: string, requests: ResourceRequest[]): TeamM
         prev.taskOnly = prev.taskOnly && taskOnly;
         if (COV_RANK[cov] > COV_RANK[prev.coverage]) prev.coverage = cov;
         prev.window = !prev.window || !w ? undefined : { from: w.from < prev.window.from ? w.from : prev.window.from, until: w.until > prev.window.until ? w.until : prev.window.until };
-        if (prev.coverage === "project") delete prev.displayPeriod;
+        if (prev.coverage === "project" && !displayPeriod) delete prev.displayPeriod;
         else if (displayPeriod) {
           const earlier = prev.displayPeriod;
           prev.displayPeriod = earlier ? {

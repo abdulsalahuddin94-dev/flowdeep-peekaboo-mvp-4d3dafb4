@@ -2,7 +2,7 @@ import { useSyncExternalStore } from "react";
 import { resources, projects } from "@/lib/mock-data";
 
 export type EmploymentType = { id: string; name: string; description?: string; active: boolean };
-export type EmployeeAllocation = { id: string; project: string; role: string; percent: number; from: string; until: string; task?: string };
+export type EmployeeAllocation = { id: string; project: string; role: string; percent: number; from: string; until: string; task?: string; periodStart?: string; periodEnd?: string };
 /** "Leave" spans whole days (from–until); "Partial" is a few hours on one day (`hours`). */
 export type EmployeeLeave = { id: string; type: "Leave" | "Partial"; from: string; until: string; days: number; hours?: number; remark?: string };
 /** `from`/`until` are the travel dates; `workFrom`/`workUntil` the days worked on site. Costs in USD. */

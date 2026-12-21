@@ -81,3 +81,10 @@ test("Team empty state waits on Resources while a request is open", () => {
   assert.equal(teamEmptyVariant([{ ...base, id: "1", project: "P", role: "QA", status: "Fulfilled", assignedTo: "Ann" }]), "none");
   assert.equal(teamEmptyVariant([{ ...base, id: "1", project: "P", role: "QA", status: "Declined" }]), "none");
 });
+
+test("shared request team members keep individual allocation percentages and periods", () => {
+  const req = { ...base, id: "shared", project: "P", role: "Developer", status: "Fulfilled" as const, assignees: ["Ann", "Bob"], placements: { Ann: { percent: 33, from: "2026-03-10", until: "2026-04-20" }, Bob: { percent: 50, from: "2026-04-01", until: "2026-05-31" } } };
+  const team = projectTeam("P", [req]);
+  assert.deepEqual(team.map((m) => m.percent), [33, 50]);
+  assert.deepEqual(team.map((m) => m.window), [{ from: "2026-03-10", until: "2026-04-20" }, { from: "2026-04-01", until: "2026-05-31" }]);
+});

@@ -156,3 +156,9 @@
 - [x] Split project Risks and Issues tabs; rename Collected to Recognized; remove Employees summary cards; new heatmap bands.
 - [x] Request role capacity %, Resources Add allocation flow, employee Projects & allocation monthly table; verified.
 - [x] Project Schedule fixed header — user confirmed keeping the existing header unchanged; no app changes requested.
+
+- [x] Fulfill: multi-person capacity split with individual editable periods and percentages, consistent Team and assignments.
+- [x] Projects & allocation: hover Edit for monthly project percentages, preserving other months.
+- [x] Verify allocation rules and browser flows; log and commit.
+
+- [x] Allow confirming Fulfill below requested capacity, without forcing 100% coverage.

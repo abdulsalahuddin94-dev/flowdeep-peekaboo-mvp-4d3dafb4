@@ -1,6 +1,8 @@
 import { CapacityPlanDialog } from "@/components/CapacityPlanDialog";
+import { AddAllocationDialog } from "@/components/AddAllocationDialog";
 import { EditProjectAllocationsDialog } from "@/components/EditProjectAllocationsDialog";
-import { editMonthlyProjectAllocations, placementFor } from "@/lib/direct-allocation";
+import { allocationImpact, applyDirectAllocation, editMonthlyProjectAllocations, placementFor } from "@/lib/direct-allocation";
+import { isEmployeeAvailable } from "@/lib/employee-links";
 import { EmployeeAssignmentDuration, EmployeeAssignmentPeriod } from "@/components/EmployeeAssignmentPeriod";
 import { TableRowActions } from "@/components/TableRowActions";
 import { capacityPlanMonths, projectChargePercent, type CapacityPlan } from "@/lib/capacity-plan";
@@ -61,6 +63,7 @@ const H = {
   ar: { pageTitle: "بيانات الموظف", gender: "النوع", age: "العمر", years: "سنة", backToEmployees: "العودة إلى الموظفين", backToTeam: "العودة إلى الفريق", actions: "إجراءات الموظف", edit: "تعديل", activate: "تنشيط", deactivate: "إلغاء التنشيط", del: "حذف", active: "نشط", inactive: "غير نشط", sureToggle: "هل أنت متأكد؟" },
 };
 const th = H.en;
+const ALLOCATION = { en: { add: "Add allocation", saved: "Allocation added" }, ar: { add: "إضافة تخصيص", saved: "تمت إضافة التخصيص" } };
 const C = {
  en: { projectsAllocation: "Projects & allocation", allocationPercent: "Allocation %", totalAllocation: "Total allocation", noAllocT: "No project allocations yet", noAllocD: "Projects this employee is allocated to will appear here month by month.", inProgress: "In progress", total: "total", availableDays: "Available days", workingDays: "Working days", leaves: "Leaves", overtime: "Overtime", overtimeEmpty: "No overtime records yet", overtimeHours: "Overtime hours", addOvertime: "Add overtime", editOvertime: "Edit overtime", deleteOvertimeT: "Delete this overtime record?", deleteOvertimeD: "This record will be permanently removed. This cannot be undone.", overtimeSaved: "Overtime saved", overtimeRemoved: "Overtime deleted", date: "Date", invalidOvertime: "Enter a date and hours between 0 and 24.", overwriteCapacityT: "Overwrite existing capacity?", overwriteCapacityD: "Some selected months already have a capacity plan. Continuing will overwrite their capacity and working days.", affectedMonths: "Months that will be overwritten", overwrite: "Overwrite" },
  ar: { projectsAllocation: "المشاريع والتخصيص", allocationPercent: "نسبة التخصيص", totalAllocation: "إجمالي التخصيص", noAllocT: "لا توجد تخصيصات مشاريع بعد", noAllocD: "ستظهر هنا المشاريع المخصص لها هذا الموظف شهرًا بشهر.", inProgress: "قيد التنفيذ", total: "إجمالي", availableDays: "الأيام المتاحة", workingDays: "أيام العمل", leaves: "الإجازات", overtime: "العمل الإضافي", overtimeEmpty: "لا توجد سجلات عمل إضافي بعد", overtimeHours: "ساعات العمل الإضافي", addOvertime: "إضافة عمل إضافي", editOvertime: "تعديل العمل الإضافي", deleteOvertimeT: "حذف سجل العمل الإضافي هذا؟", deleteOvertimeD: "سيتم حذف هذا السجل نهائيًا ولا يمكن التراجع عن الحذف.", overtimeSaved: "تم حفظ العمل الإضافي", overtimeRemoved: "تم حذف العمل الإضافي", date: "التاريخ", invalidOvertime: "أدخل تاريخًا وساعات أكثر من صفر وحتى ٢٤.", overwriteCapacityT: "استبدال السعة الحالية؟", overwriteCapacityD: "بعض الشهور المختارة لديها خطة سعة بالفعل. بالمتابعة سيتم استبدال السعة وعدد أيام العمل في هذه الشهور.", affectedMonths: "الشهور التي سيتم استبدالها", overwrite: "استبدال" },
@@ -84,13 +87,14 @@ function DataTable({ headers, rows, onRowClick }: { headers: ReactNode[]; rows: 
   return <StyledTable className="[&_th]:whitespace-normal [&_th]:text-xs [&_td]:py-4"><StyledTableHeader><StyledTableHeaderRow>{headers.map((h, i) => <StyledTableHead key={i}>{h}</StyledTableHead>)}</StyledTableHeaderRow></StyledTableHeader><StyledTableBody>{rows.length ? rows.map((row, i) => <StyledTableRow key={i} onClick={onRowClick ? () => onRowClick(i) : undefined} className={onRowClick ? "cursor-pointer" : undefined}>{row.map((value, j) => <StyledTableCell key={j} className="whitespace-normal break-words text-sm">{value}</StyledTableCell>)}</StyledTableRow>) : <StyledTableRow><StyledTableCell colSpan={headers.length} className="py-8 text-center text-muted-foreground">{t.empty}</StyledTableCell></StyledTableRow>}</StyledTableBody></StyledTable>;
 }
 function EmployeeDetails() {
- const { employeeId } = Route.useParams(); const search = Route.useSearch(); const back = employeeBackTarget(search); const { employees, employmentTypes, setMonthlyPlan, setMonthOverride, addTrip, removeTrip, addLeave, removeLeave, setEmployees, updateEmployee } = useEmployees(); const { projects } = useProjects(); const { resourceRequests } = useResourceRequests();
+ const { employeeId } = Route.useParams(); const search = Route.useSearch(); const back = employeeBackTarget(search); const { employees, employmentTypes, setMonthlyPlan, setMonthOverride, addTrip, removeTrip, addLeave, removeLeave, setEmployees, updateEmployee } = useEmployees(); const { projects } = useProjects(); const { resourceRequests, addResourceRequest, updateResourceRequest } = useResourceRequests();
  const employee = employees.find((e) => e.id === employeeId);
  const { meetings } = useMeetings(); const { actions } = useActions();
  const { enabled: emptyPreview } = useEmptyPreview();
  const { calendars } = useCalendars();
  const [leaveEdit, setLeaveEdit] = useState<EmployeeLeave | null>(null);
  const [allocationEditMonth, setAllocationEditMonth] = useState<string | null>(null);
+ const [allocationOpen, setAllocationOpen] = useState(false);
  const [overtimeOpen, setOvertimeOpen] = useState(false);
  const [overtimeEdit, setOvertimeEdit] = useState<EmployeeOvertime | null>(null);
  const [overtimeDelete, setOvertimeDelete] = useState<EmployeeOvertime | null>(null);
@@ -200,6 +204,8 @@ function EmployeeDetails() {
    <PageHeader
     title={th.pageTitle}
     actions={
+     <div className="flex items-center gap-2" dir="ltr">
+     <Button variant="primary" disabled={!isEmployeeAvailable(employee)} onClick={() => setAllocationOpen(true)}><Plus size={16} />{ALLOCATION.en.add}</Button>
      <DropdownMenu>
       <DropdownMenuTrigger asChild>
        <Button size="icon" variant="outline" aria-label={th.actions} className="h-9 w-9 rounded-lg border-border"><MoreHorizontal size={16} className="rotate-90" /></Button>
@@ -210,6 +216,7 @@ function EmployeeDetails() {
        <DropdownMenuItem className="text-rag-red focus:text-rag-red" onClick={() => lifecycle.requestDelete(employee)}><DeleteAction size={14} className="mr-2" />{th.del}</DropdownMenuItem>
       </DropdownMenuContent>
      </DropdownMenu>
+     </div>
     }
    />
    <header className="glass-card space-y-5 p-5">
@@ -399,6 +406,13 @@ function EmployeeDetails() {
    updateEmployee(employee.id, (e) => ({ overtime: (e.overtime ?? []).filter((v) => v.id !== overtimeDelete.id) }));
    setOvertimeDelete(null); toast.success(tc.overtimeRemoved);
   }}>{overtimeDelete && <div className="space-y-1 text-sm"><p>{formatDateWithYear(overtimeDelete.date)} · {overtimeDelete.hours}h</p>{overtimeDelete.remark && <p className="text-muted-foreground">{overtimeDelete.remark}</p>}</div>}</ConfirmDialog>
+  <AddAllocationDialog key={employee.id} open={allocationOpen} onOpenChange={setAllocationOpen} pool={employees} employeeId={employee.id} onAdd={(input) => {
+   const { before, after } = allocationImpact(employee, input.from, input.until, input.percent);
+   const id = addResourceRequest({ project: input.project, scope: "team", coverage: "period", role: employee.role, skill: "Mid", fte: input.percent / 100, capacityPercent: input.percent, from: input.from, until: input.until, periodStart: input.from, periodEnd: input.until, priority: "Medium", submittedBy: "Resources", notes: "" });
+   updateResourceRequest(id, { status: "Fulfilled", assignedTo: employee.name, assignees: [employee.name], allocation: input.percent, utilBefore: before, utilAfter: after, utilByPerson: { [employee.name]: { before, after } }, decidedOn: new Date().toISOString().slice(0, 10) });
+   setEmployees((prev) => prev.map((person) => person.id === employee.id ? applyDirectAllocation(person, input, id) : person));
+   toast.success(ALLOCATION.en.saved, { description: `${input.project} · ${input.percent}%` });
+  }} />
   {allocationEditMonth && <EditProjectAllocationsDialog key={allocationEditMonth} employee={employee} month={allocationEditMonth} onClose={() => setAllocationEditMonth(null)} onSave={(values) => {
    const editedMonth = allocationEditMonth;
    setEmployees((prev) => prev.map((person) => person.id === employee.id ? editMonthlyProjectAllocations(person, editedMonth, values) : person));

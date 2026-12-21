@@ -1,3 +1,6 @@
+## 2026-12-21 — Add allocation from employee details
+- Added the primary Add allocation button immediately to the physical left of the employee actions menu. It reuses the Resources dialog with the current employee preselected and locked, and saves through the existing request and employee allocation flows. Unavailable employees retain the existing allocation restriction.
+
 ## 2026-12-21 — Shared request fulfillment and monthly allocation editing
 - Resources Fulfill always supports multiple same-role active employees, including a one-person request. Each selected employee has editable allocation (%) and start/end dates; switching employee keeps their draft values. Peak utilization and over-allocation warnings follow that employee's inputs.
 - Confirmation resolves the request without requiring 100% capacity coverage, as requested. Actual request coverage remains informational; individual placements populate Team, employee allocations and precise task periods.

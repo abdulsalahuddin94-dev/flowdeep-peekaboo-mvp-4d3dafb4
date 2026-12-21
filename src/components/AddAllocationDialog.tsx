@@ -17,10 +17,10 @@ const T = {
 const tone = (v: number) => (v > 100 ? "text-rag-red" : v > 80 ? "text-rag-amber" : "text-rag-green");
 
 /** Resources places someone on a project in four steps: project, employee, period, allocation. */
-export function AddAllocationDialog({ open, onOpenChange, pool, onAdd, lang = "en" }: { open: boolean; onOpenChange: (open: boolean) => void; pool: Employee[]; onAdd: (input: DirectAllocationInput) => void; lang?: "en" | "ar" }) {
+export function AddAllocationDialog({ open, onOpenChange, pool, onAdd, employeeId, lang = "en" }: { open: boolean; onOpenChange: (open: boolean) => void; pool: Employee[]; onAdd: (input: DirectAllocationInput) => void; employeeId?: string; lang?: "en" | "ar" }) {
   const t = T[lang];
   const { projects } = useProjects();
-  const blank = { project: "", employeeId: "", from: "", until: "", percent: 100 };
+  const blank = { project: "", employeeId: employeeId ?? "", from: "", until: "", percent: 100 };
   const [v, setV] = useState<DirectAllocationInput>(blank);
   const [errors, setErrors] = useState<DirectAllocationErrors>({});
   const candidates = pool.filter(isEmployeeAvailable);
@@ -47,14 +47,14 @@ export function AddAllocationDialog({ open, onOpenChange, pool, onAdd, lang = "e
             </Select>
           </Field>
           <Field label={t.employee} htmlFor="allocation-employee" required error={errors.employee}>
-            <Select value={v.employeeId} onValueChange={(employeeId) => set({ employeeId }, "employee")}>
+            {employeeId ? <Input id="allocation-employee" value={employee?.name ?? ""} readOnly /> : <Select value={v.employeeId} onValueChange={(employeeId) => set({ employeeId }, "employee")}>
               <SelectTrigger id="allocation-employee"><SelectValue placeholder={t.selectEmployee} /></SelectTrigger>
               <SelectContent>
                 {candidates.length === 0 ? <div className="px-3 py-2 text-sm text-muted-foreground">{t.noEmployees}</div> : candidates.map((e) => (
                   <SelectItem key={e.id} value={e.id}>{e.name} - {employeeShortTitle(e)} <span className={`num-mono ${tone(utilOf(e))}`}>{utilOf(e)}%</span></SelectItem>
                 ))}
               </SelectContent>
-            </Select>
+            </Select>}
           </Field>
           <div className="grid grid-cols-2 gap-3">
             <Field label={t.start} required error={errors.period}>

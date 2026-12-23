@@ -1,3 +1,6 @@
+## 2026-12-23 — Trips destination filters
+- Trips filters now show Project, Country, City and Year in order, replacing Employee with searchable multi-select City. Organization trips retain Country, City and Year only because they have no project. Existing search, drawer styling and year overlap behaviour are unchanged.
+
 ## 2026-12-21 — Add allocation from employee details
 - Added the primary Add allocation button immediately to the physical left of the employee actions menu. It reuses the Resources dialog with the current employee preselected and locked, and saves through the existing request and employee allocation flows. Unavailable employees retain the existing allocation restriction.
 

@@ -1,7 +1,7 @@
 import type { Employee, EmployeeTrip } from "./employees-store";
 
 export type CompanyTrip = { key: string; trip: EmployeeTrip; travelers: { id: string; name: string }[]; totalCost: number };
-export type CompanyTripFilters = { query: string; projects: string[]; countries: string[]; employees: string[]; years: string[]; tripType?: "project" | "organization" };
+export type CompanyTripFilters = { query: string; projects: string[]; countries: string[]; cities: string[]; years: string[]; tripType?: "project" | "organization" };
 
 export function companyTrips(employees: Employee[]): CompanyTrip[] {
   const groups = new Map<string, CompanyTrip>();
@@ -27,6 +27,6 @@ export function filterCompanyTrips(trips: CompanyTrip[], filters: CompanyTripFil
     && (!query || [trip.project, trip.country, trip.city, trip.purpose, trip.milestone, ...travelers.map((v) => v.name)].filter(Boolean).join(" ").toLowerCase().includes(query))
     && matches(filters.projects, [trip.project ?? ""])
     && matches(filters.countries, [trip.country])
-    && matches(filters.employees, travelers.map((v) => v.id))
+    && matches(filters.cities, [trip.city])
     && (!filters.years.length || filters.years.some((year) => trip.from <= `${year}-12-31` && trip.until >= `${year}-01-01`)));
 }

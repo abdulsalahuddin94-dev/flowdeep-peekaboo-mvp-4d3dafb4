@@ -29,8 +29,8 @@ export const Route = createFileRoute("/trips/")({
 });
 
 const T = {
-  en: { title: "Trips", projectTrips: "Project trips", organizationTrips: "Organization trips", search: "Search destination, project or traveler", organizationSearch: "Search destination, purpose or traveler", add: "Add trip", project: "Project", country: "Country", employee: "Employee", year: "Year", allProjects: "All projects", allCountries: "All countries", allEmployees: "All employees", allYears: "All years", destination: "Destination", purpose: "Purpose", travelers: "Travelers", travel: "Travel dates", work: "Trip work dates", total: "Total cost", empty: "No trips yet", noMatch: "No trips match these filters", noMatchDescription: "Try another search or clear your filters.", unlinked: "No project" },
-  ar: { title: "الرحلات", projectTrips: "رحلات المشاريع", organizationTrips: "رحلات المؤسسة", search: "ابحث بالوجهة أو المشروع أو المسافر", organizationSearch: "ابحث بالوجهة أو الغرض أو المسافر", add: "إضافة رحلة", project: "المشروع", country: "الدولة", employee: "الموظف", year: "السنة", allProjects: "كل المشاريع", allCountries: "كل الدول", allEmployees: "كل الموظفين", allYears: "كل السنوات", destination: "الوجهة", purpose: "الغرض", travelers: "المسافرون", travel: "تواريخ السفر", work: "تواريخ العمل في الرحلة", total: "إجمالي التكلفة", empty: "لا توجد رحلات بعد", noMatch: "لا توجد رحلات تطابق الفلاتر", noMatchDescription: "جرّب بحثًا آخر أو امسح الفلاتر.", unlinked: "بدون مشروع" },
+  en: { title: "Trips", projectTrips: "Project trips", organizationTrips: "Organization trips", search: "Search destination, project or traveler", organizationSearch: "Search destination, purpose or traveler", add: "Add trip", project: "Project", country: "Country", city: "City", year: "Year", allProjects: "All projects", allCountries: "All countries", allCities: "All cities", allYears: "All years", destination: "Destination", purpose: "Purpose", travelers: "Travelers", travel: "Travel dates", work: "Trip work dates", total: "Total cost", empty: "No trips yet", noMatch: "No trips match these filters", noMatchDescription: "Try another search or clear your filters.", unlinked: "No project" },
+  ar: { title: "الرحلات", projectTrips: "رحلات المشاريع", organizationTrips: "رحلات المؤسسة", search: "ابحث بالوجهة أو المشروع أو المسافر", organizationSearch: "ابحث بالوجهة أو الغرض أو المسافر", add: "إضافة رحلة", project: "المشروع", country: "الدولة", city: "المدينة", year: "السنة", allProjects: "كل المشاريع", allCountries: "كل الدول", allCities: "كل المدن", allYears: "كل السنوات", destination: "الوجهة", purpose: "الغرض", travelers: "المسافرون", travel: "تواريخ السفر", work: "تواريخ العمل في الرحلة", total: "إجمالي التكلفة", empty: "لا توجد رحلات بعد", noMatch: "لا توجد رحلات تطابق الفلاتر", noMatchDescription: "جرّب بحثًا آخر أو امسح الفلاتر.", unlinked: "بدون مشروع" },
 };
 
 function CompanyTripsPage() {
@@ -44,14 +44,13 @@ function CompanyTripsPage() {
   const [query, setQuery] = useState("");
   const [projectFilter, setProjectFilter] = useState<string[]>([]);
   const [countries, setCountries] = useState<string[]>([]);
-  const [people, setPeople] = useState<string[]>([]);
+  const [cities, setCities] = useState<string[]>([]);
   const [years, setYears] = useState<string[]>([]);
   const trips = useMemo(() => companyTrips(employees), [employees]);
-  const scopedTrips = useMemo(() => filterCompanyTrips(trips, { query: "", projects: [], countries: [], employees: [], years: [], tripType: organization ? "organization" : "project" }), [trips, organization]);
-  const filtered = filterCompanyTrips(scopedTrips, { query, projects: organization ? [] : projectFilter, countries, employees: people, years });
+  const scopedTrips = useMemo(() => filterCompanyTrips(trips, { query: "", projects: [], countries: [], cities: [], years: [], tripType: organization ? "organization" : "project" }), [trips, organization]);
+  const filtered = filterCompanyTrips(scopedTrips, { query, projects: organization ? [] : projectFilter, countries, cities, years });
   const options = (values: string[]) => [...new Set(values)].sort().map((value) => ({ value, label: value }));
   const group = (key: string, label: string, value: string[], onChange: (value: string[]) => void, all: string, choices: { value: string; label: string }[]): MultiFilterGroup => ({ key, label, value, onChange, mode: "multi", searchable: true, showAll: true, options: [{ value: "all", label: all }, ...choices] });
-  const travelers = [...new Map(scopedTrips.flatMap((v) => v.travelers).map((v) => [v.id, { value: v.id, label: v.name }])).values()].sort((a, b) => a.label.localeCompare(b.label));
   const yearOptions = options(scopedTrips.flatMap(({ trip }) => {
     const start = Number(trip.from.slice(0, 4)); const end = Number(trip.until.slice(0, 4));
     return Array.from({ length: Math.max(0, end - start + 1) }, (_, i) => String(start + i));
@@ -59,7 +58,7 @@ function CompanyTripsPage() {
   const filters: MultiFilterGroup[] = [
     ...(organization ? [] : [group("project", t.project, projectFilter, setProjectFilter, t.allProjects, options(scopedTrips.map((v) => v.trip.project ?? "")))]),
     group("country", t.country, countries, setCountries, t.allCountries, options(scopedTrips.map((v) => v.trip.country))),
-    group("employee", t.employee, people, setPeople, t.allEmployees, travelers),
+    group("city", t.city, cities, setCities, t.allCities, options(scopedTrips.map((v) => v.trip.city))),
     group("year", t.year, years, setYears, t.allYears, yearOptions),
   ];
   const headers = [t.destination, ...(organization ? [] : [t.project]), t.purpose, t.travelers, t.travel, t.work, t.total];

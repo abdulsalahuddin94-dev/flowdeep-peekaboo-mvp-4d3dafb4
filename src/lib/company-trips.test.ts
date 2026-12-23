@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { SEED_EMPLOYEES } from "./employees-store";
 import { companyTrips, filterCompanyTrips } from "./company-trips";
 
-const filters = { query: "", projects: [], countries: [], employees: [], years: [] };
+const filters = { query: "", projects: [], countries: [], cities: [], years: [] };
 
 test("company Trips includes every employee trip without merging groups from different projects", () => {
   const groups = companyTrips(SEED_EMPLOYEES);
@@ -23,10 +23,21 @@ test("company Trips separates project and organization travel", () => {
   assert.equal(organization.find((group) => group.trip.groupId === "org-pmo-summit-2027")?.travelers.length, 2);
 });
 
-test("company Trips combines search with project, country, employee and year filters", () => {
+test("company Trips combines search with project, country, city and year filters", () => {
   const groups = companyTrips(SEED_EMPLOYEES);
-  const matching = filterCompanyTrips(groups, { query: "Mei", projects: ["ERP System Upgrade"], countries: ["United Arab Emirates"], employees: ["EMP-003"], years: ["2027"] });
+  const matching = filterCompanyTrips(groups, { query: "Mei", projects: ["ERP System Upgrade"], countries: ["United Arab Emirates"], cities: ["Dubai"], years: ["2027"] });
   assert.equal(matching.length, 1);
   assert.equal(matching[0]?.trip.id, "trip-erp-cutover-dubai");
   assert.equal(filterCompanyTrips(groups, { ...filters, query: "does not exist" }).length, 0);
+});
+
+test("city filter supports multiple choices and combines with country", () => {
+  const groups = companyTrips(SEED_EMPLOYEES);
+  const dubai = filterCompanyTrips(groups, { ...filters, cities: ["Dubai"] });
+  assert.ok(dubai.length > 0);
+  assert.ok(dubai.every(({ trip }) => trip.city === "Dubai"));
+  const both = filterCompanyTrips(groups, { ...filters, cities: ["Dubai", "Riyadh"] });
+  assert.ok(both.length > dubai.length);
+  assert.ok(both.every(({ trip }) => ["Dubai", "Riyadh"].includes(trip.city)));
+  assert.equal(filterCompanyTrips(groups, { ...filters, cities: ["Dubai"], countries: ["Saudi Arabia"] }).length, 0);
 });

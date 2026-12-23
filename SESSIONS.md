@@ -1,3 +1,6 @@
+## 2026-12-23 — Employee capacity daily-hours tooltip
+- Monthly capacity values in employee details show Hours/day on hover or keyboard focus using the shared DS02 tooltip and each month’s existing daily-hours value. Monthly capacity display and calculations are unchanged; English and Arabic labels included.
+
 ## 2026-12-23 — Trips destination filters
 - Trips filters now show Project, Country, City and Year in order, replacing Employee with searchable multi-select City. Organization trips retain Country, City and Year only because they have no project. Existing search, drawer styling and year overlap behaviour are unchanged.
 

@@ -313,7 +313,7 @@ function DrawerRow({ label, value, valueClass = "" }: { label: string; value: Re
   );
 }
 
-/** Assigned people for a request; hovering or focusing a person swaps the allocation summary to them. */
+/** Compact assigned people list with recorded utilization beside each person. */
 function AssignedSection({ req }: { req: ResourceRequest }) {
   const { employees } = useEmployees();
   const navigate = useNavigate();
@@ -321,15 +321,12 @@ function AssignedSection({ req }: { req: ResourceRequest }) {
   const target = requestTargetPercent(req);
   const coverage = requestCoveredPercent(req);
   const [active, setActive] = useState(names[0]);
-  const tone = (v: number) => v > 100 ? "text-rag-red" : v > 80 ? "text-rag-amber" : "text-rag-green";
+  const tone = (v: number) => v > 100 ? "text-rag-red" : "text-rag-green";
   const utilOf = (n: string) => req.utilByPerson?.[n] ?? (n === req.assignedTo && req.utilAfter != null ? { before: req.utilBefore ?? 0, after: req.utilAfter } : undefined);
   const cur = names.includes(active) ? active : names[0];
-  const share = cur ? placementFor(req, cur).percent : requestCapacityPercent(req);
-  const u = cur ? utilOf(cur) : undefined;
-  const total = u?.after ?? share;
   return (
     <div className="space-y-3">
-      {names.length > 0 && (
+      {names.length > 1 && (
         <div className="space-y-1.5">
           <div className="flex items-center justify-between text-xs text-muted-foreground">
             <span>Request coverage</span><span className="num-mono">{coverage}% / {target}%</span>
@@ -339,7 +336,7 @@ function AssignedSection({ req }: { req: ResourceRequest }) {
       <ul className="space-y-1">
         {names.map((n) => {
           const emp = employees.find((e) => e.name === n);
-          const pu = utilOf(n);
+          const utilization = utilOf(n)?.after ?? placementFor(req, n).percent;
           return (
             <li key={n}>
               <button type="button" onMouseEnter={() => setActive(n)} onFocus={() => setActive(n)}
@@ -353,26 +350,13 @@ function AssignedSection({ req }: { req: ResourceRequest }) {
                   <span className="block truncate text-sm text-foreground">{n}</span>
                   <span className="block truncate text-xs text-muted-foreground">{emp?.role ?? req.role}</span>
                 </span>
-                {pu && <span className={`num-mono text-sm ${tone(pu.after)}`}>{pu.after}%</span>}
+                <span className={`num-mono text-sm ${tone(utilization)}`}>{utilization}%</span>
               </button>
             </li>
           );
         })}
       </ul>
-      {cur && <DrawerRow label="Assignment period" value={<RequestPeriod from={placementFor(req, cur).from} until={placementFor(req, cur).until} inline />} />}
       {req.decidedOn && <DrawerRow label="Assigned on" value={formatDateWithYear(req.decidedOn)} />}
-      {cur && (
-        <div className="space-y-3 rounded-lg border border-border p-4">
-          {names.length > 1 && <div className="text-xs text-muted-foreground">{cur}</div>}
-          <div className="space-y-1.5">
-            <div className="flex justify-between text-sm"><span className="text-muted-foreground">Allocation on this project</span><span className="num-mono text-rag-green">{share}%</span></div>
-          </div>
-          <div className="space-y-1.5">
-            <div className="flex justify-between text-sm"><span className="text-muted-foreground">Total utilization</span><span className={`num-mono ${tone(total)}`}>{total}%</span></div>
-          </div>
-          {total > 100 && <p className="text-sm text-rag-red">{cur} is over-allocated by {total - 100}% in this period</p>}
-        </div>
-      )}
     </div>
   );
 }
@@ -386,7 +370,6 @@ function RequestSheet({ req, onClose }: { req: ResourceRequest | null; onClose: 
           <>
             <SheetHeader className="border-b border-border px-6 pb-4 pt-6 text-left">
               <div className="flex items-center gap-2">
-                <span className="num-mono text-xs text-muted-foreground">{req.id}</span>
                 <Badge variant="outline" className={statusTone(req.status)}>{req.status}</Badge>
                 <Badge variant="outline" className={PRIORITY_STYLE[req.priority]}>{req.priority}</Badge>
               </div>
@@ -396,21 +379,19 @@ function RequestSheet({ req, onClose }: { req: ResourceRequest | null; onClose: 
 
             <div className="flex-1 space-y-6 overflow-y-auto px-6 py-5">
               <section className="space-y-2">
-                <h4 className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">Request</h4>
+                <h4 className="text-xs font-semibold text-muted-foreground">Request</h4>
                 <DrawerRow label="Project" value={req.project} />
                 <DrawerRow label="Task" value={req.task ?? "—"} />
                 <DrawerRow label="Capacity" value={`${requestCapacityPercent(req)}%`} valueClass="num-mono" />
-                {requestQuantity(req) > 1 && <DrawerRow label="Employees needed" value={`${requestAssignees(req).length} / ${requestQuantity(req)} filled`} valueClass="num-mono" />}
                 <DrawerRow label="Period" value={<RequestPeriod from={req.periodStart ?? req.from} until={req.periodEnd ?? req.until} durationHours={req.durationHours} inline />} valueClass="num-mono" />
-                <DrawerRow label="Submitted On" value={req.submittedBy} />
                 <DrawerRow label="Submitted" value={/^\d{4}-\d{2}-\d{2}$/.test(req.date) ? formatDateWithYear(req.date) : req.date} />
                 {req.notes && (
-                  <p className="rounded-md border border-border bg-secondary/30 p-3 text-xs italic text-muted-foreground">"{req.notes}"</p>
+                  <p className="rounded-md border border-border p-3 text-xs text-muted-foreground">"{req.notes}"</p>
                 )}
               </section>
 
               <section className="space-y-2">
-                <h4 className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">Outcome</h4>
+                <h4 className="text-xs font-semibold text-muted-foreground">Outcome</h4>
                 {req.status === "Pending" && (
                   <p className="text-sm text-muted-foreground">{requestAssignees(req).length > 0 ? "Partially filled. Assign the remaining people" : "No decision taken yet. Fulfill or decline"}{requestAssignees(req).length > 0 ? " from the requests list." : ""} this request from the requests list.</p>
                 )}

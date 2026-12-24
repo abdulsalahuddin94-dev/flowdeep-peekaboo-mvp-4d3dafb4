@@ -1,3 +1,6 @@
+## 2026-12-24 — Compact resource request drawer reference
+- Matched the supplied compact layout: status and priority above the title; request fields and outlined notes; assigned employee rows with utilization and Assigned on. Coverage appears only for multiple assignees. Removed the extra allocation card, assignment-period row, warning text, request ID and submitter row from this view only. Utilization above 100% remains red; other values use green.
+
 ## 2026-12-24 — Resource request drawer without progress bars
 - Removed the request coverage, project allocation and total utilization bars from the resource request side drawer. Percentage values, employee details, assignment periods and over-allocation warnings remain unchanged.
 

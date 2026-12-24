@@ -1,3 +1,6 @@
+## 2026-12-24 — Resource request drawer without progress bars
+- Removed the request coverage, project allocation and total utilization bars from the resource request side drawer. Percentage values, employee details, assignment periods and over-allocation warnings remain unchanged.
+
 ## 2026-12-23 — Employee capacity daily-hours tooltip
 - Monthly capacity values in employee details show Hours/day on hover or keyboard focus using the shared DS02 tooltip and each month’s existing daily-hours value. Monthly capacity display and calculations are unchanged; English and Arabic labels included.
 

@@ -29,7 +29,6 @@ import { ToggleActive } from "@/lib/icons";
 import { cn } from "@/lib/utils";
 import { KpiCard } from "@/components/KpiCard";
 import { Button } from "@/components/ui/button";
-import { Progress } from "@/components/ui/progress";
 import { Avatar, AvatarImage, AvatarFallback } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
 import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
@@ -323,7 +322,6 @@ function AssignedSection({ req }: { req: ResourceRequest }) {
   const coverage = requestCoveredPercent(req);
   const [active, setActive] = useState(names[0]);
   const tone = (v: number) => v > 100 ? "text-rag-red" : v > 80 ? "text-rag-amber" : "text-rag-green";
-  const bar = (v: number) => v > 100 ? "bg-rag-red" : v > 80 ? "bg-rag-amber" : "bg-rag-green";
   const utilOf = (n: string) => req.utilByPerson?.[n] ?? (n === req.assignedTo && req.utilAfter != null ? { before: req.utilBefore ?? 0, after: req.utilAfter } : undefined);
   const cur = names.includes(active) ? active : names[0];
   const share = cur ? placementFor(req, cur).percent : requestCapacityPercent(req);
@@ -336,7 +334,6 @@ function AssignedSection({ req }: { req: ResourceRequest }) {
           <div className="flex items-center justify-between text-xs text-muted-foreground">
             <span>Request coverage</span><span className="num-mono">{coverage}% / {target}%</span>
           </div>
-          <Progress value={Math.min(100, coverage / target * 100)} className="h-1.5" />
         </div>
       )}
       <ul className="space-y-1">
@@ -369,11 +366,9 @@ function AssignedSection({ req }: { req: ResourceRequest }) {
           {names.length > 1 && <div className="text-xs text-muted-foreground">{cur}</div>}
           <div className="space-y-1.5">
             <div className="flex justify-between text-sm"><span className="text-muted-foreground">Allocation on this project</span><span className="num-mono text-rag-green">{share}%</span></div>
-            <div className="h-1.5 overflow-hidden rounded-full bg-muted"><div className="h-full rounded-full bg-rag-green" style={{ width: `${share}%` }} /></div>
           </div>
           <div className="space-y-1.5">
             <div className="flex justify-between text-sm"><span className="text-muted-foreground">Total utilization</span><span className={`num-mono ${tone(total)}`}>{total}%</span></div>
-            <div className="h-1.5 overflow-hidden rounded-full bg-muted"><div className={`h-full rounded-full ${bar(total)}`} style={{ width: `${Math.min(total, 100)}%` }} /></div>
           </div>
           {total > 100 && <p className="text-sm text-rag-red">{cur} is over-allocated by {total - 100}% in this period</p>}
         </div>

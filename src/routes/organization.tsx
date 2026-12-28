@@ -185,7 +185,7 @@ function BusinessLinesTab() {
           <TableHeader><TableRow className="hover:bg-transparent bg-transparent border-0">
             <TableHead className="w-56">Name</TableHead>
             <TableHead className="w-72">Description</TableHead>
-            <TableHead className="w-36 text-center">Active Projects</TableHead>
+            <TableHead className="w-36 text-center">Related Projects</TableHead>
             <TableHead className="w-32 text-center">Status</TableHead>
           </TableRow></TableHeader>
           <TableBody>
@@ -1145,7 +1145,7 @@ function CostCategoriesTab() {
             <TableHead className="w-56">Category Name</TableHead>
             <TableHead>Description</TableHead>
             <TableHead className="w-28">Type</TableHead>
-            <TableHead className="w-28 text-center">Active Projects</TableHead>
+            <TableHead className="w-28 text-center">Related Projects</TableHead>
             <TableHead className="w-32 text-center">Status</TableHead>
           </TableRow></TableHeader>
           <TableBody>
@@ -1349,7 +1349,7 @@ function SkillsTable() {
         <TableHeader><TableRow className="hover:bg-transparent bg-transparent border-0">
           <TableHead className="w-64">Skill</TableHead>
           <TableHead className="w-40 text-center">Job Roles</TableHead>
-          <TableHead className="w-40 text-center">Active Projects</TableHead>
+          <TableHead className="w-40 text-center">Related Projects</TableHead>
           <TableHead className="w-32 text-center">Status</TableHead>
         </TableRow></TableHeader>
         <TableBody>
@@ -1512,7 +1512,7 @@ function RolesTable({ onGoToSkills }: { onGoToSkills: () => void }) {
           <TableHeader><TableRow className="hover:bg-transparent bg-transparent border-0">
             <TableHead className="w-56">Role Title</TableHead>
             <TableHead className="w-48">Skills</TableHead>
-            <TableHead className="w-40 text-center">Active Projects</TableHead>
+            <TableHead className="w-40 text-center">Related Projects</TableHead>
             <TableHead className="w-32 text-center">Status</TableHead>
           </TableRow></TableHeader>
           <TableBody>
@@ -1736,7 +1736,7 @@ function RiskCategoriesTab() {
             <TableHead className="w-56">Category</TableHead>
             <TableHead>Description</TableHead>
             <TableHead className="w-24 text-center">Risks</TableHead>
-            <TableHead className="w-36 text-center whitespace-nowrap">Active Projects</TableHead>
+            <TableHead className="w-36 text-center whitespace-nowrap">Related Projects</TableHead>
             <TableHead className="w-32 text-center">Status</TableHead>
           </TableRow></TableHeader>
           <TableBody>

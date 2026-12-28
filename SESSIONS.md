@@ -1,3 +1,6 @@
+## 2026-12-28 — Allocation dates match the shared display format
+- Employee allocation periods in resource request drawers use `15 Sep, 2026` dates instead of numeric ISO dates. Month-only legacy assignments show month names without inventing days. Other period displays and stored dates remain unchanged.
+
 ## 2026-12-28 — Per-employee allocation periods in request drawers
 - Show each employee's allocation start/end beneath their name and role, using the shared period display and exact-date tooltip. Read individual placement dates, with the existing request-date fallback for older assignments; keep utilization, coverage and Assigned on unchanged.
 

@@ -1,3 +1,6 @@
+## 2026-12-28 — Per-employee allocation periods in request drawers
+- Show each employee's allocation start/end beneath their name and role, using the shared period display and exact-date tooltip. Read individual placement dates, with the existing request-date fallback for older assignments; keep utilization, coverage and Assigned on unchanged.
+
 ## 2026-12-24 — Compact resource request drawer reference
 - Matched the supplied compact layout: status and priority above the title; request fields and outlined notes; assigned employee rows with utilization and Assigned on. Coverage appears only for multiple assignees. Removed the extra allocation card, assignment-period row, warning text, request ID and submitter row from this view only. Utilization above 100% remains red; other values use green.
 

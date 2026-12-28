@@ -336,7 +336,8 @@ function AssignedSection({ req }: { req: ResourceRequest }) {
       <ul className="space-y-1">
         {names.map((n) => {
           const emp = employees.find((e) => e.name === n);
-          const utilization = utilOf(n)?.after ?? placementFor(req, n).percent;
+          const placement = placementFor(req, n);
+          const utilization = utilOf(n)?.after ?? placement.percent;
           return (
             <li key={n}>
               <button type="button" onMouseEnter={() => setActive(n)} onFocus={() => setActive(n)}
@@ -349,6 +350,7 @@ function AssignedSection({ req }: { req: ResourceRequest }) {
                 <span className="min-w-0 flex-1">
                   <span className="block truncate text-sm text-foreground">{n}</span>
                   <span className="block truncate text-xs text-muted-foreground">{emp?.role ?? req.role}</span>
+                  <span className="mt-1 block"><RequestPeriod from={placement.from} until={placement.until} inline /></span>
                 </span>
                 <span className={`num-mono text-sm ${tone(utilization)}`}>{utilization}%</span>
               </button>

@@ -176,7 +176,7 @@ export function ActionTrackerTab({ project, initialSourceRef }: { project?: stri
         }
       />
 
-      <div className="mb-4 grid grid-cols-2 gap-3 md:grid-cols-5">
+      <div className="mb-4 grid grid-cols-2 gap-3 md:grid-cols-4">
         {[
           { l: t.open, v: kpis.open, bar: "bg-rag-blue" },
           { l: t.overdue, v: kpis.overdue, bar: "bg-rag-red", onClick: () => setStatus("Overdue") },

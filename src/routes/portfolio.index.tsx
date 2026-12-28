@@ -243,7 +243,7 @@ function AllProjectsTab({ restrict, projectList, initialView = "grid" }: { restr
           { l: "Not Started", v: list.filter((p) => p.rag === "blue").length, bar: "bg-rag-blue" },
           { l: "On Track", v: list.filter((p) => p.rag === "green").length, bar: "bg-rag-green" },
           { l: "At Risk", v: list.filter((p) => p.rag === "amber").length, bar: "bg-rag-amber" },
-          { l: "Off Track", v: list.filter((p) => p.rag === "red").length, bar: "bg-rag-red" },
+          { l: "Off-Track", v: list.filter((p) => p.rag === "red").length, bar: "bg-rag-red" },
           { l: "Closed", v: list.filter((p) => p.progress >= 100 || p.stage === "Closure").length, bar: "bg-rag-grey" },
         ].map((m) => (
           <div key={m.l} className="glass-card relative overflow-hidden p-4 pl-5">

@@ -112,7 +112,7 @@ const SEED_APPROVALS: ApprovalRequest[] = [
     projectId: "p-002",
     projectName: "Coastal Refinery Expansion",
     ref: "CR-schedule-0042",
-    title: "Plan change request — 18 changes",
+    title: "Plan Change Request - 18 Changes",
     requestedBy: "Mei Chen",
     requestedAt: "2026-07-23",
     summary: [
@@ -148,7 +148,7 @@ const SEED_APPROVALS: ApprovalRequest[] = [
     projectId: "p-003",
     projectName: "Salesforce Migration",
     ref: "CR-financials-0031",
-    title: `Plan change request — ${AP_1035_DEMO_CHANGES.length} changes`,
+    title: `Plan Change Request - ${AP_1035_DEMO_CHANGES.length} Changes`,
     requestedBy: "John Smith",
     requestedAt: "2026-07-21",
     summary: AP_1035_DEMO_CHANGES,
@@ -164,7 +164,7 @@ const SEED_APPROVALS: ApprovalRequest[] = [
     projectId: "p-006",
     projectName: "Customer Portal v3",
     ref: "CR-charter-0018",
-    title: "Plan change request — 12 changes",
+    title: "Plan Change Request - 12 Changes",
     requestedBy: "Mei Chen",
     requestedAt: "2026-07-16",
     summary: [
@@ -233,7 +233,7 @@ const SEED_APPROVALS: ApprovalRequest[] = [
     projectId: "p-001",
     projectName: "ERP System Upgrade",
     ref: "CR-schedule-0037",
-    title: "Plan change request — 6 changes",
+    title: "Plan Change Request - 6 Changes",
     requestedBy: "John Smith",
     requestedAt: "2026-07-05",
     summary: [

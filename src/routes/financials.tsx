@@ -94,7 +94,7 @@ const monthOptions = Array.from(new Set([...COST_ITEMS, ...REVENUE_ITEMS].map((x
   .map((v) => ({ value: v, label: `${MONTHS[+v.slice(5, 7) - 1]}, ${v.slice(0, 4)}` }));
 
 const FIN_TAB_LABELS: Record<string, string> = {
-  overview: "Overview (P&L)", cost: "Cost Milestone", rev: "Revenue Event",
+  overview: "Overview (P&L)", cost: "Cost Milestone", rev: "Revenue Milestone",
 };
 
 export const Route = createFileRoute("/financials")({
@@ -121,7 +121,7 @@ function FinancialsPage() {
   const [selectedYear, setSelectedYear] = useState("all");
   const [pnlQuery, setPnlQuery] = useState("");
   const [pnlLine, setPnlLine] = useState("all");
-  const [overviewView, setOverviewView] = useState<"charts" | "table">("charts");
+  const [overviewView, setOverviewView] = useState<"charts" | "table">("table");
   const [cashProjectTypes, setCashProjectTypes] = useState<string[]>([]);
   const [cashTypeQuery, setCashTypeQuery] = useState("");
   const [cashYear, setCashYear] = useState(String(FIN_YEAR));
@@ -203,7 +203,7 @@ function FinancialsPage() {
     return Array.from(map.values()).map((x) => ({ name: x.name, Collected: +x.Collected.toFixed(2), Spent: +x.Spent.toFixed(2), Profit: +x.Profit.toFixed(2) }));
   }, [filteredPnlRows]);
   // The loss marker only enters the legend when some project type pays out more than it has collected.
-  const actualsLegend: [string, string][] = [["Collected revenue", "var(--p-teal-400)"], ["Actual payments", "var(--chart-payments)"], ["Actual profit", "var(--chart-profit)"]];
+  const actualsLegend: [string, string][] = [["Recognized revenue", "var(--p-teal-400)"], ["Actual payments", "var(--chart-payments)"], ["Actual profit", "var(--chart-profit)"]];
   if (actuals.some((r) => r.Profit < 0)) actualsLegend.push(["Loss", "var(--chart-loss)"]);
 
   const cashEvents = useMemo(() => {
@@ -242,11 +242,11 @@ function FinancialsPage() {
   const projCount = (rows: { projectId: string }[]) => new Set(rows.map((r) => r.projectId)).size;
 
   const kpis = [
-    { label: "Total Budget", value: money(tot.budget), icon: Wallet, tint: "text-foreground", hint: `${filteredPnlRows.length} ${filteredPnlRows.length === 1 ? "project" : "projects"}` },
-    { label: "Total Spent", value: money(tot.spent), icon: TrendingDown, tint: "text-accent", hint: `${tot.budget ? Math.round((tot.spent / tot.budget) * 100) : 0}% of budget` },
-    { label: "Total Revenue", value: money(tot.revenue), icon: TrendingUp, tint: "text-foreground", hint: `${money(tot.actualRevenue)} earned to date` },
-    { label: "Expected Profit", value: money(expProfit), icon: PiggyBank, tint: expProfit >= 0 ? "text-rag-green" : "text-rag-red", hint: `Margin ${expMargin.toFixed(1)}%` },
-    { label: "Actual Profit", value: money(actProfit), icon: PiggyBank, tint: actProfit >= 0 ? "text-rag-green" : "text-rag-red", hint: `Margin ${actMargin.toFixed(1)}% · ${(actMargin - expMargin >= 0 ? "+" : "")}${(actMargin - expMargin).toFixed(1)} pts vs plan` },
+    { label: "Total budget", value: money(tot.budget), icon: Wallet, tint: "text-foreground", hint: `${filteredPnlRows.length} ${filteredPnlRows.length === 1 ? "project" : "projects"}` },
+    { label: "Total spent", value: money(tot.spent), icon: TrendingDown, tint: "text-accent", hint: `${tot.budget ? Math.round((tot.spent / tot.budget) * 100) : 0}% of budget` },
+    { label: "Total revenue", value: money(tot.revenue), icon: TrendingUp, tint: "text-foreground", hint: `${money(tot.actualRevenue)} earned to date` },
+    { label: "Expected profit", value: money(expProfit), icon: PiggyBank, tint: expProfit >= 0 ? "text-rag-green" : "text-rag-red", hint: `Margin ${expMargin.toFixed(1)}%` },
+    { label: "Actual profit", value: money(actProfit), icon: PiggyBank, tint: actProfit >= 0 ? "text-rag-green" : "text-rag-red", hint: `Margin ${actMargin.toFixed(1)}% · ${(actMargin - expMargin >= 0 ? "+" : "")}${(actMargin - expMargin).toFixed(1)} pts vs plan` },
   ];
 
   const chartTooltip = {
@@ -334,6 +334,7 @@ function FinancialsPage() {
                 query={pnlQuery}
                 onQueryChange={setPnlQuery}
                 placeholder="Search project or project type…"
+                hideSearch={overviewView === "charts"}
                 filterGroups={[
                   { key: "line", label: "Project Type", value: pnlLine, onChange: setPnlLine, options: lineOptions },
                   { key: "year", label: "Fiscal Year", value: selectedYear, onChange: setSelectedYear, options: [{ value: "all", label: "All years" }, ...years.map((y) => ({ value: y, label: `FY${y}` }))] },
@@ -455,7 +456,7 @@ function FinancialsPage() {
             <div className="mb-3 flex items-center justify-between gap-3">
               <div>
                 <div className="label-eyebrow">Actuals by Project Type</div>
-                <div className="text-xs text-muted-foreground">Payments made, revenue collected and profit realised to date · USD</div>
+                <div className="text-xs text-muted-foreground">Payments made, revenue recognized and profit realised to date · USD</div>
               </div>
               <Legendish items={actualsLegend} />
             </div>

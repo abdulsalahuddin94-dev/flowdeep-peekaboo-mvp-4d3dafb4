@@ -81,6 +81,7 @@ export function PageToolbar({
   filterGroups = [],
   cta,
   trailing,
+  hideSearch = false,
 }: {
   title?: string;
   desc?: string;
@@ -93,6 +94,8 @@ export function PageToolbar({
   onReset?: () => void;
   cta?: React.ReactNode;
   trailing?: React.ReactNode;
+  /** Hide the search field (e.g. a charts view that is filtered only). */
+  hideSearch?: boolean;
 }) {
   const [open, setOpen] = useState(false);
   const [draft, setDraft] = useState<Record<string, string | string[] | DateRangeValue>>({});
@@ -184,7 +187,7 @@ export function PageToolbar({
 
   return (
     <div dir="ltr" className="mb-4 flex flex-wrap items-center gap-3">
-      <div className="relative w-full min-w-[220px] sm:w-72">
+      {!hideSearch && <div className="relative w-full min-w-[220px] sm:w-72">
         <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
         <Input
           dir="auto"
@@ -195,7 +198,7 @@ export function PageToolbar({
           className="rounded-md pl-9"
           aria-label={placeholder ?? "Search"}
         />
-      </div>
+      </div>}
 
       {filterGroups.length > 0 && (
         <Button

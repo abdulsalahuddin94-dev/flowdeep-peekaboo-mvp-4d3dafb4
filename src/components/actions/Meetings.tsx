@@ -114,8 +114,8 @@ export function MeetingsTab({ project }: { project?: string }) {
       <StyledTable>
         <StyledTableHeader>
           <StyledTableHeaderRow>
-            {pmo && <StyledTableHead>{t.project}</StyledTableHead>}
             <StyledTableHead>Meeting</StyledTableHead>
+            {pmo && <StyledTableHead>{t.project}</StyledTableHead>}
             <StyledTableHead>Type</StyledTableHead>
             <StyledTableHead>Date</StyledTableHead>
             <StyledTableHead>Attendees</StyledTableHead>
@@ -132,8 +132,8 @@ export function MeetingsTab({ project }: { project?: string }) {
             const st = meetingStatus(m);
             return (
               <StyledTableRow key={m.id} className="group cursor-pointer" onClick={() => setViewId(m.id)}>
-                {pmo && <StyledTableCell className="text-sm text-muted-foreground">{m.project}</StyledTableCell>}
                 <StyledTableCell className="font-medium text-foreground">{m.title}</StyledTableCell>
+                {pmo && <StyledTableCell className="text-sm text-muted-foreground">{m.project}</StyledTableCell>}
                 <StyledTableCell className="text-sm text-muted-foreground">{m.type}</StyledTableCell>
                 <StyledTableCell className="num-mono text-sm">{formatDateWithYear(m.date)}{m.time ? ` · ${m.time}` : ""}</StyledTableCell>
                 <StyledTableCell><AttendeeSummary attendees={m.attendees} /></StyledTableCell>

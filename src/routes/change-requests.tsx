@@ -29,7 +29,7 @@ import {
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Check, X, Diamond, GitBranch, CalendarDays } from "@/lib/icons";
 import { EmptyRegion } from "@/lib/empty-preview";
-import { useApprovals, type ApprovalRequest } from "@/lib/projects-store";
+import { nextBaselineVersion, useApprovals, type ApprovalRequest } from "@/lib/projects-store";
 import { toast } from "@/lib/toast";
 import { formatDateWithYear } from "@/lib/date-format";
 
@@ -202,7 +202,7 @@ function ApprovalsInbox() {
               <StyledTableHead>Request</StyledTableHead>
               <StyledTableHead>Project</StyledTableHead>
               <StyledTableHead>Type</StyledTableHead>
-              <StyledTableHead>Requested by</StyledTableHead>
+              <StyledTableHead>Submitted</StyledTableHead>
               {/* Approvers column temporarily hidden — single-approver flow; restore the "N of M approved" cell when multi-approver returns. */}
               <StyledTableHead className="w-52 text-center">Status</StyledTableHead>
             </StyledTableHeaderRow>
@@ -221,7 +221,7 @@ function ApprovalsInbox() {
                 >
                   <StyledTableCell>
                     <div className="max-w-sm font-medium text-foreground">{approval.title}</div>
-                    <div className="mt-0.5 text-xs text-muted-foreground">{approval.ref}</div>
+                    <div className="mt-0.5 text-xs text-muted-foreground">{approval.type === "change-request" ? `V${approval.baselineVersion ?? nextBaselineVersion(approvals, approval.projectId)}` : approval.ref}</div>
                   </StyledTableCell>
                   <StyledTableCell>
                     {approval.projectId ? (
@@ -236,10 +236,7 @@ function ApprovalsInbox() {
                     ) : approval.projectName}
                   </StyledTableCell>
                   <StyledTableCell><Badge variant="outline" className={typeTone(approval.type)}>{TYPE_LABELS[approval.type]}</Badge></StyledTableCell>
-                  <StyledTableCell>
-                    <div className="text-foreground">{approval.requestedBy}</div>
-                    <div className="mt-0.5 text-xs text-muted-foreground">{formatDateWithYear(approval.requestedAt)}</div>
-                  </StyledTableCell>
+                  <StyledTableCell className="whitespace-nowrap text-foreground">{formatDateWithYear(approval.requestedAt)}</StyledTableCell>
                   {/* Approvers cell temporarily hidden — single-approver flow. */}
                   <StyledTableCell onClick={(event) => event.stopPropagation()}>
                     <TableRowActions

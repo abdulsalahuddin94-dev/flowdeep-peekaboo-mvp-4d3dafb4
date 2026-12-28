@@ -80,7 +80,7 @@ const EMPLOYEE_FILTER_T = {
 };
 
 /** Column labels for what a request covers. */
-const COVERAGE_LABEL = { project: "Project", task: "Task", period: "Period" } as const;
+const COVERAGE_LABEL = { project: "Whole project", task: "Task", period: "Period of time" } as const;
 const PRIORITY_STYLE: Record<Priority, string> = {
   Critical: "border-rag-red/40 bg-rag-red/10 text-rag-red",
   High: "border-rag-amber/40 bg-rag-amber/10 text-rag-amber",
@@ -499,7 +499,7 @@ function PeopleTable({ pool, setPool }: { pool: PoolResource[]; setPool: (update
           <StyledTable wrapperClassName="">
             <StyledTableHeader><StyledTableHeaderRow>
               <StyledTableHead className="w-10"><Checkbox aria-label={c.selectAll} disabled={pagination.pageItems.length === 0} checked={allVisibleSelected ? true : visibleSelected > 0 ? "indeterminate" : false} onCheckedChange={(checked) => setSelectedIds((prev) => { const next = new Set(prev); for (const e of pagination.pageItems) { if (checked === true) next.add(e.id); else next.delete(e.id); } return next; })} /></StyledTableHead>
-              <StyledTableHead>Employee</StyledTableHead><StyledTableHead>Employee Number</StyledTableHead><StyledTableHead>Role</StyledTableHead><StyledTableHead>Employment type</StyledTableHead>
+              <StyledTableHead>Name</StyledTableHead><StyledTableHead>Employee Number</StyledTableHead><StyledTableHead>Job Role</StyledTableHead><StyledTableHead>Employment Type</StyledTableHead>
               <StyledTableHead>Assigned Projects</StyledTableHead>
               <StyledTableHead className="w-32 text-center">Status</StyledTableHead>
             </StyledTableHeaderRow></StyledTableHeader>

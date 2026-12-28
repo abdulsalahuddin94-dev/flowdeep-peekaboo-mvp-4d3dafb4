@@ -142,7 +142,7 @@ function ClientsTab() {
       <Table>
         <TableHeader><TableRow className="hover:bg-transparent bg-transparent border-0">
           <TableHead>Client</TableHead><TableHead>Primary Contact</TableHead>
-          <TableHead className="text-center">Active Projects</TableHead>
+          <TableHead className="text-center">Related Projects</TableHead>
           <TableHead className="text-center">Revenue (FY26)</TableHead>
           <TableHead className="w-32 text-center">Status</TableHead>
         </TableRow></TableHeader>

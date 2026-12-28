@@ -301,7 +301,7 @@ function DepartmentsTab() {
         desc="Org chart units; a project may span multiple."
         query={query}
         onQueryChange={setQuery}
-        placeholder="Search name or description…"
+        placeholder="Search name…"
         resultCount={visible.length}
         totalCount={rows.length}
         onReset={() => { setQuery(""); setRelated("all"); setStatus("all"); }}
@@ -312,9 +312,9 @@ function DepartmentsTab() {
       <div className="">
         <Table>
           <TableHeader><TableRow className="hover:bg-transparent bg-transparent border-0">
-            <TableHead className="w-64">Department</TableHead>
+            <TableHead className="w-64">Name</TableHead>
             <TableHead className="w-72">Description</TableHead>
-            <TableHead className="text-center">Active Projects</TableHead>
+            <TableHead className="text-center">Related Projects</TableHead>
             <TableHead className="w-32 text-center">Status</TableHead>
           </TableRow></TableHeader>
           <TableBody>

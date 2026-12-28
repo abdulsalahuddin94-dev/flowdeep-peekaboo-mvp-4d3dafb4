@@ -199,7 +199,7 @@ export function useTabBaseline<TSnapshot>({
         projectId: project?.id ?? params.projectId ?? "p-001",
         projectName: project?.name ?? "Project",
         ref: cr.id,
-        title: `${label} change request — ${changes.length} change${changes.length === 1 ? "" : "s"}`,
+        title: `${label} Change Request - ${changes.length} Change${changes.length === 1 ? "" : "s"}`,
         requestedBy: cr.submittedBy,
         summary: changes.map((c) => ({ label: c.path, before: c.before, after: c.after })),
         approvers: approvers.map((a) => ({

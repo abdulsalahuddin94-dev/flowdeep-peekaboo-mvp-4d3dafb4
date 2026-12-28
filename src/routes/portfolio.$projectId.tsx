@@ -1087,6 +1087,7 @@ function ProjectDetail() {
             </div>
           </div>
           <div className="flex flex-wrap items-center justify-end gap-2">
+            {project.businessLine && <Badge variant="outline" aria-label="Project type">{project.businessLine}</Badge>}
             {project.tags.slice(0, 1).map((tag) => <Badge key={tag} variant="secondary">{tag}</Badge>)}
             {pendingApprovalCount > 0 && (
               pendingCr ? (

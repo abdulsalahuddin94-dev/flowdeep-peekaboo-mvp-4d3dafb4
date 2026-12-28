@@ -133,7 +133,7 @@ export function RulesThresholdsTab() {
         {/* 3 — Risk */}
         <Card className="border-border bg-surface">
           <CardHeader className="p-5 pb-3">
-            <CardTitle className="text-base font-medium">Risk</CardTitle>
+            <CardTitle className="text-base font-medium">Risk &amp; Issues Rules</CardTitle>
             <CardDescription>
               Probability and Impact are scored 1–5 and the risk score is Probability × Impact.
               Set the severity bands for your organization.

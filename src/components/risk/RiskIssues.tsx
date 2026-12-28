@@ -579,17 +579,18 @@ export function IssuesLogTab({ project, milestoneOptions, riskFilter: riskFilter
             <StyledTableHeaderRow>
               {!project && <StyledTableHead>Project</StyledTableHead>}
               <StyledTableHead>Issue</StyledTableHead>
-              <StyledTableHead className="whitespace-nowrap">Risk</StyledTableHead>
+              <StyledTableHead className="whitespace-nowrap">Originating Risk</StyledTableHead>
               <StyledTableHead className="text-center">Severity</StyledTableHead>
+              <StyledTableHead className="text-center">Impact</StyledTableHead>
               <StyledTableHead className="text-center whitespace-nowrap">Open date</StyledTableHead>
               <StyledTableHead className="text-center whitespace-nowrap">Target date</StyledTableHead>
               <StyledTableHead className="text-center whitespace-nowrap">Closure date</StyledTableHead>
-              <StyledTableHead className="whitespace-nowrap">Action Plan</StyledTableHead>
+              <StyledTableHead className="whitespace-nowrap">Action taken</StyledTableHead>
                <StyledTableHead className="w-40 text-center">Status</StyledTableHead>
             </StyledTableHeaderRow>
           </StyledTableHeader>
           <StyledTableBody>
-            {list.length === 0 && <EmptyRow colSpan={project ? 8 : 9} />}
+            {list.length === 0 && <EmptyRow colSpan={project ? 9 : 10} />}
             {pagination.pageItems.map((i) => (
               <StyledTableRow key={i.id} onClick={() => setViewing(i.id)} className="cursor-pointer">
                 {!project && <StyledTableCell className="max-w-[140px] truncate text-muted-foreground" title={i.project}>{i.project}</StyledTableCell>}
@@ -598,6 +599,7 @@ export function IssuesLogTab({ project, milestoneOptions, riskFilter: riskFilter
                   {i.riskId ? riskTitle(i.riskId) : "—"}
                 </StyledTableCell>
                 <StyledTableCell className="text-center"><Pill label={i.priority} tone={PRIORITY_TONE[i.priority]} /></StyledTableCell>
+                <StyledTableCell className="text-center num-mono text-xs text-muted-foreground">{i.impact}</StyledTableCell>
                 <StyledTableCell className="text-center num-mono text-xs text-muted-foreground">{fmtDate(i.openDate)}</StyledTableCell>
                 <StyledTableCell className="text-center num-mono text-xs text-muted-foreground">{fmtDate(i.targetDate)}</StyledTableCell>
                 <StyledTableCell className="text-center num-mono text-xs text-muted-foreground">{fmtDate(i.closureDate)}</StyledTableCell>
@@ -968,13 +970,12 @@ export function RiskKpiStrip({ project, risks: risksOverride, issues: issuesOver
   }), [allRisks, allIssues, rules]);
 
   return (
-    <div className="mb-4 grid grid-cols-2 gap-3 md:grid-cols-5">
+    <div className="mb-4 grid grid-cols-2 gap-3 md:grid-cols-4">
       {[
         { l: `Critical (≥${rules.risk.criticalMin})`, v: stats.critical, bar: "bg-rag-red" },
         { l: `High (${rules.risk.highMin}–${rules.risk.criticalMin - 1})`, v: stats.high, bar: "bg-rag-amber" },
         { l: `Medium (${rules.risk.mediumMin}–${rules.risk.highMin - 1})`, v: stats.medium, bar: "bg-rag-blue" },
         { l: "Low Risks", v: stats.low, bar: "bg-rag-teal" },
-        { l: "Open Issues", v: stats.issues, bar: "bg-border" },
       ].map((m) => (
         <div key={m.l} className="glass-card relative overflow-hidden p-4 pl-5">
           <span className={cn("absolute inset-y-0 left-0 w-[3px]", m.bar)} />

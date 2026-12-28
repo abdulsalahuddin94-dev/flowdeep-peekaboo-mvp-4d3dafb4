@@ -1,3 +1,9 @@
+## 2026-12-28 — Wording and layout aligned with the user stories
+- Labels now follow the user stories: Off-Track, Revenue Milestone, Employees columns (Name, Job Role, Employment Type), request coverage (Task / Period of time / Whole project), Departments and Clients use Related Projects, Departments search "Search name…", Trips search "Search destination or purpose", Risk & Issues Rules card, Plan Change Request - N Changes titles.
+- Change requests show Submitted (date only) and the plan version under the title. Project header shows the project type chip.
+- Risk Register and Action Tracker show 4 summary cards (Open Issues and My actions cards removed; the My actions button stays).
+- P&L opens on Table, hides search in Charts view, uses sentence-case KPI labels and Recognized revenue. Meetings list starts with Meeting, then Project. Issues Log columns: Originating Risk, Impact, Action taken.
+
 ## 2026-12-28 — Allocation dates match the shared display format
 - Employee allocation periods in resource request drawers use `15 Sep, 2026` dates instead of numeric ISO dates. Month-only legacy assignments show month names without inventing days. Other period displays and stored dates remain unchanged.
 

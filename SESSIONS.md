@@ -1,3 +1,6 @@
+## 2026-12-29 — Compact share fields under the split slider
+- Edit cost allocation and Edit capacity & allocation show small side-by-side % fields (three per row, project color dot, cost amount under each) instead of full-width inputs; the slider legend now shows only the unallocated rest.
+
 ## 2026-12-29 — Capacity and cost set together, split sliders
 - Add allocation and Fulfill resource request ask Capacity (%) and Cost (%) together (no more radio). Cost starts linked to capacity; it can be 0 or different from the start. Each total is capped at 100% per month on its own.
 - Allocations keep their own cost share (`costPercent`); cost without capacity is stored as a salary share only.

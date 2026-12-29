@@ -70,3 +70,14 @@ test("salary distribution follows the selected month and its salary override", (
   assert.equal(employeeMonth(e, "2026-03").charges[0]?.amount, 6000);
   assert.equal(employeeMonth(e, "2026-03").overhead, 4000);
 });
+
+test("cost allocation is linked to capacity until a month gets its own shares", async () => {
+  const { monthlyCostAllocations } = await import("./employee-finance");
+  const linked = monthlyCostAllocations(employee, "2026-02");
+  assert.equal(linked.linked, true);
+  assert.deepEqual(linked.projects, [{ project: "A", percent: 60, amount: 6000 }]);
+  const own = monthlyCostAllocations({ ...employee, costMonthly: { "2026-02": { A: 30, B: 70 } } }, "2026-02");
+  assert.equal(own.linked, false);
+  assert.equal(own.total, 100);
+  assert.equal(employeeMonth({ ...employee, costMonthly: { "2026-02": { A: 30, B: 70 } } }, "2026-02").projectCost, 10000);
+});

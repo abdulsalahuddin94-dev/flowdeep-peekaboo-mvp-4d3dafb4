@@ -9,8 +9,8 @@ export type EmployeeLeave = { id: string; type: "Leave" | "Partial"; from: strin
 export type EmployeeTrip = { id: string; country: string; city: string; from: string; until: string; workFrom: string; workUntil: string; days: number; ticketsCost: number; visaCost: number; perDiemCost: number; /** Trips are planned from a project; the employee profile shows them read-only. */ project?: string; milestone?: string; purpose?: string; groupId?: string };
 /** Per-month overrides keyed by "YYYY-MM"; months without an entry fall back to the employee's base salary/capacity. */
 export type EmployeeMonthPlan = { salary?: number; capacity?: number; /** Working days used to prorate absence; defaults to 22 for months planned before this field existed. */ workingDays?: number; hoursPerDay?: number; calendarId?: string; workingWeekdays?: number[]; holidays?: string[] };
-export type EmployeeOvertime = { id: string; date: string; hours: number; remark?: string };
-export type Employee = { id: string; name: string; role: string; /** Junior / Mid / Senior / Lead — the same levels resource requests use. */ seniority?: string; dept: string; email: string; salary: number; capacity: number; util: number; employmentTypeId: string; /** Organization work calendar that defines this employee's weekend and holidays; missing means the default calendar. */ calendarId?: string; joinedOn: string; projects: string[]; tasks: string[]; allocations: EmployeeAllocation[]; leave: EmployeeLeave[]; overtime?: EmployeeOvertime[]; trips: EmployeeTrip[]; monthly: Record<string, EmployeeMonthPlan>; vacationEntitlement: number; demo: boolean; shortName?: string; employeeNumber?: string; nationalId?: string; phone?: string; birthDate?: string; gender?: string; tags?: string[]; avatar?: string; /** Missing means active (legacy rows predate status). */ active?: boolean; /** Soft-deleted: hidden from lists, name kept on historical records. */ deleted?: boolean };
+export type EmployeeOvertime = { id: string; /** First day of the overtime. */ date: string; /** Last day when the record covers several days; missing means one day. */ until?: string; /** Total overtime hours of the record (days x hours/day). */ hours: number; hoursPerDay?: number; /** Project the overtime was worked on. */ project?: string; remark?: string };
+export type Employee = { id: string; name: string; role: string; /** Junior / Mid / Senior / Lead — the same levels resource requests use. */ seniority?: string; dept: string; email: string; salary: number; capacity: number; util: number; employmentTypeId: string; /** Organization work calendar that defines this employee's weekend and holidays; missing means the default calendar. */ calendarId?: string; joinedOn: string; projects: string[]; tasks: string[]; allocations: EmployeeAllocation[]; leave: EmployeeLeave[]; overtime?: EmployeeOvertime[]; trips: EmployeeTrip[]; monthly: Record<string, EmployeeMonthPlan>; /** Cost allocation per month and project (%). A month that is missing here is linked to the capacity allocation. */ costMonthly?: Record<string, Record<string, number>>; vacationEntitlement: number; demo: boolean; shortName?: string; employeeNumber?: string; nationalId?: string; phone?: string; birthDate?: string; gender?: string; tags?: string[]; avatar?: string; /** Missing means active (legacy rows predate status). */ active?: boolean; /** Soft-deleted: hidden from lists, name kept on historical records. */ deleted?: boolean };
 
 /** Default monthly capacity in hours when nothing is set (≈ 40h/week). */
 export const DEFAULT_MONTHLY_CAPACITY = 160;
@@ -108,17 +108,32 @@ export function addOrganizationTripExamples(employee: Employee): Employee {
 }
 
 const MEI_OVERTIME_EXAMPLES: EmployeeOvertime[] = [
-  { id: "overtime-mei-2026-01", date: "2026-10-15", hours: 2, remark: "Security review follow-up" },
-  { id: "overtime-mei-2026-02", date: "2026-11-05", hours: 3.5, remark: "Go-live support" },
-  { id: "overtime-mei-2026-03", date: "2026-11-19", hours: 1.5, remark: "Access audit" },
-  { id: "overtime-mei-2026-04", date: "2026-12-02", hours: 4, remark: "Incident investigation" },
-  { id: "overtime-mei-2026-05", date: "2026-12-08", hours: 2.5, remark: "Release security checks" },
+  { id: "overtime-mei-2026-01", date: "2026-10-15", hours: 2, project: "ERP System Upgrade", remark: "Security review follow-up" },
+  { id: "overtime-mei-2026-02", date: "2026-11-05", hours: 3.5, project: "ERP System Upgrade", remark: "Go-live support" },
+  { id: "overtime-mei-2026-03", date: "2026-11-19", hours: 1.5, project: "Security Hardening 2026", remark: "Access audit" },
+  { id: "overtime-mei-2026-04", date: "2026-12-01", until: "2026-12-03", hoursPerDay: 2, hours: 6, project: "ERP System Upgrade", remark: "Incident investigation" },
+  { id: "overtime-mei-2026-05", date: "2026-12-08", hours: 2.5, project: "Security Hardening 2026", remark: "Release security checks" },
 ];
 
+/** Project overtime for other ERP team members, so the project Overtime tab shows several people. */
+const TEAM_OVERTIME_EXAMPLES: Record<string, EmployeeOvertime[]> = {
+  "EMP-003": MEI_OVERTIME_EXAMPLES,
+  "EMP-001": [
+    { id: "overtime-sara-2026-01", date: "2026-11-10", until: "2026-11-12", hoursPerDay: 3, hours: 9, project: "ERP System Upgrade", remark: "Requirements sign-off" },
+    { id: "overtime-sara-2026-02", date: "2026-12-01", until: "2027-04-30", hoursPerDay: 1, hours: 151, project: "ERP System Upgrade", remark: "Data migration window" },
+  ],
+  "EMP-002": [
+    { id: "overtime-john-2026-01", date: "2026-11-22", hoursPerDay: 4, hours: 4, project: "ERP System Upgrade", remark: "UAT preparation" },
+  ],
+};
+
 export function addEmployeeOvertimeExamples(employee: Employee): Employee {
-  if (employee.id !== "EMP-003" || !employee.demo || employee.deleted) return employee;
+  const examples = TEAM_OVERTIME_EXAMPLES[employee.id];
+  if (!examples || !employee.demo || employee.deleted) return employee;
   const records = employee.overtime ?? [];
-  return { ...employee, overtime: [...records, ...MEI_OVERTIME_EXAMPLES.filter((example) => !records.some((record) => record.id === example.id))] };
+  // Older saved examples get the project and date range they now carry; the employee's own records stay as they are.
+  const upgraded = records.map((record) => { const example = examples.find((e) => e.id === record.id); return example ? { ...record, project: record.project ?? example.project, until: record.until ?? example.until, hoursPerDay: record.hoursPerDay ?? example.hoursPerDay, ...(example.until && !record.until ? { date: example.date, hours: example.hours } : {}) } : record; });
+  return { ...employee, overtime: [...upgraded, ...examples.filter((example) => !records.some((record) => record.id === example.id))] };
 }
 
 const initialEmployees: Employee[] = resources.map((r, i) => {
@@ -169,7 +184,7 @@ export function employeeShortTitle(e: Pick<Employee, "role" | "seniority">): str
   const role = words.length > 1 ? words.map((w) => (/^[A-Z]{2,}$/.test(w) ? w : w[0].toUpperCase())).join("") : e.role;
   return [e.seniority ? SENIORITY_SHORT[e.seniority] ?? e.seniority : "", role].filter(Boolean).join(" ");
 }
-const defaults = { employees: initialEmployees, employmentTypes: types, demoCalendarExamplesVersion: 3, demoOvertimeExamplesVersion: 1, demoProjectExamplesVersion: 1, demoOrganizationTripsVersion: 1 };
+const defaults = { employees: initialEmployees, employmentTypes: types, demoCalendarExamplesVersion: 3, demoOvertimeExamplesVersion: 2, demoProjectExamplesVersion: 1, demoOrganizationTripsVersion: 1 };
 /** Demo seed rows, kept exported so tests can assert against them. */
 export const SEED_EMPLOYEES = initialEmployees;
 let state = defaults;
@@ -201,8 +216,8 @@ function load() {
         state = { ...state, demoCalendarExamplesVersion: 3, employees: state.employees.map(addErpClosureTrips) };
         window.localStorage.setItem(storageKey, JSON.stringify(state));
       }
-      if ((saved.demoOvertimeExamplesVersion ?? 0) < 1) {
-        state = { ...state, demoOvertimeExamplesVersion: 1, employees: state.employees.map(addEmployeeOvertimeExamples) };
+      if ((saved.demoOvertimeExamplesVersion ?? 0) < 2) {
+        state = { ...state, demoOvertimeExamplesVersion: 2, employees: state.employees.map(addEmployeeOvertimeExamples) };
         window.localStorage.setItem(storageKey, JSON.stringify(state));
       }
       if ((saved.demoProjectExamplesVersion ?? 0) < 1) {

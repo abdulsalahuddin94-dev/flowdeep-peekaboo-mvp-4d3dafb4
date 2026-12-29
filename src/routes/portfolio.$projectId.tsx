@@ -104,7 +104,7 @@ export const Route = createFileRoute("/portfolio/$projectId")({
 });
 
 const TABS = [
-  "Overview", "Project Schedule", "Cost Breakdown", "Revenue Breakdown", "Team", "Risks", "Issues", "Action Tracker", "Meetings", "Trips", "Recent Activity", "Status Reports",
+  "Overview", "Project Schedule", "Cost Breakdown", "Revenue Breakdown", "Team", "Trips", "Overtime", "Risks", "Issues", "Action Tracker", "Meetings", "Recent Activity", "Status Reports",
 ];
 /** Tabs covered by the baseline — the only ones shown while in Change Plan. */
 /** Older links still carry the combined "Risk & Issues" tab plus a riskTab selection. */
@@ -151,6 +151,7 @@ const T = {
 /** In-memory plan state per project, so it survives visits to Approvals / Edit project. */
 import { PLAN_CACHE } from "@/lib/plan-cache";
 import { ProjectTripsTab } from "@/components/ProjectTripsTab";
+import { ProjectOvertimeTab } from "@/components/ProjectOvertimeTab";
 import { ProjectTeamTab, projectTeam } from "@/components/ProjectTeamTab";
 import { seedMilestones, initialCostEntries, initialRevEntries } from "@/lib/plan-seeds";
 import { CollapseAllToggle } from "@/components/CollapseAllToggle";
@@ -1523,6 +1524,9 @@ function ProjectDetail() {
         </TabsContent>
         <TabsContent value="Trips" className="mt-5">
           <ProjectTripsTab project={project.name} projectId={project.id} />
+        </TabsContent>
+        <TabsContent value="Overtime" className="mt-5">
+          <ProjectOvertimeTab project={project.name} />
         </TabsContent>
         <TabsContent value="Recent Activity" className="mt-5">
           <RecentActivityTab project={project.name} />

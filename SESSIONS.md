@@ -1,3 +1,11 @@
+## 2026-12-29 — Cost allocation, Capacity & allocation, project Overtime, Heatmap tabs
+- New cost allocation per employee: linked to the capacity allocation by default; a month can get its own shares from the profile (total at most 100%). Salary charges to projects follow it.
+- Add allocation asks Capacity or Cost. Capacity creates the allocation with cost linked (note in the popup); Cost only charges a salary share. Neither may pass 100% in any month.
+- Employee profile: Cost allocation tab after Salary. Capacity tab is now Capacity & allocation with Capacity and Utilization sub-tabs; Projects & allocation merged into Capacity and its edit popup; Assigned hours and Utilization moved to Utilization.
+- Employee Overtime shows the project, with a project filter; records can cover a date range with hours/day.
+- Project page tabs: Team, Trips, Overtime. Project Overtime lists each team member's total hours, expands to dated records, and adds overtime per employee (start/end date, number of days, hours/day).
+- Utilization Heatmap renamed Heatmap with Tasks heatmap (hours on hover, can pass 100%) and Capacity heatmap (never above 100%).
+
 ## 2026-12-28 — Wording and layout aligned with the user stories
 - Labels now follow the user stories: Off-Track, Revenue Milestone, Employees columns (Name, Job Role, Employment Type), request coverage (Task / Period of time / Whole project), Departments and Clients use Related Projects, Departments search "Search name…", Trips search "Search destination or purpose", Risk & Issues Rules card, Plan Change Request - N Changes titles.
 - Change requests show Submitted (date only) and the plan version under the title. Project header shows the project type chip.

@@ -45,7 +45,7 @@ export const EMPTY_STATES: EmptyStateEntry[] = [
   // Resources
   { id: "resources-capacity", module: "Resources", page: "Capacity", path: "/resources", art: "people", title: "No Resources added yet", description: "Start by adding the first resource", ctaLabel: "Add Resource" },
   { id: "resources-requests", module: "Resources", page: "Requests", path: "/resources", art: "role", title: "No Resource Requests yet", description: "Requests raised from project schedules land here" },
-  { id: "resources-heatmap", module: "Resources", page: "Utilization Heatmap", path: "/resources", art: "charts", title: "No utilization data yet", description: "The heatmap fills in once employees have project allocations." },
+  { id: "resources-heatmap", module: "Resources", page: "Heatmap", path: "/resources", art: "charts", title: "No utilization data yet", description: "The heatmap fills in once employees have project allocations." },
   { id: "resources-planning", module: "Resources", page: "Manpower Planning", path: "/resources", art: "charts", title: "No manpower plan yet", description: "Demand and supply by period will appear here." },
   { id: "resources-skills", module: "Resources", page: "Skill Demand", path: "/resources", art: "role", title: "No skill demand yet", description: "Skill demand is derived from open resource requests." },
   { id: "employee-info", module: "Resources", page: "Employee Details — Employee Info", path: "/resources/employees/", art: "people", title: "No employee information yet", description: "Employee details will appear here once they are added." },

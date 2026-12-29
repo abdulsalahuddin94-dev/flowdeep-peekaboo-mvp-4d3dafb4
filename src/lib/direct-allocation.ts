@@ -1,8 +1,11 @@
-import { currentUtilization, periodUtilization, type Employee } from "./employees-store";
+import { currentUtilization, monthsBetween, periodUtilization, type Employee } from "./employees-store";
+import { monthlyCostAllocations } from "./employee-finance";
 import { requestAssignees, requestCapacityPercent, requestQuantity, type ResourceRequest } from "./projects-store";
 
 /** An allocation Resources places directly: project, employee, period and share of capacity. */
-export type DirectAllocationInput = { project: string; employeeId: string; from: string; until: string; percent: number };
+/** Capacity places the employee on the project (cost follows it, linked); Cost only charges a share of the salary to the project. */
+export type AllocationKind = "capacity" | "cost";
+export type DirectAllocationInput = { project: string; employeeId: string; from: string; until: string; percent: number; kind?: AllocationKind };
 export type DirectAllocationErrors = Partial<Record<"project" | "employee" | "period" | "percent", string>>;
 
 /** Every step is required; the period must run forwards and the share is a whole 1-100%. */
@@ -22,8 +25,25 @@ export function allocationImpact(employee: Pick<Employee, "allocations">, from: 
   return { before, after: before + percent };
 }
 
+/** Highest cost allocation total across the period's months, before and after adding a cost share. */
+export function costAllocationImpact(employee: Employee, from: string, until: string, percent: number) {
+  const before = monthsBetween(from.slice(0, 7), until.slice(0, 7)).reduce((peak, month) => Math.max(peak, monthlyCostAllocations(employee, month).total), 0);
+  return { before, after: Math.round((before + percent) * 100) / 100 };
+}
+
+/** Adds a cost share for each month of the period; months that were linked keep their capacity shares and add this one. */
+export function applyCostAllocation(employee: Employee, input: DirectAllocationInput): Employee {
+  const costMonthly = { ...(employee.costMonthly ?? {}) };
+  for (const month of monthsBetween(input.from.slice(0, 7), input.until.slice(0, 7))) {
+    const current = Object.fromEntries(monthlyCostAllocations(employee, month).projects.map((p) => [p.project, p.percent]));
+    costMonthly[month] = { ...current, [input.project]: (current[input.project] ?? 0) + input.percent };
+  }
+  return { ...employee, costMonthly };
+}
+
 /** Adds the allocation to the employee. Allocations are bucketed by month, so the period's months are what count. */
 export function applyDirectAllocation(employee: Employee, input: DirectAllocationInput, id: string): Employee {
+  if (input.kind === "cost") return applyCostAllocation(employee, input);
   const allocations = [...employee.allocations, { id, project: input.project, role: employee.role, percent: input.percent, from: input.from.slice(0, 7), until: input.until.slice(0, 7) }];
   return {
     ...employee, allocations, util: currentUtilization(allocations),

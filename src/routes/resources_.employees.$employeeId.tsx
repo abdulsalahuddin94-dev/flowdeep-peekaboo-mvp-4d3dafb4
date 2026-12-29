@@ -1,6 +1,6 @@
 import { CapacityPlanDialog } from "@/components/CapacityPlanDialog";
 import { AddAllocationDialog } from "@/components/AddAllocationDialog";
-import { EditProjectAllocationsDialog } from "@/components/EditProjectAllocationsDialog";
+import { EditCostAllocationsDialog } from "@/components/EditCostAllocationsDialog";
 import { allocationImpact, applyDirectAllocation, editMonthlyProjectAllocations, placementFor } from "@/lib/direct-allocation";
 import { isEmployeeAvailable } from "@/lib/employee-links";
 import { EmployeeAssignmentDuration, EmployeeAssignmentPeriod } from "@/components/EmployeeAssignmentPeriod";
@@ -13,7 +13,7 @@ import { useEffect, useState, type ReactNode } from "react";
 import { useEmployees, monthRange, type Employee, type EmployeeTrip, type EmployeeLeave, type EmployeeOvertime } from "@/lib/employees-store";
 import { PLAN_CACHE } from "@/lib/plan-cache";
 import { seedMilestones } from "@/lib/plan-seeds";
-import { employeeMonth, averageUtilization, capacityOverrideMonths, monthlyProjectAllocations } from "@/lib/employee-finance";
+import { employeeMonth, averageUtilization, capacityOverrideMonths, monthlyCostAllocations, monthlyProjectAllocations } from "@/lib/employee-finance";
 import { currentEmployeeMonth, stepEmployeeMonth } from "@/lib/employee-period";
 import { useCalendars, useProjects, useResourceRequests } from "@/lib/projects-store";
 import { Badge } from "@/components/ui/badge";
@@ -30,6 +30,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { dollars } from "@/lib/money";
 import { toast } from "@/lib/toast";
 import { formatDateWithYear } from "@/lib/date-format";
+import { overtimeDays, overtimePeriodLabel } from "@/lib/overtime";
 import { Cell, Pie, PieChart } from "recharts";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
@@ -65,8 +66,8 @@ const H = {
 const th = H.en;
 const ALLOCATION = { en: { add: "Add allocation", saved: "Allocation added" }, ar: { add: "إضافة تخصيص", saved: "تمت إضافة التخصيص" } };
 const C = {
- en: { projectsAllocation: "Projects & allocation", allocationPercent: "Allocation %", totalAllocation: "Total allocation", noAllocT: "No project allocations yet", noAllocD: "Projects this employee is allocated to will appear here month by month.", inProgress: "In progress", total: "total", availableDays: "Available days", workingDays: "Working days", hoursPerDay: "Hours/day", leaves: "Leaves", overtime: "Overtime", overtimeEmpty: "No overtime records yet", overtimeHours: "Overtime hours", addOvertime: "Add overtime", editOvertime: "Edit overtime", deleteOvertimeT: "Delete this overtime record?", deleteOvertimeD: "This record will be permanently removed. This cannot be undone.", overtimeSaved: "Overtime saved", overtimeRemoved: "Overtime deleted", date: "Date", invalidOvertime: "Enter a date and hours between 0 and 24.", overwriteCapacityT: "Overwrite existing capacity?", overwriteCapacityD: "Some selected months already have a capacity plan. Continuing will overwrite their capacity and working days.", affectedMonths: "Months that will be overwritten", overwrite: "Overwrite" },
- ar: { projectsAllocation: "المشاريع والتخصيص", allocationPercent: "نسبة التخصيص", totalAllocation: "إجمالي التخصيص", noAllocT: "لا توجد تخصيصات مشاريع بعد", noAllocD: "ستظهر هنا المشاريع المخصص لها هذا الموظف شهرًا بشهر.", inProgress: "قيد التنفيذ", total: "إجمالي", availableDays: "الأيام المتاحة", workingDays: "أيام العمل", hoursPerDay: "ساعات/اليوم", leaves: "الإجازات", overtime: "العمل الإضافي", overtimeEmpty: "لا توجد سجلات عمل إضافي بعد", overtimeHours: "ساعات العمل الإضافي", addOvertime: "إضافة عمل إضافي", editOvertime: "تعديل العمل الإضافي", deleteOvertimeT: "حذف سجل العمل الإضافي هذا؟", deleteOvertimeD: "سيتم حذف هذا السجل نهائيًا ولا يمكن التراجع عن الحذف.", overtimeSaved: "تم حفظ العمل الإضافي", overtimeRemoved: "تم حذف العمل الإضافي", date: "التاريخ", invalidOvertime: "أدخل تاريخًا وساعات أكثر من صفر وحتى ٢٤.", overwriteCapacityT: "استبدال السعة الحالية؟", overwriteCapacityD: "بعض الشهور المختارة لديها خطة سعة بالفعل. بالمتابعة سيتم استبدال السعة وعدد أيام العمل في هذه الشهور.", affectedMonths: "الشهور التي سيتم استبدالها", overwrite: "استبدال" },
+ en: { capacityAllocation: "Capacity & allocation", capacitySub: "Capacity", utilizationSub: "Utilization", costAllocation: "Cost allocation", costPercent: "Cost %", costAmount: "Cost ($)", totalCost: "Total cost allocation", linked: "Linked", custom: "Custom", linkedTip: "Follows the capacity allocation. Edit it to set its own shares.", editCost: "Edit cost allocation", costSaved: "Cost allocation added", costUpdated: "Cost allocation updated", costRelinked: "Cost allocation linked to capacity", noCostT: "No cost allocation yet", noCostD: "Salary shares charged to projects will appear here month by month.", editMonthAllocation: "Edit capacity & allocation", projectCol: "Project", allProjects: "All projects", searchOvertime: "Search project or remark", noOvertimeMatch: "No overtime matches these filters", projectsAllocation: "Projects & allocation", allocationPercent: "Allocation %", totalAllocation: "Total allocation", noAllocT: "No project allocations yet", noAllocD: "Projects this employee is allocated to will appear here month by month.", inProgress: "In progress", total: "total", availableDays: "Available days", workingDays: "Working days", hoursPerDay: "Hours/day", leaves: "Leaves", overtime: "Overtime", overtimeEmpty: "No overtime records yet", overtimeHours: "Overtime hours", addOvertime: "Add overtime", editOvertime: "Edit overtime", deleteOvertimeT: "Delete this overtime record?", deleteOvertimeD: "This record will be permanently removed. This cannot be undone.", overtimeSaved: "Overtime saved", overtimeRemoved: "Overtime deleted", date: "Date", invalidOvertime: "Enter a date and hours between 0 and 24.", overwriteCapacityT: "Overwrite existing capacity?", overwriteCapacityD: "Some selected months already have a capacity plan. Continuing will overwrite their capacity and working days.", affectedMonths: "Months that will be overwritten", overwrite: "Overwrite" },
+ ar: { capacityAllocation: "السعة والتخصيص", capacitySub: "السعة", utilizationSub: "الاستغلال", costAllocation: "تخصيص التكلفة", costPercent: "نسبة التكلفة", costAmount: "التكلفة ($)", totalCost: "إجمالي تخصيص التكلفة", linked: "مرتبط", custom: "مخصص", linkedTip: "يتبع تخصيص السعة. عدّله لتحديد نسب خاصة به.", editCost: "تعديل تخصيص التكلفة", costSaved: "تمت إضافة تخصيص التكلفة", costUpdated: "تم تحديث تخصيص التكلفة", costRelinked: "تم ربط تخصيص التكلفة بالسعة", noCostT: "لا يوجد تخصيص تكلفة بعد", noCostD: "ستظهر هنا نسب الراتب المحمّلة على المشاريع شهرًا بشهر.", editMonthAllocation: "تعديل السعة والتخصيص", projectCol: "المشروع", allProjects: "كل المشاريع", searchOvertime: "ابحث بالمشروع أو الملاحظة", noOvertimeMatch: "لا يوجد عمل إضافي مطابق", projectsAllocation: "المشاريع والتخصيص", allocationPercent: "نسبة التخصيص", totalAllocation: "إجمالي التخصيص", noAllocT: "لا توجد تخصيصات مشاريع بعد", noAllocD: "ستظهر هنا المشاريع المخصص لها هذا الموظف شهرًا بشهر.", inProgress: "قيد التنفيذ", total: "إجمالي", availableDays: "الأيام المتاحة", workingDays: "أيام العمل", hoursPerDay: "ساعات/اليوم", leaves: "الإجازات", overtime: "العمل الإضافي", overtimeEmpty: "لا توجد سجلات عمل إضافي بعد", overtimeHours: "ساعات العمل الإضافي", addOvertime: "إضافة عمل إضافي", editOvertime: "تعديل العمل الإضافي", deleteOvertimeT: "حذف سجل العمل الإضافي هذا؟", deleteOvertimeD: "سيتم حذف هذا السجل نهائيًا ولا يمكن التراجع عن الحذف.", overtimeSaved: "تم حفظ العمل الإضافي", overtimeRemoved: "تم حذف العمل الإضافي", date: "التاريخ", invalidOvertime: "أدخل تاريخًا وساعات أكثر من صفر وحتى ٢٤.", overwriteCapacityT: "استبدال السعة الحالية؟", overwriteCapacityD: "بعض الشهور المختارة لديها خطة سعة بالفعل. بالمتابعة سيتم استبدال السعة وعدد أيام العمل في هذه الشهور.", affectedMonths: "الشهور التي سيتم استبدالها", overwrite: "استبدال" },
 };
 const tc = C.en;
 // Labels for the single period slot that sits under the tab line on every tab that carries one.
@@ -93,7 +94,7 @@ function EmployeeDetails() {
  const { enabled: emptyPreview } = useEmptyPreview();
  const { calendars } = useCalendars();
  const [leaveEdit, setLeaveEdit] = useState<EmployeeLeave | null>(null);
- const [allocationEditMonth, setAllocationEditMonth] = useState<string | null>(null);
+ const [costEditMonth, setCostEditMonth] = useState<string | null>(null); const [capacitySub, setCapacitySub] = useState("capacity"); const [overtimeQuery, setOvertimeQuery] = useState(""); const [overtimeProject, setOvertimeProject] = useState("all");
  const [allocationOpen, setAllocationOpen] = useState(false);
  const [overtimeOpen, setOvertimeOpen] = useState(false);
  const [overtimeEdit, setOvertimeEdit] = useState<EmployeeOvertime | null>(null);
@@ -129,7 +130,7 @@ function EmployeeDetails() {
  const months = Array.from({ length: 12 }, (_, i) => `${year}-${String(i + 1).padStart(2, "0")}`);
  const years = Array.from(new Set(["2025", "2026", "2027", year, employee.joinedOn.slice(0, 4), ...Object.keys(employee.monthly).map((m) => m.slice(0, 4)), ...(employee.overtime ?? []).map((v) => v.date.slice(0, 4)), ...employee.leave.map((v) => v.from.slice(0, 4)), ...employee.allocations.flatMap((a) => [a.from.slice(0, 4), a.until.slice(0, 4)]).filter(Boolean)])).sort();
  // One period control, pinned to the same slot under the tab line: a month stepper on the work calendar, a year stepper on the dated registers.
- const showPeriod = tab === "projects" || tab === "leave" || tab === "overtime" || tab === "allocation" || tab === "salary" || tab === "capacity" || tab === "trips";
+ const showPeriod = tab === "cost" || tab === "leave" || tab === "overtime" || tab === "allocation" || tab === "salary" || tab === "capacity" || tab === "trips";
  const yi = years.indexOf(year);
  const isCalMonth = tab === "allocation" && calView === "monthly";
  const periodLabel = tab === "salary" ? monthLabel(selectedMonth) : isCalMonth ? new Date(Number(year), calMonth, 1).toLocaleDateString("en-US", { month: "long", year: "numeric" }) : year;
@@ -195,6 +196,9 @@ function EmployeeDetails() {
  const employeeActions = actions.filter((a) => owns(a.owner));
  const hasAllocation = [...workEntries, ...calendarEvents].some((entry) => entry.from <= allocationEnd && entry.until >= allocationStart);
  const overtimeRecords = (employee.overtime ?? []).filter((v) => v.date.startsWith(year));
+ const overtimeProjects = Array.from(new Set(overtimeRecords.map((v) => v.project).filter((v): v is string => !!v))).sort();
+ const visibleOvertime = [...overtimeRecords].sort((a, b) => b.date.localeCompare(a.date)).filter((v) => (overtimeProject === "all" || v.project === overtimeProject) && `${v.project ?? ""} ${v.remark ?? ""}`.toLowerCase().includes(overtimeQuery.trim().toLowerCase()));
+ const overtimeProjectOptions = Array.from(new Set([...employee.projects, ...employee.allocations.map((a) => a.project), ...overtimeProjects])).sort();
  const assignedProjectNames = new Set([...employee.projects, ...employee.allocations.map((a) => a.project)]);
  const assignedInProgress = projects.filter((p) => assignedProjectNames.has(p.name) && p.stage !== "Initiation" && p.stage !== "Closure" && p.progress < 100).length;
  const yearTrips = employee.trips.filter((trip) => trip.from.startsWith(year) || trip.until.startsWith(year));
@@ -243,7 +247,7 @@ function EmployeeDetails() {
   </div>
   <Tabs value={tab} onValueChange={setTab} className="min-w-0 space-y-7">
    <div className="flex min-w-0 items-end justify-between gap-4 border-b border-border">
-    <TabsList className="h-auto min-w-0 flex-wrap gap-x-6 gap-y-1 overflow-visible border-b-0">{([["overview", t.overview], ["salary", t.salaryTab], ["capacity", t.capacityTab], ["projects", tc.projectsAllocation], ["allocation", t.allocation], ["leave", tc.leaves], ["overtime", tc.overtime], ["tasks", t.tasks], ["actions", t.actionsTab], ["trips", t.tripsTab]] as const).map(([value, label]) => value === "allocation" ? (
+    <TabsList className="h-auto min-w-0 flex-wrap gap-x-6 gap-y-1 overflow-visible border-b-0">{([["overview", t.overview], ["salary", t.salaryTab], ["cost", tc.costAllocation], ["capacity", tc.capacityAllocation], ["allocation", t.allocation], ["leave", tc.leaves], ["overtime", tc.overtime], ["tasks", t.tasks], ["actions", t.actionsTab], ["trips", t.tripsTab]] as const).map(([value, label]) => value === "allocation" ? (
      <DropdownMenu key={value}>
       <DropdownMenuTrigger asChild>
        <span className="group inline-flex"><TabsTrigger value={value} onMouseDown={(e) => e.preventDefault()} onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") e.preventDefault(); }} className="shrink-0 gap-1.5 px-0">{label}<ChevronDown className="h-4 w-4 transition-transform group-data-[state=open]:rotate-180" aria-hidden /></TabsTrigger></span>
@@ -268,17 +272,18 @@ function EmployeeDetails() {
     <TabsContent value="allocation" className="mt-0">
      <EmptyRegion id="employee-allocation">{hasAllocation ? <EmployeeWorkCalendar workingDays={workCalendar?.workingDays} holidays={workCalendar?.holidays} events={calendarEvents} entries={workEntries} leave={calendarLeave} allocations={employee.allocations} year={year} view={calView} month={calMonth} monthStats={(m) => employeeMonth(employee, m)} /> : <EmptyState art="calendar" title={te.allocationT} description={te.allocationD} />}</EmptyRegion>
     </TabsContent>
-   <TabsContent value="projects" className="mt-0">
-    <EmptyRegion id="employee-projects">{months.some((m) => monthlyProjectAllocations(employee, m).total > 0) ? <DataTable
-     headers={[t.month, t.project, tc.allocationPercent, tc.totalAllocation, ""]}
-     rows={months.map((m) => { const row = monthlyProjectAllocations(employee, m); return [
-      monthLabel(m),
+   <TabsContent value="cost" className="mt-0">
+    <EmptyRegion id="employee-cost">{months.some((m) => monthlyCostAllocations(employee, m).projects.length > 0) ? <DataTable
+     headers={[t.month, tc.projectCol, tc.costPercent, tc.costAmount, tc.totalCost, ""]}
+     rows={months.map((m) => { const row = monthlyCostAllocations(employee, m); return [
+      <span className="flex flex-col gap-1"><span>{monthLabel(m)}</span>{row.projects.length > 0 && <TooltipProvider delayDuration={100}><Tooltip><TooltipTrigger asChild><span tabIndex={0} className={`w-fit cursor-help rounded-full border px-2 py-0.5 text-[11px] ${row.linked ? "border-accent/40 text-accent" : "border-rag-amber/40 text-rag-amber"}`}>{row.linked ? tc.linked : tc.custom}</span></TooltipTrigger>{row.linked && <TooltipContent>{tc.linkedTip}</TooltipContent>}</Tooltip></TooltipProvider>}</span>,
       row.projects.length ? <div className="space-y-1.5">{row.projects.map((a) => <div key={a.project}>{projectLink(a.project)}</div>)}</div> : <span className="text-muted-foreground">—</span>,
       row.projects.length ? <div className="space-y-1.5">{row.projects.map((a) => <div key={a.project} className="num-mono">{a.percent}%</div>)}</div> : <span className="text-muted-foreground">—</span>,
-      <span className={`num-mono font-medium ${row.total > 100 ? "text-rag-red" : "text-foreground"}`}>{row.total}%</span>,
-      row.projects.length ? <TableRowActions editLabel={`Edit allocations · ${monthLabel(m)}`} onEdit={() => setAllocationEditMonth(m)} /> : null,
+      row.projects.length ? <div className="space-y-1.5">{row.projects.map((a) => <div key={a.project} className="num-mono">{money(a.amount)}</div>)}</div> : <span className="text-muted-foreground">—</span>,
+      <span className="flex flex-col"><span className="num-mono font-medium text-foreground">{row.total}%</span><span className="num-mono text-xs text-muted-foreground">{money(row.amount)}</span></span>,
+      row.projects.length || employee.costMonthly?.[m] ? <TableRowActions editLabel={`${tc.editCost} · ${monthLabel(m)}`} onEdit={() => setCostEditMonth(m)} /> : null,
      ]; })}
-    /> : <EmptyState art="charts" title={tc.noAllocT} description={tc.noAllocD} />}</EmptyRegion>
+    /> : <EmptyState art="coins" title={tc.noCostT} description={tc.noCostD} />}</EmptyRegion>
    </TabsContent>
    <TabsContent value="tasks" className="mt-0 space-y-5">
     <PageToolbar query={taskQuery} onQueryChange={setTaskQuery} placeholder={t.searchTasks} filterGroups={[{ key: "project", label: t.project, value: taskProject, onChange: setTaskProject, options: [{ value: t.allProjects, label: t.allProjects }, ...taskProjects.map((p) => ({ value: p, label: p }))] }]} />
@@ -312,24 +317,46 @@ function EmployeeDetails() {
     />
     </> : <EmptyState art="coins" title={te.salaryT} description={te.salaryD} ctaLabel={t.setPlan} onCta={() => setPlanField("salary")} />}</EmptyRegion>
    </TabsContent>
-   <TabsContent value="capacity" className="mt-0 space-y-8">
+   <TabsContent value="capacity" className="mt-0 space-y-6">
+    <Tabs value={capacitySub} onValueChange={setCapacitySub} className="space-y-6">
+     <TabsList className="grid h-11 w-full grid-cols-2 gap-0 rounded-lg border border-border bg-[var(--field-bg-filled)] p-1">
+      {([["capacity", tc.capacitySub], ["utilization", tc.utilizationSub]] as const).map(([value, label]) => <TabsTrigger key={value} value={value} className="h-9 gap-2 rounded-md border border-transparent bg-transparent px-4 text-xs text-muted-foreground data-[state=active]:border-accent/50 data-[state=active]:bg-accent/10 data-[state=active]:text-accent">{label}</TabsTrigger>)}
+     </TabsList>
+     <TabsContent value="capacity" className="mt-0">
       <section className="min-w-0 space-y-5">
-       <div className="flex items-center justify-between gap-3"><h2 className="text-base font-semibold">{t.capacityTab}</h2>{!emptyPreview && hasCapacityData && <Button size="sm" variant="primary" onClick={() => { setCapacityCount(12); setPlanField("capacity"); }}><Plus className="mr-1 h-4 w-4" />{t.setCapacity}</Button>}</div>
+       <div className="flex items-center justify-between gap-3"><h2 className="text-base font-semibold">{tc.capacitySub}</h2>{!emptyPreview && hasCapacityData && <Button size="sm" variant="primary" onClick={() => { setCapacityCount(12); setPlanField("capacity"); }}><Plus className="mr-1 h-4 w-4" />{t.setCapacity}</Button>}</div>
        <EmptyRegion id="employee-capacity">{hasCapacityData ? <DataTable
-        headers={[t.month, t.capacity, tc.workingDays, t.available, tc.availableDays, t.assignedHours, t.utilization, ""]}
+        headers={[t.month, t.capacity, tc.workingDays, t.available, tc.availableDays, t.project, tc.allocationPercent, tc.totalAllocation, ""]}
         onRowClick={(i) => setSelectedMonth(months[i])}
-        rows={months.map((m) => { const v = employeeMonth(employee, m); return [
+        rows={months.map((m) => { const v = employeeMonth(employee, m); const row = monthlyProjectAllocations(employee, m); return [
          <span className={m === selectedMonth ? "font-medium text-accent" : undefined}>{monthLabel(m)}</span>,
          <TooltipProvider delayDuration={100}><Tooltip><TooltipTrigger asChild><span tabIndex={0} className="num-mono cursor-help">{v.capacity}h</span></TooltipTrigger><TooltipContent>{tc.hoursPerDay}: {Number(v.hoursPerDay.toFixed(2))}h</TooltipContent></Tooltip></TooltipProvider>,
          <span className="num-mono">{v.workingDays}</span>,
          <span className="num-mono">{v.availableCapacity}h</span>,
          <span className="num-mono">{v.availableDays}</span>,
-         <span className="num-mono">{v.allocatedHours.toFixed(1)}h</span>,
-         <span className={`num-mono font-medium ${v.effectiveUtilization > 100 ? "text-rag-red" : "text-foreground"}`}>{v.effectiveUtilization}%</span>,
-         <EditMonthButton label={t.editCapacity} onClick={() => { setSelectedMonth(m); setCapacityCount(1); setPlanField("capacity"); }} />,
+         row.projects.length ? <div className="space-y-1.5">{row.projects.map((a) => <div key={a.project}>{projectLink(a.project)}</div>)}</div> : <span className="text-muted-foreground">—</span>,
+         row.projects.length ? <div className="space-y-1.5">{row.projects.map((a) => <div key={a.project} className="num-mono">{a.percent}%</div>)}</div> : <span className="text-muted-foreground">—</span>,
+         <span className={`num-mono font-medium ${row.total > 100 ? "text-rag-red" : "text-foreground"}`}>{row.total}%</span>,
+         <EditMonthButton label={tc.editMonthAllocation} onClick={() => { setSelectedMonth(m); setCapacityCount(1); setPlanField("capacity"); }} />,
         ]; })}
        /> : <EmptyState art="charts" title={te.capacityT} description={te.capacityD} ctaLabel={t.setCapacity} onCta={() => { setCapacityCount(12); setPlanField("capacity"); }} />}</EmptyRegion>
       </section>
+     </TabsContent>
+     <TabsContent value="utilization" className="mt-0">
+      <section className="min-w-0 space-y-5">
+       <h2 className="text-base font-semibold">{tc.utilizationSub}</h2>
+       <EmptyRegion id="employee-utilization">{hasCapacityData ? <DataTable
+        headers={[t.month, t.assignedHours, t.utilization]}
+        onRowClick={(i) => setSelectedMonth(months[i])}
+        rows={months.map((m) => { const v = employeeMonth(employee, m); return [
+         <span className={m === selectedMonth ? "font-medium text-accent" : undefined}>{monthLabel(m)}</span>,
+         <span className="num-mono">{v.allocatedHours.toFixed(1)}h</span>,
+         <span className={`num-mono font-medium ${v.effectiveUtilization > 100 ? "text-rag-red" : "text-foreground"}`}>{v.effectiveUtilization}%</span>,
+        ]; })}
+       /> : <EmptyState art="charts" title={te.capacityT} description={te.capacityD} />}</EmptyRegion>
+      </section>
+     </TabsContent>
+    </Tabs>
    </TabsContent>
      <TabsContent value="leave" className="mt-0">
       <section className="min-w-0">
@@ -350,10 +377,13 @@ function EmployeeDetails() {
    <TabsContent value="overtime" className="mt-0">
     <section className="min-w-0 space-y-5">
      <div className="flex items-center justify-between gap-3"><h2 className="text-base font-semibold">{tc.overtime}</h2><Button variant="outline" onClick={() => { setOvertimeEdit(null); setOvertimeOpen(true); }}><Plus className="mr-1 h-4 w-4" />{tc.addOvertime}</Button></div>
-     {!emptyPreview && overtimeRecords.length ? <DataTable headers={[tc.date, tc.overtimeHours, t.remark, ""]} rows={[...overtimeRecords].sort((a, b) => b.date.localeCompare(a.date)).map((v) => [
-      formatDateWithYear(v.date), <span className="num-mono">{v.hours}h</span>, <span className="text-muted-foreground">{v.remark || "—"}</span>,
-      <TableRowActions editLabel={tc.editOvertime} deleteLabel={tc.deleteOvertimeT} onEdit={() => { setOvertimeEdit(v); setOvertimeOpen(true); }} onDelete={() => setOvertimeDelete(v)} />,
-     ])} /> : <EmptyState art="calendar" title={tc.overtimeEmpty} description="" />}
+     {!emptyPreview && overtimeRecords.length ? <>
+      <PageToolbar query={overtimeQuery} onQueryChange={setOvertimeQuery} placeholder={tc.searchOvertime} filterGroups={[{ key: "project", label: tc.projectCol, value: overtimeProject, onChange: setOvertimeProject, options: [{ value: "all", label: tc.allProjects }, ...overtimeProjects.map((p) => ({ value: p, label: p }))] }]} />
+      {visibleOvertime.length ? <DataTable headers={[tc.date, tc.projectCol, tc.overtimeHours, t.remark, ""]} rows={visibleOvertime.map((v) => [
+       <span className="whitespace-nowrap">{overtimePeriodLabel(v)}</span>, v.project ? projectLink(v.project) : <span className="text-muted-foreground">—</span>, <span className="num-mono">{v.hours}h</span>, <span className="text-muted-foreground">{v.remark || "—"}</span>,
+       <TableRowActions editLabel={tc.editOvertime} deleteLabel={tc.deleteOvertimeT} onEdit={() => { setOvertimeEdit(v); setOvertimeOpen(true); }} onDelete={() => setOvertimeDelete(v)} />,
+      ])} /> : <EmptyState art="search" title={tc.noOvertimeMatch} description="" />}
+     </> : <EmptyState art="calendar" title={tc.overtimeEmpty} description="" />}
     </section>
    </TabsContent>
    <TabsContent value="actions" className="mt-0 min-w-0">
@@ -384,7 +414,8 @@ function EmployeeDetails() {
     <DataTable headers={[t.project, t.allocation, t.cost]} rows={[...monthly.charges.map((a) => [projectLink(a.project), `${a.percent}%`, money(a.amount)]), [t.overhead, "—", money(monthly.overhead)], [t.total, "—", money(monthly.salary)]]} />
    </DialogContent>
   </Dialog>
-  <CapacityPlanDialog open={planField === "capacity"} defaultCount={capacityCount} employee={employee} defaultStart={selectedMonth} onClose={() => setPlanField(null)} onApply={(plan) => {
+  <CapacityPlanDialog open={planField === "capacity"} defaultCount={capacityCount} employee={employee} defaultStart={selectedMonth} title={capacityCount === 1 ? `${tc.editMonthAllocation} · ${monthLabel(selectedMonth)}` : undefined} projectAllocations={capacityCount === 1 ? monthlyProjectAllocations(employee, selectedMonth).projects : undefined} onClose={() => setPlanField(null)} onApply={(plan, allocs) => {
+    if (allocs) setEmployees((prev) => prev.map((person) => person.id === employee.id ? editMonthlyProjectAllocations(person, plan.start, allocs) : person));
     const overwritten = capacityOverrideMonths(employee, plan.start, plan.count);
     if (overwritten.length) { setPlanField(null); setCapacityPlan(plan); return; }
     const calendar = calendars.find((c) => c.id === plan.calendarId);
@@ -397,7 +428,7 @@ function EmployeeDetails() {
     updateEmployee(employee.id, (e) => ({ monthly: { ...e.monthly, ...Object.fromEntries(Object.entries(capacityPlanMonths(capacityPlan, calendar)).map(([m, v]) => [m, { ...e.monthly[m], ...v }])) } }));
     setCapacityPlan(null); toast.success(t.capacityPlanApplied);
   }}>{capacityPlan && <p className="text-sm text-muted-foreground">{capacityOverrideMonths(employee, capacityPlan.start, capacityPlan.count).map(monthLabel).join(" · ")}</p>}</ConfirmDialog>
-  <OvertimeDialog open={overtimeOpen} record={overtimeEdit} onClose={() => { setOvertimeOpen(false); setOvertimeEdit(null); }} onSave={(record) => {
+  <OvertimeDialog open={overtimeOpen} record={overtimeEdit} projects={overtimeProjectOptions} onClose={() => { setOvertimeOpen(false); setOvertimeEdit(null); }} onSave={(record) => {
    updateEmployee(employee.id, (e) => ({ overtime: overtimeEdit ? (e.overtime ?? []).map((v) => v.id === overtimeEdit.id ? { ...record, id: v.id } : v) : [...(e.overtime ?? []), { ...record, id: crypto.randomUUID() }] }));
    setOvertimeOpen(false); setOvertimeEdit(null); toast.success(tc.overtimeSaved);
   }} />
@@ -407,17 +438,25 @@ function EmployeeDetails() {
    setOvertimeDelete(null); toast.success(tc.overtimeRemoved);
   }}>{overtimeDelete && <div className="space-y-1 text-sm"><p>{formatDateWithYear(overtimeDelete.date)} · {overtimeDelete.hours}h</p>{overtimeDelete.remark && <p className="text-muted-foreground">{overtimeDelete.remark}</p>}</div>}</ConfirmDialog>
   <AddAllocationDialog key={employee.id} open={allocationOpen} onOpenChange={setAllocationOpen} pool={employees} employeeId={employee.id} onAdd={(input) => {
+   if (input.kind === "cost") {
+    setEmployees((prev) => prev.map((person) => person.id === employee.id ? applyDirectAllocation(person, input, "") : person));
+    toast.success(tc.costSaved, { description: `${input.project} · ${input.percent}%` });
+    return;
+   }
    const { before, after } = allocationImpact(employee, input.from, input.until, input.percent);
    const id = addResourceRequest({ project: input.project, scope: "team", coverage: "period", role: employee.role, skill: "Mid", fte: input.percent / 100, capacityPercent: input.percent, from: input.from, until: input.until, periodStart: input.from, periodEnd: input.until, priority: "Medium", submittedBy: "Resources", notes: "" });
    updateResourceRequest(id, { status: "Fulfilled", assignedTo: employee.name, assignees: [employee.name], allocation: input.percent, utilBefore: before, utilAfter: after, utilByPerson: { [employee.name]: { before, after } }, decidedOn: new Date().toISOString().slice(0, 10) });
    setEmployees((prev) => prev.map((person) => person.id === employee.id ? applyDirectAllocation(person, input, id) : person));
    toast.success(ALLOCATION.en.saved, { description: `${input.project} · ${input.percent}%` });
   }} />
-  {allocationEditMonth && <EditProjectAllocationsDialog key={allocationEditMonth} employee={employee} month={allocationEditMonth} onClose={() => setAllocationEditMonth(null)} onSave={(values) => {
-   const editedMonth = allocationEditMonth;
-   setEmployees((prev) => prev.map((person) => person.id === employee.id ? editMonthlyProjectAllocations(person, editedMonth, values) : person));
-   setAllocationEditMonth(null);
-   toast.success(t.monthUpdated, { description: monthLabel(editedMonth) });
+  {costEditMonth && <EditCostAllocationsDialog key={costEditMonth} employee={employee} month={costEditMonth} onClose={() => setCostEditMonth(null)} onRelink={() => {
+   const month = costEditMonth;
+   updateEmployee(employee.id, (e) => { const next = { ...(e.costMonthly ?? {}) }; delete next[month]; return { costMonthly: next }; });
+   setCostEditMonth(null); toast.success(tc.costRelinked, { description: monthLabel(month) });
+  }} onSave={(values) => {
+   const month = costEditMonth;
+   updateEmployee(employee.id, (e) => ({ costMonthly: { ...(e.costMonthly ?? {}), [month]: values } }));
+   setCostEditMonth(null); toast.success(tc.costUpdated, { description: monthLabel(month) });
   }} />}
   <MonthlyPlanDialog employee={employee} field={planField === "salary" ? "salary" : null} onClose={() => setPlanField(null)} defaultStart={selectedMonth} onApply={requestMonthlyPlan} />
   <MonthEditDialog employee={employee} edit={editMonth} onClose={() => setEditMonth(null)} onSave={(m, field, value) => { setMonthOverride(employee.id, m, { [field]: value }); setEditMonth(null); toast.success(t.monthUpdated, { description: monthLabel(m) }); }} />
@@ -577,8 +616,17 @@ function LeaveDialog({ open, record, onClose, onAdd }: { open: boolean; record: 
  </Dialog>;
 }
 
-function OvertimeDialog({ open, record, onClose, onSave }: { open: boolean; record: EmployeeOvertime | null; onClose: () => void; onSave: (record: { date: string; hours: number; remark: string }) => void }) {
- const [date, setDate] = useState(''); const [hours, setHours] = useState(''); const [remark, setRemark] = useState(''); const [error, setError] = useState(false);
- useEffect(() => { if (open) { setDate(record?.date ?? ''); setHours(record ? String(record.hours) : ''); setRemark(record?.remark ?? ''); setError(false); } }, [open, record]);
- return <Dialog open={open} onOpenChange={(v) => { if (!v) onClose(); }}><DialogContent className="max-w-md"><DialogHeader><DialogTitle>{record ? tc.editOvertime : tc.addOvertime}</DialogTitle></DialogHeader><div className="grid gap-4"><Field label={tc.date} htmlFor="overtime-date"><Input id="overtime-date" type="date" value={date} onChange={(e) => setDate(e.target.value)} /></Field><Field label={tc.overtimeHours} htmlFor="overtime-hours"><Input id="overtime-hours" type="number" min={0.1} max={24} step="any" value={hours} onChange={(e) => setHours(e.target.value)} /></Field><Field label={t.remark} htmlFor="overtime-remark"><Textarea id="overtime-remark" value={remark} onChange={(e) => setRemark(e.target.value)} /></Field></div>{error && <p className="text-sm text-destructive" role="alert">{tc.invalidOvertime}</p>}<DialogFooter><Button variant="secondary" onClick={onClose}>{t.cancel}</Button><Button variant="primary" onClick={() => { if (!date || Number(hours) <= 0 || Number(hours) > 24) { setError(true); return; } onSave({ date, hours: Number(hours), remark }); }}>{t.save}</Button></DialogFooter></DialogContent></Dialog>;
+function OvertimeDialog({ open, record, projects, onClose, onSave }: { open: boolean; record: EmployeeOvertime | null; projects: string[]; onClose: () => void; onSave: (record: Omit<EmployeeOvertime, "id">) => void }) {
+ const [date, setDate] = useState(''); const [until, setUntil] = useState(''); const [hours, setHours] = useState(''); const [project, setProject] = useState(''); const [remark, setRemark] = useState(''); const [error, setError] = useState(false);
+ useEffect(() => { if (open) { setDate(record?.date ?? ''); setUntil(record?.until ?? record?.date ?? ''); setHours(record ? String(record.hoursPerDay ?? record.hours) : ''); setProject(record?.project ?? projects[0] ?? ''); setRemark(record?.remark ?? ''); setError(false); } }, [open, record]); // eslint-disable-line react-hooks/exhaustive-deps
+ const days = overtimeDays(date, until);
+ return <Dialog open={open} onOpenChange={(v) => { if (!v) onClose(); }}><DialogContent className="max-w-md"><DialogHeader><DialogTitle>{record ? tc.editOvertime : tc.addOvertime}</DialogTitle></DialogHeader><div className="grid gap-4">
+  <Field label={tc.projectCol} htmlFor="overtime-project" required><Select value={project} onValueChange={setProject}><SelectTrigger id="overtime-project"><SelectValue placeholder={tc.projectCol} /></SelectTrigger><SelectContent>{projects.map((p) => <SelectItem key={p} value={p}>{p}</SelectItem>)}</SelectContent></Select></Field>
+  <div className="grid grid-cols-2 gap-3"><Field label={t.from} htmlFor="overtime-date" required><Input id="overtime-date" type="date" value={date} onChange={(e) => { setDate(e.target.value); if (!until || until < e.target.value) setUntil(e.target.value); }} /></Field><Field label={t.until} htmlFor="overtime-until" required><Input id="overtime-until" type="date" min={date} value={until} onChange={(e) => setUntil(e.target.value)} /></Field></div>
+  <div className="grid grid-cols-2 gap-3"><Field label={t.days} htmlFor="overtime-days"><Input id="overtime-days" value={date ? days : ''} readOnly /></Field><Field label={tc.hoursPerDay} htmlFor="overtime-hours" required><Input id="overtime-hours" type="number" min={0.1} max={24} step="any" value={hours} onChange={(e) => setHours(e.target.value)} /></Field></div>
+  {date && Number(hours) > 0 && <p className="text-sm text-muted-foreground">{tc.overtimeHours}: <span className="num-mono text-foreground">{Math.round(days * Number(hours) * 100) / 100}h</span></p>}
+  <Field label={t.remark} htmlFor="overtime-remark"><Textarea id="overtime-remark" value={remark} onChange={(e) => setRemark(e.target.value)} /></Field></div>
+  {error && <p className="text-sm text-destructive" role="alert">{tc.invalidOvertime}</p>}
+  <DialogFooter><Button variant="secondary" onClick={onClose}>{t.cancel}</Button><Button variant="primary" onClick={() => { if (!date || !project || (until && until < date) || Number(hours) <= 0 || Number(hours) > 24) { setError(true); return; } onSave({ date, ...(until && until !== date ? { until } : {}), hoursPerDay: Number(hours), hours: Math.round(days * Number(hours) * 100) / 100, project, remark }); }}>{t.save}</Button></DialogFooter></DialogContent></Dialog>;
 }
+

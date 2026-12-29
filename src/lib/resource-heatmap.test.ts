@@ -3,7 +3,9 @@ import assert from "node:assert/strict";
 import { createElement } from "react";
 import { renderToString } from "react-dom/server";
 import { usePagination } from "../components/TablePagination";
-import { filterHeatmapMembers, heatmapCellState, HEATMAP_PAGE_SIZE } from "./resource-heatmap";
+import { filterHeatmapMembers, heatmapCellState as fullCellState, HEATMAP_PAGE_SIZE } from "./resource-heatmap";
+/** Percent, capacity flag and tone; the hours are checked separately. */
+const heatmapCellState = (...args: Parameters<typeof fullCellState>) => { const { percent, noCapacity, tone } = fullCellState(...args); return { percent, noCapacity, tone }; };
 import type { Employee } from "./employees-store";
 
 const members = [
@@ -73,4 +75,10 @@ test("allocation buckets follow the utilization thresholds", () => {
   assert.equal(heatmapCellState(employee({ allocations: allocated(101, "2026-03", "2026-03") }), "2026-03").tone, "over");
   assert.deepEqual(heatmapCellState(employee({ allocations: allocated(150, "2026-03", "2026-03") }), "2026-03"),
     { percent: 150, noCapacity: false, tone: "over" });
+});
+
+test("capacity heatmap never shows more than 100% and the tasks heatmap carries hours", () => {
+  const e = employee({ allocations: allocated(150, "2026-03", "2026-03") });
+  assert.deepEqual(heatmapCellState(e, "2026-03", "capacity"), { percent: 100, noCapacity: false, tone: "full" });
+  assert.equal(fullCellState(e, "2026-03").assignedHours, 240);
 });

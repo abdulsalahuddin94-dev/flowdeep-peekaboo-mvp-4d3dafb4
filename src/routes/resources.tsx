@@ -14,7 +14,7 @@ import { PageToolbar, EmptyRow } from "@/components/ds/PageToolbar";
 import { EmptyRegion } from "@/lib/empty-preview";
 import { jobRoleGroup, matchAnySelected, matchRelated, projectNameGroup, relatedProjectsGroup } from "@/components/ds/filters";
 import { RelatedProjectsCount } from "@/components/ds/RelatedProjectsDialog";
-import { Tabs, TabsContent } from "@/components/ui/tabs";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import {
   StyledTable, StyledTableBody, StyledTableCell, StyledTableHead,
   StyledTableHeader, StyledTableHeaderRow, StyledTableRow,
@@ -47,7 +47,7 @@ import { toast } from "@/lib/toast";
 import { formatDateWithYear } from "@/lib/date-format";
 import { useEmployees, type Employee, SENIORITY_LEVELS, currentUtilization, periodUtilization, monthRange, employeeShortTitle } from "@/lib/employees-store";
 import { averageUtilization } from "@/lib/employee-finance";
-import { filterHeatmapMembers, heatmapCellState, HEATMAP_FULL_FROM, HEATMAP_PAGE_SIZE } from "@/lib/resource-heatmap";
+import { filterHeatmapMembers, heatmapCellState, HEATMAP_FULL_FROM, HEATMAP_PAGE_SIZE, type HeatmapMode } from "@/lib/resource-heatmap";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 
 /** Yearly average utilization (hours vs available capacity) — same formula as the employee profile KPI. */
@@ -89,7 +89,7 @@ const PRIORITY_STYLE: Record<Priority, string> = {
 };
 
 const RES_TAB_LABELS: Record<string, string> = {
-  requests: "Requests", people: "Employees", heatmap: "Utilization Heatmap",
+  requests: "Requests", people: "Employees", heatmap: "Heatmap",
   planning: "Manpower Planning", skills: "Skill Demand",
 };
 
@@ -112,6 +112,11 @@ function ResourcesPage() {
   function addAllocation(input: DirectAllocationInput) {
     const person = pool.find((p) => p.id === input.employeeId);
     if (!person) return;
+    if (input.kind === "cost") {
+      setPool((prev) => prev.map((p) => (p.id === person.id ? applyDirectAllocation(p, input, "") : p)));
+      toast.success(`Cost allocation added for ${person.name}`, { description: `${input.project} · ${input.percent}% · ${formatDateWithYear(input.from)} → ${formatDateWithYear(input.until)}` });
+      return;
+    }
     const { before, after } = allocationImpact(person, input.from, input.until, input.percent);
     const id = addResourceRequest({
       project: input.project, scope: "team", coverage: "period", role: person.role, skill: "Mid",
@@ -587,19 +592,25 @@ function HeatmapView({ pool }: { pool: PoolResource[] }) {
   const [roles, setRoles] = useState<string[]>([]);
   const { jobRoles } = useJobRoles();
   const t = {
-    en: { search: "Search member name", role: "Job role", allRoles: "All job roles", department: "Department", allDepartments: "All departments", members: "members" },
-    ar: { search: "ابحث باسم الموظف", role: "الدور الوظيفي", allRoles: "كل الأدوار الوظيفية", department: "القسم", allDepartments: "كل الأقسام", members: "موظفين" },
+    en: { tasks: "Tasks heatmap", capacity: "Capacity heatmap", search: "Search member name", role: "Job role", allRoles: "All job roles", department: "Department", allDepartments: "All departments", members: "members" },
+    ar: { tasks: "خريطة المهام", capacity: "خريطة السعة", search: "ابحث باسم الموظف", role: "الدور الوظيفي", allRoles: "كل الأدوار الوظيفية", department: "القسم", allDepartments: "كل الأقسام", members: "موظفين" },
   }.en;
   const roleOptions = [...new Set([...jobRoles.map((role) => role.title), ...pool.map((member) => member.role)])].filter(Boolean).sort();
   const filtered = useMemo(() => filterHeatmapMembers(pool, query, department, roles), [department, pool, query, roles]);
   const pagination = usePagination(filtered, HEATMAP_PAGE_SIZE);
   const resetPage = () => pagination.setPage(1);
+  const [mode, setMode] = useState<HeatmapMode>("tasks");
   return <>
+    <Tabs value={mode} onValueChange={(v) => setMode(v === "capacity" ? "capacity" : "tasks")} className="mb-5">
+      <TabsList className="grid h-11 w-full grid-cols-2 gap-0 rounded-lg border border-border bg-[var(--field-bg-filled)] p-1">
+        {([["tasks", t.tasks], ["capacity", t.capacity]] as const).map(([value, label]) => <TabsTrigger key={value} value={value} className="h-9 gap-2 rounded-md border border-transparent bg-transparent px-4 text-xs text-muted-foreground data-[state=active]:border-accent/50 data-[state=active]:bg-accent/10 data-[state=active]:text-accent">{label}</TabsTrigger>)}
+      </TabsList>
+    </Tabs>
     <PageToolbar query={query} onQueryChange={(value) => { setQuery(value); resetPage(); }} placeholder={t.search} filterGroups={[
       { key: "department", label: t.department, value: department, onChange: (value) => { setDepartment(value); resetPage(); }, options: [{ value: "all", label: t.allDepartments }, ...departments.map((d) => ({ value: d.name, label: d.name }))] },
       { ...jobRoleGroup(roles, (value) => { setRoles(value); resetPage(); }, roleOptions), label: t.role, searchable: true, showAll: true, options: [{ value: "all", label: t.allRoles }, ...roleOptions.map((role) => ({ value: role, label: role }))] },
     ]} />
-    <div className="rounded-lg border border-border bg-surface p-5"><Heatmap pool={pagination.pageItems} /></div>
+    <div className="rounded-lg border border-border bg-surface p-5"><Heatmap pool={pagination.pageItems} mode={mode} /></div>
     <TablePagination {...pagination} itemLabel={t.members} demoPages={0} />
   </>;
 }
@@ -807,12 +818,12 @@ function DeclineDialog({
 // ── Utilization heatmap ───────────────────────────────────────────────────────
 
 /** Monthly allocation % per employee for the selected year, from the same allocations the profile uses. */
-function Heatmap({ pool }: { pool: PoolResource[] }) {
+function Heatmap({ pool, mode }: { pool: PoolResource[]; mode: HeatmapMode }) {
   const [year, setYear] = useState(new Date().getFullYear());
   const months = monthRange(`${year}-01`, 12);
   const t = {
-    en: { title: "Team utilization", previous: "Previous year", next: "Next year" },
-    ar: { title: "استغلال الفريق", previous: "السنة السابقة", next: "السنة التالية" },
+    en: { title: mode === "capacity" ? "Team capacity allocation" : "Team task hours", previous: "Previous year", next: "Next year", maxNote: "Capacity allocation can't exceed 100%." },
+    ar: { title: mode === "capacity" ? "تخصيص سعة الفريق" : "ساعات مهام الفريق", previous: "السنة السابقة", next: "السنة التالية", maxNote: "لا يمكن أن يتجاوز تخصيص السعة 100%." },
   }.en;
   return (
     <>
@@ -824,8 +835,10 @@ function Heatmap({ pool }: { pool: PoolResource[] }) {
         <span className="inline-flex items-center gap-2"><span className="h-3 w-3 rounded-full bg-muted-foreground/40" />Not allocated</span>
         <span className="inline-flex items-center gap-2"><span className="h-3 w-3 rounded-full bg-heat-under" />Under {HEATMAP_FULL_FROM}%</span>
         <span className="inline-flex items-center gap-2"><span className="h-3 w-3 rounded-full bg-heat-full" />{HEATMAP_FULL_FROM}–100%</span>
-        <span className="inline-flex items-center gap-2"><span className="h-3 w-3 rounded-full bg-heat-over" />Over 100%</span>
-        <span className="inline-flex items-center gap-2"><AlertTriangle className="h-3 w-3 shrink-0 text-heat-over" />No capacity</span>
+        {mode === "tasks" ? <>
+          <span className="inline-flex items-center gap-2"><span className="h-3 w-3 rounded-full bg-heat-over" />Over 100%</span>
+          <span className="inline-flex items-center gap-2"><AlertTriangle className="h-3 w-3 shrink-0 text-heat-over" />No capacity</span>
+        </> : <span>{t.maxNote}</span>}
       </div>
       <div className="ml-34 mb-2 grid grid-cols-12 gap-1 text-xs text-muted-foreground">
         {months.map((m) => <div key={m} className="text-center">{new Date(`${m}-01T00:00:00Z`).toLocaleString("en", { month: "short", timeZone: "UTC" })}</div>)}
@@ -836,7 +849,7 @@ function Heatmap({ pool }: { pool: PoolResource[] }) {
             <div className="w-32 truncate text-xs text-muted-foreground">{r.name}</div>
             <div className="grid flex-1 grid-cols-12 gap-1">
               {months.map((m) => {
-                const cell = heatmapCellState(r, m);
+                const cell = heatmapCellState(r, m, mode);
                 const toneClass = cell.tone === "over" ? "border-heat-over/50 bg-heat-over/20 text-heat-over-ink"
                   : cell.tone === "full" ? "border-heat-full/50 bg-heat-full/20 text-heat-full-ink"
                   : cell.tone === "under" ? "border-heat-under/50 bg-heat-under/20 text-heat-under-ink"
@@ -851,12 +864,13 @@ function Heatmap({ pool }: { pool: PoolResource[] }) {
                     ) : ""}
                   </div>
                 );
-                if (!cell.noCapacity) return <Fragment key={m}>{node}</Fragment>;
                 const monthLabel = new Date(`${m}-01T00:00:00Z`).toLocaleString("en", { month: "short", year: "numeric", timeZone: "UTC" });
+                // Tasks heatmap: hovering a month shows the hours behind the percentage.
+                if (mode === "capacity" || cell.percent === 0) return <Fragment key={m}>{node}</Fragment>;
                 return (
                   <Tooltip key={m}>
                     <TooltipTrigger asChild>{node}</TooltipTrigger>
-                    <TooltipContent side="top">No capacity in {monthLabel} · {cell.percent}% assigned</TooltipContent>
+                    <TooltipContent side="top">{cell.noCapacity ? `No capacity in ${monthLabel} · ${cell.assignedHours}h assigned` : `${monthLabel} · ${cell.assignedHours}h assigned / ${cell.availableHours}h available`}</TooltipContent>
                   </Tooltip>
                 );
               })}

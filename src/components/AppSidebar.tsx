@@ -43,7 +43,7 @@ const allItems: NavItem[] = [
     children: [
       { title: "Requests", tab: "requests" },
       { title: "Employees", tab: "people" },
-      { title: "Utilization Heatmap", tab: "heatmap" },
+      { title: "Heatmap", tab: "heatmap" },
       { title: "Manpower Planning", tab: "planning" },
       { title: "Skill Demand", tab: "skills" },
     ],

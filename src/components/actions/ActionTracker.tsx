@@ -182,7 +182,6 @@ export function ActionTrackerTab({ project, initialSourceRef }: { project?: stri
           { l: t.overdue, v: kpis.overdue, bar: "bg-rag-red", onClick: () => setStatus("Overdue") },
           { l: t.dueWeek, v: kpis.week, bar: "bg-rag-amber" },
           { l: t.done, v: kpis.done, bar: "bg-rag-green" },
-          { l: t.mine, v: kpis.mine, bar: "bg-accent", onClick: () => setOnlyMine(true) },
         ].map((m) => (
           <button key={m.l} type="button" onClick={m.onClick} disabled={!m.onClick} className="glass-card relative overflow-hidden p-4 pl-5 text-start disabled:cursor-default">
             <span className={cn("absolute inset-y-0 start-0 w-[3px]", m.bar)} />

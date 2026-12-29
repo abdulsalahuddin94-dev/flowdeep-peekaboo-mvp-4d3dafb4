@@ -376,14 +376,14 @@ function EmployeeDetails() {
    </TabsContent>
    <TabsContent value="overtime" className="mt-0">
     <section className="min-w-0 space-y-5">
-     <div className="flex items-center justify-between gap-3"><h2 className="text-base font-semibold">{tc.overtime}</h2><Button variant="outline" onClick={() => { setOvertimeEdit(null); setOvertimeOpen(true); }}><Plus className="mr-1 h-4 w-4" />{tc.addOvertime}</Button></div>
+     <h2 className="text-base font-semibold">{tc.overtime}</h2>
      {!emptyPreview && overtimeRecords.length ? <>
-      <PageToolbar query={overtimeQuery} onQueryChange={setOvertimeQuery} placeholder={tc.searchOvertime} filterGroups={[{ key: "project", label: tc.projectCol, value: overtimeProject, onChange: setOvertimeProject, options: [{ value: "all", label: tc.allProjects }, ...overtimeProjects.map((p) => ({ value: p, label: p }))] }]} />
+      <PageToolbar query={overtimeQuery} onQueryChange={setOvertimeQuery} placeholder={tc.searchOvertime} filterGroups={[{ key: "project", label: tc.projectCol, value: overtimeProject, onChange: setOvertimeProject, options: [{ value: "all", label: tc.allProjects }, ...overtimeProjects.map((p) => ({ value: p, label: p }))] }]} trailing={<Button variant="outline" onClick={() => { setOvertimeEdit(null); setOvertimeOpen(true); }}><Plus className="mr-1 h-4 w-4" />{tc.addOvertime}</Button>} />
       {visibleOvertime.length ? <DataTable headers={[tc.date, tc.projectCol, tc.overtimeHours, t.remark, ""]} rows={visibleOvertime.map((v) => [
        <span className="whitespace-nowrap">{overtimePeriodLabel(v)}</span>, v.project ? projectLink(v.project) : <span className="text-muted-foreground">—</span>, <span className="num-mono">{v.hours}h</span>, <span className="text-muted-foreground">{v.remark || "—"}</span>,
        <TableRowActions editLabel={tc.editOvertime} deleteLabel={tc.deleteOvertimeT} onEdit={() => { setOvertimeEdit(v); setOvertimeOpen(true); }} onDelete={() => setOvertimeDelete(v)} />,
       ])} /> : <EmptyState art="search" title={tc.noOvertimeMatch} description="" />}
-     </> : <EmptyState art="calendar" title={tc.overtimeEmpty} description="" />}
+     </> : <EmptyState art="calendar" title={tc.overtimeEmpty} description="" ctaLabel={tc.addOvertime} onCta={() => { setOvertimeEdit(null); setOvertimeOpen(true); }} />}
     </section>
    </TabsContent>
    <TabsContent value="actions" className="mt-0 min-w-0">

@@ -1,3 +1,7 @@
+## 2026-12-29 — Add overtime moved into the search and filter row
+- Employee Overtime tab: the Add overtime button now sits in the toolbar row beside the search field and the Filter button, at the right end. The tab heading keeps its title only.
+- With no overtime records yet, the empty state carries the Add overtime action so a record can still be created.
+
 ## 2026-12-29 — Cost allocation, Capacity & allocation, project Overtime, Heatmap tabs
 - New cost allocation per employee: linked to the capacity allocation by default; a month can get its own shares from the profile (total at most 100%). Salary charges to projects follow it.
 - Add allocation asks Capacity or Cost. Capacity creates the allocation with cost linked (note in the popup); Cost only charges a salary share. Neither may pass 100% in any month.

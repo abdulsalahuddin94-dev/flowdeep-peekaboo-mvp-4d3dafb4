@@ -98,3 +98,16 @@ test("editing project percentages only changes the selected month and keeps task
   assert.deepEqual(["2026-03", "2026-04", "2026-05"].map((m) => monthlyProjectAllocations(again, m).total), [100, 40, 100]);
   assert.throws(() => editMonthlyProjectAllocations(member, "2026-04", { Alpha: 101 }));
 });
+
+test("capacity and cost are set together and each capped at 100%", async () => {
+  const { applyDirectAllocation: apply } = await import("./direct-allocation");
+  const { monthlyCostAllocations, monthlyProjectAllocations } = await import("./employee-finance");
+  const { SEED_EMPLOYEES } = await import("./employees-store");
+  const base = { ...SEED_EMPLOYEES[0], allocations: [], costMonthly: undefined, joinedOn: "2020-01-01" };
+  const withCapacityOnly = apply(base, { project: "P", employeeId: base.id, from: "2030-01-01", until: "2030-01-31", percent: 50, costPercent: 0 }, "x");
+  assert.equal(monthlyProjectAllocations(withCapacityOnly, "2030-01").total, 50);
+  assert.equal(monthlyCostAllocations(withCapacityOnly, "2030-01").total, 0);
+  const withCostOnly = apply(withCapacityOnly, { project: "Q", employeeId: base.id, from: "2030-01-01", until: "2030-01-31", percent: 0, costPercent: 100 }, "y");
+  assert.equal(monthlyProjectAllocations(withCostOnly, "2030-01").total, 50);
+  assert.deepEqual(monthlyCostAllocations(withCostOnly, "2030-01").projects.map((p) => [p.project, p.percent]), [["Q", 100]]);
+});

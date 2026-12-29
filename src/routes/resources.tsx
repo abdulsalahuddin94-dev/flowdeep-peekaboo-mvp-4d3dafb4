@@ -1,6 +1,7 @@
 import { CapacityPlanDialog } from "@/components/CapacityPlanDialog";
 import { AddAllocationDialog } from "@/components/AddAllocationDialog";
-import { applyDirectAllocation, allocationImpact, applyRequestPlacement, placementFor, requestCoveredPercent, requestTargetPercent, validatePlacements, type RequestPlacement, type DirectAllocationInput } from "@/lib/direct-allocation";
+import { CapacityCostFields } from "@/components/CapacityCostFields";
+import { applyDirectAllocation, allocationImpact, costAllocationImpact, applyRequestPlacement, placementFor, requestCoveredPercent, requestTargetPercent, validatePlacements, type RequestPlacement, type DirectAllocationInput } from "@/lib/direct-allocation";
 import { capacityPlanMonths, type CapacityPlan } from "@/lib/capacity-plan";
 import { useEmployeeLifecycle, guardDeletedEmployee } from "@/components/EmployeeLifecycle";
 import { isEmployeeAvailable } from "@/lib/employee-links";
@@ -112,9 +113,9 @@ function ResourcesPage() {
   function addAllocation(input: DirectAllocationInput) {
     const person = pool.find((p) => p.id === input.employeeId);
     if (!person) return;
-    if (input.kind === "cost") {
+    if (input.kind === "cost" || input.percent === 0) {
       setPool((prev) => prev.map((p) => (p.id === person.id ? applyDirectAllocation(p, input, "") : p)));
-      toast.success(`Cost allocation added for ${person.name}`, { description: `${input.project} · ${input.percent}% · ${formatDateWithYear(input.from)} → ${formatDateWithYear(input.until)}` });
+      toast.success(`Cost allocation added for ${person.name}`, { description: `${input.project} · ${input.costPercent ?? input.percent}% · ${formatDateWithYear(input.from)} → ${formatDateWithYear(input.until)}` });
       return;
     }
     const { before, after } = allocationImpact(person, input.from, input.until, input.percent);
@@ -128,7 +129,7 @@ function ResourcesPage() {
       utilBefore: before, utilAfter: after, utilByPerson: { [person.name]: { before, after } }, decidedOn: new Date().toISOString().slice(0, 10),
     });
     setPool((prev) => prev.map((p) => (p.id === person.id ? applyDirectAllocation(p, input, id) : p)));
-    toast.success(`${person.name} allocated to ${input.project}`, { description: `${input.percent}% · ${formatDateWithYear(input.from)} → ${formatDateWithYear(input.until)}` });
+    toast.success(`${person.name} allocated to ${input.project}`, { description: `Capacity ${input.percent}% · Cost ${input.costPercent ?? input.percent}% · ${formatDateWithYear(input.from)} → ${formatDateWithYear(input.until)}` });
   }
 
   function fulfillRequest(id: string, rows: RequestPlacement[]) {
@@ -137,7 +138,7 @@ function ResourcesPage() {
     const placements = { ...(req.placements ?? {}) };
     const utilByPerson = { ...(req.utilByPerson ?? {}) };
     for (const row of rows) {
-      placements[row.name] = { percent: row.percent, from: row.from, until: row.until };
+      placements[row.name] = { percent: row.percent, ...(row.costPercent !== undefined ? { costPercent: row.costPercent } : {}), from: row.from, until: row.until };
       const person = pool.find((p) => p.name === row.name);
       if (person) utilByPerson[row.name] = allocationImpact(person, row.from, row.until, row.percent);
     }
@@ -636,12 +637,12 @@ function FulfillDialog({
   const [open, setOpen] = useState(false);
   const [names, setNames] = useState<string[]>([]);
   const [personError, setPersonError] = useState("");
-  const [values, setValues] = useState<Record<string, { percent: number; from: string; until: string }>>({});
+  const [values, setValues] = useState<Record<string, { percent: number; costPercent?: number; from: string; until: string }>>({});
   const defaultPeriod = { from: req.periodStart ?? `${req.from.slice(0, 7)}-01`, until: req.periodEnd ?? new Date(Date.UTC(Number(req.until.slice(0, 4)), Number(req.until.slice(5, 7)), 0)).toISOString().slice(0, 10) };
-  const valueFor = (name: string) => values[name] ?? { percent: requestCapacityPercent(req), ...defaultPeriod };
+  const valueFor = (name: string): { percent: number; costPercent?: number; from: string; until: string } => values[name] ?? { percent: requestCapacityPercent(req), ...defaultPeriod };
   const changeValue = (name: string, patch: Partial<ReturnType<typeof valueFor>>) => setValues((prev) => ({ ...prev, [name]: { ...valueFor(name), ...patch } }));
   const rows = names.map((name) => ({ name, ...valueFor(name) }));
-  const projectedRequest = { ...req, assignees: [...requestAssignees(req), ...names], placements: { ...req.placements, ...Object.fromEntries(rows.map(({ name, ...value }) => [name, value])) } };
+  const projectedRequest = { ...req, assignees: [...requestAssignees(req), ...names], placements: { ...req.placements, ...Object.fromEntries(rows.map(({ name, percent, from, until }) => [name, { percent, from, until }])) } };
   const covered = requestCoveredPercent(projectedRequest);
   const periodOf = (r: PoolResource) => { const v = valueFor(r.name); return allocationImpact(r, v.from, v.until, v.percent).before; };
   const tone = (v: number) => v > 100 ? "text-rag-red" : v > 80 ? "text-rag-amber" : "text-rag-green";
@@ -703,7 +704,7 @@ function FulfillDialog({
             <div className="flex min-w-0 items-center gap-1">
               <Button type="button" size="icon" variant="ghost" className="h-8 w-8 shrink-0" aria-label="Scroll left" onClick={() => scrollCarousel(-1)}><ChevronLeft className="h-4 w-4 rtl:rotate-180" /></Button>
               <div ref={carouselRef} className="no-scrollbar flex min-w-0 flex-1 gap-2 overflow-x-auto scroll-smooth">
-                {names.map((n) => { const active = n === focused?.name; const p = pool.find((r) => r.name === n); const over100 = p ? periodOf(p) + valueFor(n).percent > 100 : false; return (
+                {names.map((n) => { const active = n === focused?.name; const p = pool.find((r) => r.name === n); const vn = valueFor(n); const over100 = p ? periodOf(p) + vn.percent > 100 || costAllocationImpact(p, vn.from, vn.until, vn.costPercent ?? vn.percent).after > 100 : false; return (
                   <button key={n} type="button" onClick={() => setFocusName(n)} aria-pressed={active}
                     className={`h-7 shrink-0 whitespace-nowrap rounded-full border px-3 text-xs transition-colors ${active ? "border-primary bg-primary/15 text-foreground" : "border-border text-muted-foreground hover:text-foreground"}`}>
                     {n}{over100 && <span className="ms-1 text-rag-red">⚠</span>}
@@ -719,31 +720,14 @@ function FulfillDialog({
           </div>
           {focused && <div className="space-y-3 rounded-lg border border-border p-3">
             <div className="text-sm font-medium">{focused.name}</div>
-            <Field label={t.allocation} htmlFor="fulfill-allocation" required><Input id="fulfill-allocation" type="number" min={1} max={100} value={valueFor(focused.name).percent} onChange={(e) => changeValue(focused.name, { percent: Number(e.target.value) })} /></Field>
             <div className="grid grid-cols-2 gap-3">
               <Field label={t.start} htmlFor="fulfill-start" required><Input id="fulfill-start" type="date" value={valueFor(focused.name).from.slice(0, 10)} onChange={(e) => changeValue(focused.name, { from: e.target.value })} /></Field>
               <Field label={t.end} htmlFor="fulfill-end" required><Input id="fulfill-end" type="date" value={valueFor(focused.name).until.slice(0, 10)} onChange={(e) => changeValue(focused.name, { until: e.target.value })} /></Field>
             </div>
           </div>}
           {names.length > 0 && covered < requestTargetPercent(req) && <p className="text-xs text-muted-foreground">{t.gap}</p>}
-          {focused && (() => { const before = periodOf(focused); const projected = before + valueFor(focused.name).percent; return (
-            <div className="rounded-md border border-border bg-background/30 p-3 text-xs space-y-2">
-              <div className="flex justify-between">
-                <span className="text-muted-foreground">Peak utilization in this period</span>
-                <span className={`num-mono font-medium ${tone(before)}`}>{before}%</span>
-              </div>
-              <div className="h-1.5 w-full overflow-hidden rounded-full bg-secondary/50">
-                <div className="h-full rounded-full bg-accent/40" style={{ width: `${Math.min(before, 100)}%` }} />
-              </div>
-              <div className="flex justify-between">
-                <span className="text-muted-foreground">After this assignment</span>
-                <span className={`num-mono font-medium ${tone(projected)}`}>{projected}%</span>
-              </div>
-              <div className="h-1.5 w-full overflow-hidden rounded-full bg-secondary/50">
-                <div className={`h-full rounded-full ${projected > 100 ? "bg-rag-red" : projected > 80 ? "bg-rag-amber" : "bg-accent"}`} style={{ width: `${Math.min(projected, 100)}%` }} />
-              </div>
-              {projected > 100 && <p className="text-rag-red">⚠ This will over-allocate {focused.name}</p>}
-            </div>
+          {focused && (() => { const v = valueFor(focused.name); const cost = v.costPercent ?? v.percent; const hasPeriod = !!v.from && !!v.until && v.until >= v.from; return (
+            <CapacityCostFields idPrefix="fulfill" lang={lang} minCapacity={1} capacity={v.percent} cost={v.costPercent} onCapacity={(percent) => { changeValue(focused.name, { percent }); setPersonError(""); }} onCost={(costPercent) => { changeValue(focused.name, { costPercent }); setPersonError(""); }} capacityImpact={hasPeriod ? allocationImpact(focused, v.from, v.until, v.percent) : null} costImpact={hasPeriod && cost > 0 ? costAllocationImpact(focused, v.from, v.until, cost) : null} />
           ); })()}
         </div>
 

@@ -438,9 +438,9 @@ function EmployeeDetails() {
    setOvertimeDelete(null); toast.success(tc.overtimeRemoved);
   }}>{overtimeDelete && <div className="space-y-1 text-sm"><p>{formatDateWithYear(overtimeDelete.date)} · {overtimeDelete.hours}h</p>{overtimeDelete.remark && <p className="text-muted-foreground">{overtimeDelete.remark}</p>}</div>}</ConfirmDialog>
   <AddAllocationDialog key={employee.id} open={allocationOpen} onOpenChange={setAllocationOpen} pool={employees} employeeId={employee.id} onAdd={(input) => {
-   if (input.kind === "cost") {
+   if (input.kind === "cost" || input.percent === 0) {
     setEmployees((prev) => prev.map((person) => person.id === employee.id ? applyDirectAllocation(person, input, "") : person));
-    toast.success(tc.costSaved, { description: `${input.project} · ${input.percent}%` });
+    toast.success(tc.costSaved, { description: `${input.project} · ${input.costPercent ?? input.percent}%` });
     return;
    }
    const { before, after } = allocationImpact(employee, input.from, input.until, input.percent);

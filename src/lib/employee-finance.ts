@@ -29,12 +29,13 @@ export function employeeMonth(employee: Employee, month: string) {
   const allocations = employee.allocations.filter((a) => (!a.from || a.from <= month) && (!a.until || a.until >= month));
   const utilization = allocations.reduce((sum, a) => sum + a.percent, 0);
   const denominator = Math.max(100, utilization);
+  const costDenominator = Math.max(100, allocations.reduce((sum, a) => sum + (a.costPercent ?? a.percent), 0));
   // No capacity means assigned hours cannot be charged, so the project gets nothing that month.
   const costOverride = employee.costMonthly?.[month];
   // A month with its own cost allocation charges salary by those shares; otherwise cost follows the capacity allocation.
   const charges = costOverride
     ? Object.entries(costOverride).filter(([, percent]) => percent > 0).map(([project, percent]) => ({ id: `cost-${month}-${project}`, project, role: employee.role, percent, from: month, until: month, amount: Math.round(salary * percent / 100 * 100) / 100 }))
-    : allocations.map((a) => ({ ...a, amount: capacity > 0 ? Math.round(salary * a.percent / denominator * 100) / 100 : 0 }));
+    : allocations.filter((a) => (a.costPercent ?? a.percent) > 0).map((a) => { const share = a.costPercent ?? a.percent; return { ...a, percent: share, amount: capacity > 0 || a.costPercent !== undefined ? Math.round(salary * share / costDenominator * 100) / 100 : 0 }; });
   const projectCost = Math.min(salary, charges.reduce((sum, a) => sum + a.amount, 0));
   // Leave and business trips/training reduce the hours available this month.
   const workingDays = override.workingDays ?? WORKING_DAYS_PER_MONTH;
@@ -93,12 +94,15 @@ export function monthlyProjectAllocations(employee: Employee, month: string) {
  */
 export function monthlyCostAllocations(employee: Employee, month: string) {
   const own = employee.costMonthly?.[month];
-  const linked = !own;
   const values = employeeMonth(employee, month);
-  const source = own ? Object.entries(own).map(([project, percent]) => ({ project, percent })) : monthlyProjectAllocations(employee, month).projects;
+  const byProject = new Map<string, number>();
+  for (const a of values.allocations) byProject.set(a.project, (byProject.get(a.project) ?? 0) + (a.costPercent ?? a.percent));
+  // Linked means every share still follows its capacity percent.
+  const linked = !own && values.allocations.every((a) => a.costPercent === undefined || a.costPercent === a.percent);
+  const source = own ? Object.entries(own).map(([project, percent]) => ({ project, percent })) : Array.from(byProject, ([project, percent]) => ({ project, percent }));
   const total = source.reduce((sum, p) => sum + p.percent, 0);
   // Linked months over 100% capacity are scaled down so salary is never charged twice.
-  const scale = linked && total > 100 ? 100 / total : 1;
+  const scale = !own && total > 100 ? 100 / total : 1;
   const projects = source.filter((p) => p.percent > 0).map((p) => { const percent = Math.round(p.percent * scale * 100) / 100; return { project: p.project, percent, amount: Math.round(values.salary * percent / 100 * 100) / 100 }; });
   return { linked, projects, total: Math.round(projects.reduce((sum, p) => sum + p.percent, 0) * 100) / 100, amount: projects.reduce((sum, p) => sum + p.amount, 0), salary: values.salary };
 }

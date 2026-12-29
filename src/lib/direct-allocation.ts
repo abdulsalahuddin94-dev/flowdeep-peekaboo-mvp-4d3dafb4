@@ -5,8 +5,9 @@ import { requestAssignees, requestCapacityPercent, requestQuantity, type Resourc
 /** An allocation Resources places directly: project, employee, period and share of capacity. */
 /** Capacity places the employee on the project (cost follows it, linked); Cost only charges a share of the salary to the project. */
 export type AllocationKind = "capacity" | "cost";
-export type DirectAllocationInput = { project: string; employeeId: string; from: string; until: string; percent: number; kind?: AllocationKind };
-export type DirectAllocationErrors = Partial<Record<"project" | "employee" | "period" | "percent", string>>;
+/** percent = capacity share, costPercent = salary share (missing = same as capacity). Either can be 0, not both. */
+export type DirectAllocationInput = { project: string; employeeId: string; from: string; until: string; percent: number; costPercent?: number; kind?: AllocationKind };
+export type DirectAllocationErrors = Partial<Record<"project" | "employee" | "period" | "percent" | "cost", string>>;
 
 /** Every step is required; the period must run forwards and the share is a whole 1-100%. */
 export function validateDirectAllocation(input: DirectAllocationInput): DirectAllocationErrors {
@@ -15,7 +16,10 @@ export function validateDirectAllocation(input: DirectAllocationInput): DirectAl
   if (!input.employeeId) errors.employee = "Select an employee.";
   if (!input.from || !input.until) errors.period = "Pick start and end dates.";
   else if (input.until < input.from) errors.period = "End date must be after start date.";
-  if (!Number.isInteger(input.percent) || input.percent < 1 || input.percent > 100) errors.percent = "Enter an allocation between 1 and 100.";
+  const cost = input.costPercent ?? input.percent;
+  if (!Number.isInteger(input.percent) || input.percent < 0 || input.percent > 100) errors.percent = "Enter a capacity between 0 and 100.";
+  else if (!Number.isFinite(cost) || cost < 0 || cost > 100) errors.cost = "Enter a cost between 0 and 100.";
+  else if (input.percent === 0 && cost === 0) errors.percent = "Capacity and cost can't both be 0.";
   return errors;
 }
 
@@ -43,15 +47,20 @@ export function applyCostAllocation(employee: Employee, input: DirectAllocationI
 
 /** Adds the allocation to the employee. Allocations are bucketed by month, so the period's months are what count. */
 export function applyDirectAllocation(employee: Employee, input: DirectAllocationInput, id: string): Employee {
-  if (input.kind === "cost") return applyCostAllocation(employee, input);
-  const allocations = [...employee.allocations, { id, project: input.project, role: employee.role, percent: input.percent, from: input.from.slice(0, 7), until: input.until.slice(0, 7) }];
+  const cost = input.kind === "cost" ? input.percent : input.costPercent ?? input.percent;
+  // Cost without capacity is a salary share only; nothing is placed on the project's capacity.
+  if (input.kind === "cost" || input.percent === 0) return applyCostAllocation(employee, { ...input, percent: cost });
+  // Months that already have their own cost shares get this project's share added to them.
+  const costMonthly = employee.costMonthly ? { ...employee.costMonthly } : undefined;
+  if (costMonthly && cost > 0) for (const month of monthsBetween(input.from.slice(0, 7), input.until.slice(0, 7))) if (costMonthly[month]) costMonthly[month] = { ...costMonthly[month], [input.project]: (costMonthly[month][input.project] ?? 0) + cost };
+  const allocations = [...employee.allocations, { id, project: input.project, role: employee.role, percent: input.percent, ...(cost !== input.percent ? { costPercent: cost } : {}), from: input.from.slice(0, 7), until: input.until.slice(0, 7) }];
   return {
-    ...employee, allocations, util: currentUtilization(allocations),
+    ...employee, allocations, util: currentUtilization(allocations), ...(costMonthly ? { costMonthly } : {}),
     projects: employee.projects.includes(input.project) ? employee.projects : [...employee.projects, input.project],
   };
 }
 
-export type RequestPlacement = { name: string; percent: number; from: string; until: string };
+export type RequestPlacement = { name: string; percent: number; costPercent?: number; from: string; until: string };
 export function fulfilledRequestNames(requests: ResourceRequest[]) {
   return [...new Set(requests.filter((r) => r.status === "Fulfilled").flatMap(requestAssignees))];
 }
@@ -81,7 +90,10 @@ export function validatePlacements(rows: RequestPlacement[], req: ResourceReques
   for (const row of rows) {
     const person = pool.find((p) => p.name === row.name);
     if (!person || person.active === false || person.deleted || person.role.trim().toLowerCase() !== req.role.trim().toLowerCase() || requestAssignees(req).includes(row.name)) return "Select available employees with the requested role.";
-    if (Object.keys(validateDirectAllocation({ ...row, project: req.project, employeeId: person.id })).length) return "Enter valid dates and an allocation between 1 and 100 for every employee.";
+    if (row.percent < 1 || Object.keys(validateDirectAllocation({ ...row, project: req.project, employeeId: person.id })).length) return "Enter valid dates, a capacity between 1 and 100 and a cost between 0 and 100 for every employee.";
+    // Capacity and cost are each capped at 100% in every month, checked separately.
+    if (allocationImpact(person, row.from, row.until, row.percent).after > 100) return `Capacity allocation can't exceed 100% for ${row.name} in this period.`;
+    if (costAllocationImpact(person, row.from, row.until, row.costPercent ?? row.percent).after > 100) return `Cost allocation can't exceed 100% for ${row.name} in this period.`;
   }
   return "";
 }

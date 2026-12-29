@@ -1,3 +1,8 @@
+## 2026-12-29 — Capacity and cost set together, split sliders
+- Add allocation and Fulfill resource request ask Capacity (%) and Cost (%) together (no more radio). Cost starts linked to capacity; it can be 0 or different from the start. Each total is capped at 100% per month on its own.
+- Allocations keep their own cost share (`costPercent`); cost without capacity is stored as a salary share only.
+- Edit cost allocation and Edit capacity & allocation have a colored split slider: dragging a handle moves share between neighbouring projects (or the unallocated rest).
+
 ## 2026-12-29 — Hover row actions aligned with DS02
 - Employee monthly capacity and salary Edit actions use the shared circular row-action style and appear on row hover or keyboard focus.
 - Project Trips Edit/Delete actions appear on row hover or keyboard focus; preserve lavender Edit and red Delete outlines. Actions remain visible on touch devices.

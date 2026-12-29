@@ -490,7 +490,7 @@ type PlanField = "salary" | "capacity";
 type MonthValues = ReturnType<typeof employeeMonth>;
 
 function EditMonthButton({ label, onClick }: { label: string; onClick: () => void }) {
- return <Button size="icon" variant="secondary" data-ds-size="auto" aria-label={label} title={label} className="h-9 w-9 rounded-full border border-border/60 text-accent" onClick={(e) => { e.stopPropagation(); onClick(); }}><Pencil className="h-4 w-4" /></Button>;
+ return <div onClick={(e) => e.stopPropagation()} className="group-hover:opacity-100 group-focus-within:opacity-100 [@media(hover:hover)]:opacity-0 transition-opacity"><TableRowActions alwaysVisible editLabel={label} onEdit={onClick} /></div>;
 }
 
 /** One month of the year: utilization, assigned vs available hours, leave, and the projects behind it. */

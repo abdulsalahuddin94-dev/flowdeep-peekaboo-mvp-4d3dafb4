@@ -11,7 +11,7 @@ import { EmptyState } from "@/components/ds/EmptyState";
 import { ConfirmDeleteDialog } from "@/components/ConfirmDeleteDialog";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
-import { ChevronRight, Pencil, Plus, Trash2 } from "@/lib/icons";
+import { ChevronRight, EditAction, Plus, Trash2 } from "@/lib/icons";
 import { dollars } from "@/lib/money";
 import { toast } from "@/lib/toast";
 import { formatDateWithYear } from "@/lib/date-format";
@@ -85,7 +85,7 @@ export function ProjectTripsTab({ project, projectId }: { project: string; proje
             <StyledTableCell className="whitespace-nowrap"><div>{formatDateWithYear(trip.workFrom)}</div><div>{formatDateWithYear(trip.workUntil)}</div></StyledTableCell>
             <StyledTableCell className="num-mono">{dollars(per)}</StyledTableCell>
             <StyledTableCell className="num-mono font-medium">{dollars(per * travelers.length)}</StyledTableCell>
-            <StyledTableCell><div className="flex items-center justify-end gap-2"><Button size="icon" variant="outline" data-ds-size="auto" aria-label={t.edit} className="h-9 w-9 rounded-full" onClick={() => navigate({ to: "/trips/$tripId/edit", params: { tripId: key }, search: { project: projectId, back } })}><Pencil className="h-4 w-4" /></Button><Button size="icon" variant="dangerOutline" data-ds-size="auto" aria-label={t.removed} className="h-9 w-9 rounded-full" onClick={() => setDel(key)}><Trash2 className="h-4 w-4" /></Button></div></StyledTableCell>
+            <StyledTableCell><div className="flex items-center justify-end gap-2 transition-opacity group-hover:opacity-100 group-focus-within:opacity-100 [@media(hover:hover)]:opacity-0"><Button size="icon" variant="outline" data-ds-size="auto" aria-label={t.edit} className="h-9 w-9 rounded-full" onClick={() => navigate({ to: "/trips/$tripId/edit", params: { tripId: key }, search: { project: projectId, back } })}><EditAction className="h-4 w-4" /></Button><Button size="icon" variant="dangerOutline" data-ds-size="auto" aria-label={t.removed} className="h-9 w-9 rounded-full" onClick={() => setDel(key)}><Trash2 className="h-4 w-4" /></Button></div></StyledTableCell>
           </StyledTableRow>;
         })}</StyledTableBody>
       </StyledTable>}

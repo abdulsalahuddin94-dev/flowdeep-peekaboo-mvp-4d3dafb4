@@ -1,3 +1,7 @@
+## 2026-12-29 — Hover row actions aligned with DS02
+- Employee monthly capacity and salary Edit actions use the shared circular row-action style and appear on row hover or keyboard focus.
+- Project Trips Edit/Delete actions appear on row hover or keyboard focus; preserve lavender Edit and red Delete outlines. Actions remain visible on touch devices.
+
 ## 2026-12-29 — Add overtime moved into the search and filter row
 - Employee Overtime tab: the Add overtime button now sits in the toolbar row beside the search field and the Filter button, at the right end. The tab heading keeps its title only.
 - With no overtime records yet, the empty state carries the Add overtime action so a record can still be created.

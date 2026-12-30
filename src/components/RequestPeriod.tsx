@@ -1,15 +1,16 @@
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 import { compactRequestPeriod, requestPeriod } from "@/lib/request-period";
-import { formatDateWithYear } from "@/lib/date-format";
+import { formatPeriodValue } from "@/lib/date-format";
 
 const T = {
   en: { start: "Start", end: "End", duration: "Duration" },
   ar: { start: "البداية", end: "النهاية", duration: "المدة" },
 };
 
-export function RequestPeriod({ from, until, durationHours, lang = "en", inline = false, compact = false, formatted = false }: { from: string; until: string; durationHours?: number | undefined; lang?: "en" | "ar"; inline?: boolean; compact?: boolean; formatted?: boolean }) {
+export function RequestPeriod({ from, until, durationHours, lang = "en", inline = false, compact = false, formatted = true }: { from: string; until: string; durationHours?: number | undefined; lang?: "en" | "ar"; inline?: boolean; compact?: boolean; formatted?: boolean }) {
   const period = requestPeriod(from, until, durationHours);
-  const displayDate = (value: string) => !formatted ? value : /^\d{4}-\d{2}-\d{2}$/.test(value) ? formatDateWithYear(value) : /^\d{4}-\d{2}$/.test(value) ? formatDateWithYear(`${value}-01`).replace(/^01 /, "") : value;
+  // Every visible date reads `28 Dec, 2026` (months `Dec, 2026`); `formatted={false}` keeps raw values.
+  const displayDate = (value: string) => !formatted ? value : formatPeriodValue(value);
   const lines = period.lines.map(displayDate);
   const t = T[lang];
   return (
@@ -21,8 +22,8 @@ export function RequestPeriod({ from, until, durationHours, lang = "en", inline 
           </span>
         </TooltipTrigger>
         <TooltipContent className="whitespace-normal text-left">
-          <div>{t.start}: <span dir="ltr">{from.replace("T", " ")}</span></div>
-          <div>{t.end}: <span dir="ltr">{until.replace("T", " ")}</span></div>
+          <div>{t.start}: <span dir="ltr">{formatPeriodValue(from)}</span></div>
+          <div>{t.end}: <span dir="ltr">{formatPeriodValue(until)}</span></div>
           {period.duration && <div>{t.duration}: <span dir="ltr">{period.duration}</span></div>}
         </TooltipContent>
       </Tooltip>

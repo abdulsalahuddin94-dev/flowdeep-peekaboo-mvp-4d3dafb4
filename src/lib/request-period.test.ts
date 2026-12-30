@@ -25,31 +25,31 @@ test("legacy month ranges retain their precision", () => {
   assert.deepEqual(requestPeriod("2026-12", "2027-04").lines, ["2026-12", "2027-04"]);
 });
 test("compact date-only range does not invent hours", () => {
-  assert.equal(compactRequestPeriod("2028-10-01", "2026-11-30"), "1 Oct 2028 → 30 Nov 2026");
+  assert.equal(compactRequestPeriod("2028-10-01", "2026-11-30"), "01 Oct, 2028 → 30 Nov, 2026");
 });
 test("compact same-day request retains five hours thirty minutes", () => {
-  assert.equal(compactRequestPeriod("2026-07-07T09:00:00", "2026-07-07T14:30:00"), "7 Jul 2026 · 5h 30m");
+  assert.equal(compactRequestPeriod("2026-07-07T09:00:00", "2026-07-07T14:30:00"), "07 Jul, 2026 · 5h 30m");
 });
 test("compact multi-day request retains recorded fractional work hours", () => {
-  assert.equal(compactRequestPeriod("2025-04-04", "2025-04-06", 3.5), "4 Apr 2025 → 6 Apr 2025 · 3h 30m");
+  assert.equal(compactRequestPeriod("2025-04-04", "2025-04-06", 3.5), "04 Apr, 2025 → 06 Apr, 2025 · 3h 30m");
 });
 test("three hours on one day shows the date and three hours", () => {
-  assert.equal(compactRequestPeriod("2026-07-07T09:00:00", "2026-07-07T12:00:00", 3), "7 Jul 2026 · 3h");
+  assert.equal(compactRequestPeriod("2026-07-07T09:00:00", "2026-07-07T12:00:00", 3), "07 Jul, 2026 · 3h");
 });
 test("forty-five minutes on one day shows minutes only", () => {
-  assert.equal(compactRequestPeriod("2026-07-07T09:00:00", "2026-07-07T09:45:00", 0.75), "7 Jul 2026 · 45m");
+  assert.equal(compactRequestPeriod("2026-07-07T09:00:00", "2026-07-07T09:45:00", 0.75), "07 Jul, 2026 · 45m");
 });
 test("two days without recorded hours show both dates only", () => {
-  assert.equal(compactRequestPeriod("2026-07-06", "2026-07-07"), "6 Jul 2026 → 7 Jul 2026");
+  assert.equal(compactRequestPeriod("2026-07-06", "2026-07-07"), "06 Jul, 2026 → 07 Jul, 2026");
 });
 test("two days of recorded work show two days", () => {
-  assert.equal(compactRequestPeriod("2026-07-06", "2026-07-07", 48), "6 Jul 2026 → 7 Jul 2026 · 2d");
+  assert.equal(compactRequestPeriod("2026-07-06", "2026-07-07", 48), "06 Jul, 2026 → 07 Jul, 2026 · 2d");
 });
 test("three days and four hours show days and hours", () => {
-  assert.equal(compactRequestPeriod("2026-07-04", "2026-07-06", 76), "4 Jul 2026 → 6 Jul 2026 · 3d 4h");
+  assert.equal(compactRequestPeriod("2026-07-04", "2026-07-06", 76), "04 Jul, 2026 → 06 Jul, 2026 · 3d 4h");
 });
 test("a full day on one date shows one day", () => {
-  assert.equal(compactRequestPeriod("2026-07-07T09:00:00", "2026-07-07T18:00:00", 24), "7 Jul 2026 · 1d");
+  assert.equal(compactRequestPeriod("2026-07-07T09:00:00", "2026-07-07T18:00:00", 24), "07 Jul, 2026 · 1d");
 });
 test("one day and a half shows one day and twelve hours", () => {
   assert.equal(formatWorkDuration(36 * 60), "1d 12h");

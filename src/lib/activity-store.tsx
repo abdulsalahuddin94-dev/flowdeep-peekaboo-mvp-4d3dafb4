@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { formatPeriodValue } from "./date-format";
 
 /**
  * Project-level activity log for areas that have no history of their own
@@ -75,7 +76,7 @@ export function useLogListChanges<T>(
         const fields = Array.from(new Set([...Object.keys(bo), ...Object.keys(to)]))
           .filter((f) => !(opts.ignore ?? []).includes(f) && JSON.stringify(bo[f]) !== JSON.stringify(to[f]));
         if (!fields.length) return;
-        const fmt = (v: unknown) => (v === undefined || v === null || v === "" ? "—" : typeof v === "object" ? "updated" : String(v));
+        const fmt = (v: unknown) => (v === undefined || v === null || v === "" ? "—" : typeof v === "object" ? "updated" : formatPeriodValue(String(v)));
         out.push({
           ...base, title: opts.label(t),
           text: fields.length === 1 ? `${fields[0]} changed` : `${fields.slice(0, 3).join(", ")}${fields.length > 3 ? "…" : ""} changed`,

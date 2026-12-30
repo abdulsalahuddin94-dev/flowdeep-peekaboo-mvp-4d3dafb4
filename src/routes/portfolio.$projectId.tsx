@@ -56,7 +56,7 @@ import { RecentActivityTab } from "@/components/project/RecentActivityTab";
 import { ProjectSchedule, computePlannedProgress, depLag, depLabel, scheduleItemHealth } from "@/components/ProjectSchedule";
 import { useOrgRules } from "@/lib/org-rules";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
-import { formatDateForDisplay, formatDateWithYear } from "@/lib/date-format";
+import { formatDateForDisplay, formatDateWithYear, formatPeriodValue } from "@/lib/date-format";
 import { logActivity, useLogListChanges } from "@/lib/activity-store";
 import {
   useTabBaseline,
@@ -1587,7 +1587,7 @@ function ProjectDetail() {
                     <p className="mt-2 text-xs text-muted-foreground">
                       How to fix: {issue.key === "circular"
                         ? "remove one of the dependencies that loops back to an earlier item"
-                        : `move these items inside ${project.startDate} – ${project.endDate}`} on the{" "}
+                        : `move these items inside ${formatPeriodValue(project.startDate)} – ${formatPeriodValue(project.endDate)}`} on the{" "}
                       <span className="text-foreground">Project Schedule</span> tab.
                     </p>
                     </>) : issue.key === "schedule" ? (
@@ -6849,7 +6849,7 @@ function VersionCompareDialog({
       if (Array.isArray(v)) return v.length === 0 ? "—" : v.map((x: any) => x.name ?? x.role ?? String(x)).join(", ");
       if (typeof v === "boolean") return v ? "Yes" : "No";
       if (typeof v === "object") return JSON.stringify(v);
-      return String(v);
+      return formatPeriodValue(String(v));
     };
     const fields: Array<{ key: keyof Milestone; label: string }> = [
       { key: "startDate", label: "Start Date" },
@@ -6954,7 +6954,7 @@ function computeBaselineChanges(
       }
       if (typeof v === "boolean") return v ? "Yes" : "No";
       if (typeof v === "object") return JSON.stringify(v);
-      return String(v);
+      return formatPeriodValue(String(v));
     };
     const trackedFields: Array<{ key: keyof Milestone; label: string }> = [
       { key: "name", label: "Name" },

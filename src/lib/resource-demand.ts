@@ -1,3 +1,4 @@
+import { formatPeriodValue } from "./date-format";
 import { requestCoveredPercent, requestTargetPercent } from "./direct-allocation";
 import { requestCapacityPercent, requestQuantity, type ResourceRequest } from "./projects-store";
 import { currentUtilization, type Employee } from "./employees-store";
@@ -48,6 +49,6 @@ export function buildSkillDemand(requests: ResourceRequest[], pool: Employee[]) 
   return Array.from(map, ([skill, v]) => ({
     skill, department: deptOf(v.role, pool), demand: v.priority,
     available: round(pool.filter((e) => e.role === v.role && e.active !== false).reduce((s, e) => s + Math.max(0, 100 - currentUtilization(e.allocations)) / 100, 0)),
-    required: round(v.required), duration: v.from === v.until ? v.from : `${v.from} → ${v.until}`,
+    required: round(v.required), duration: v.from === v.until ? formatPeriodValue(v.from) : `${formatPeriodValue(v.from)} → ${formatPeriodValue(v.until)}`,
   })).sort((a, b) => RANK[b.demand] - RANK[a.demand]);
 }

@@ -22,6 +22,16 @@ export function formatDateWithYear(value: DisplayDateValue, fallback = "—"): s
   return date ? format(date, "dd MMM, yyyy") : fallback;
 }
 
+/** Any ISO value shown to people: `2026-12-28` → `28 Dec, 2026`, `2026-12` → `Dec, 2026`, `2026-12-28T09:30` → `28 Dec, 2026 09:30`. Other text passes through. */
+export function formatPeriodValue(value: string): string {
+  const v = value.trim();
+  if (/^\d{4}-\d{2}-\d{2}$/.test(v)) return formatDateWithYear(v);
+  if (/^\d{4}-\d{2}$/.test(v)) return formatDateWithYear(`${v}-01`).replace(/^01 /, "");
+  const timed = v.match(/^(\d{4}-\d{2}-\d{2})T(\d{2}:\d{2})/);
+  if (timed) return `${formatDateWithYear(timed[1])} ${timed[2]}`;
+  return value;
+}
+
 /** User-facing calendar date without a year: `22 Sep`. */
 export function formatDateWithoutYear(value: DisplayDateValue, fallback = "—"): string {
   const date = parseDisplayDate(value);

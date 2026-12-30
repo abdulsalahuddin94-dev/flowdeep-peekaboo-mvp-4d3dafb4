@@ -19,6 +19,7 @@ import { Building2, Briefcase, ChevronDown, X, Check, ChevronLeft } from "@/lib/
 import { useCalendars, useProjects, useTags } from "@/lib/projects-store";
 import { parseLabelDate, formatLabelDate, toIsoDateLocal, type Project, type Rag } from "@/lib/mock-data";
 import { toast } from "@/lib/toast";
+import { formatPeriodValue } from "@/lib/date-format";
 import { cn } from "@/lib/utils";
 import { money, toDollarInput, fromDollarInput } from "@/lib/money";
 
@@ -473,7 +474,7 @@ export function ProjectFormPage({ project, embedded = false }: { project?: Proje
                   <SummaryRow l="Project type" v={form.businessLine} />
                   <SummaryRow l="Departments" v={form.departments.join(", ") || "—"} />
                   <SummaryRow l="Stage" v={form.stage} />
-                  <SummaryRow l="Timeline" v={form.startDate && form.endDate ? `${form.startDate} → ${form.endDate}` : "—"} />
+                  <SummaryRow l="Timeline" v={form.startDate && form.endDate ? `${formatPeriodValue(form.startDate)} → ${formatPeriodValue(form.endDate)}` : "—"} />
                   <SummaryRow l="Budget" v={form.budget ? money(fromDollarInput(form.budget)) : "—"} />
                   {form.projectType === "commercial" && (
                     <SummaryRow l="Revenue" v={form.revenue ? money(fromDollarInput(form.revenue)) : "—"} />

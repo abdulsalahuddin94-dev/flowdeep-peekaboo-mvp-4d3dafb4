@@ -1,3 +1,7 @@
+## 2026-12-30 — One date format everywhere: 28 Dec, 2026
+- `formatPeriodValue` (date-format.ts) turns ISO values into `28 Dec, 2026`, months into `Dec, 2026`, date-times into `28 Dec, 2026 09:30`.
+- RequestPeriod formats by default (rows and tooltips), compact periods use the same format, and skill demand windows, the project form timeline, activity log changes, baseline compare values, contract end and closure dates follow it. A scan of every page and tab found no raw ISO dates left.
+
 ## 2026-12-30 — Simple capacity popup, bulk edit of months
 - Edit capacity & allocation (per month) now shows only Projects & allocation (split slider, compact fields, total), the same popup as Edit cost allocation (`EditMonthSharesDialog`, kind capacity / cost). Set capacity keeps the full plan dialog for hours.
 - Bulk edit: month checkboxes (plus select all) in the Capacity and Cost allocation tables; "Bulk edit" opens the same popup and applies the shares to every selected month. A project that doesn't run in a month is skipped there.

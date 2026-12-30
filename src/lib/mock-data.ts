@@ -356,10 +356,10 @@ export const resources = [
 ];
 
 export const contracts = [
-  { id: "CT-2026-041", vendor: "Siemens MENA", project: "Substation Bravo", value: 4.2, status: "Active", end: "20 Dec26" },
-  { id: "CT-2026-038", vendor: "Oracle Consulting", project: "ERP Upgrade", value: 1.6, status: "Active", end: "20 Sep26" },
-  { id: "CT-2026-035", vendor: "Bechtel Subcontract", project: "Refinery Expansion", value: 18.0, status: "Active", end: "20 Mar27" },
-  { id: "CT-2026-029", vendor: "Cyberguard", project: "Security Hardening", value: 0.9, status: "Expiring", end: "20 Jul26" },
+  { id: "CT-2026-041", vendor: "Siemens MENA", project: "Substation Bravo", value: 4.2, status: "Active", end: "20 Dec, 2026" },
+  { id: "CT-2026-038", vendor: "Oracle Consulting", project: "ERP Upgrade", value: 1.6, status: "Active", end: "20 Sep, 2026" },
+  { id: "CT-2026-035", vendor: "Bechtel Subcontract", project: "Refinery Expansion", value: 18.0, status: "Active", end: "20 Mar, 2027" },
+  { id: "CT-2026-029", vendor: "Cyberguard", project: "Security Hardening", value: 0.9, status: "Expiring", end: "20 Jul, 2026" },
 ];
 
 export const rfps = [

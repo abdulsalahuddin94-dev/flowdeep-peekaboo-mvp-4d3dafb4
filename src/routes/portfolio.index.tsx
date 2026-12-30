@@ -631,9 +631,9 @@ function ArchivedTab() {
         </TableRow></TableHeader>
         <TableBody>
           {[
-            { n: "Tablet Rollout 2025", bl: "Software", pm: "Mei Chen", c: "20 Dec25", r: "green" as const, b: "+2%", o: "Closed — success" },
-            { n: "North Site Upgrade", bl: "EPC", pm: "John Smith", c: "20 Oct25", r: "amber" as const, b: "+11%", o: "Closed — partial" },
-            { n: "POS Modernization", bl: "Software", pm: "Priya Iyer", c: "20 Aug25", r: "red" as const, b: "+24%", o: "Cancelled" },
+            { n: "Tablet Rollout 2025", bl: "Software", pm: "Mei Chen", c: "20 Dec, 2025", r: "green" as const, b: "+2%", o: "Closed — success" },
+            { n: "North Site Upgrade", bl: "EPC", pm: "John Smith", c: "20 Oct, 2025", r: "amber" as const, b: "+11%", o: "Closed — partial" },
+            { n: "POS Modernization", bl: "Software", pm: "Priya Iyer", c: "20 Aug, 2025", r: "red" as const, b: "+24%", o: "Cancelled" },
           ].map((r) => (
             <TableRow key={r.n} className="bg-table-row-bg hover:bg-table-row-hover border-0">
               <TableCell className="font-medium text-foreground">{r.n}</TableCell>

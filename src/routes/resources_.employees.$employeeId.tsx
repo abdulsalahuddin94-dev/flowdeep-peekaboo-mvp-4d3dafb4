@@ -1,6 +1,7 @@
 import { CapacityPlanDialog } from "@/components/CapacityPlanDialog";
 import { AddAllocationDialog } from "@/components/AddAllocationDialog";
-import { EditCostAllocationsDialog } from "@/components/EditCostAllocationsDialog";
+import { EditMonthSharesDialog, type MonthShareKind } from "@/components/EditCostAllocationsDialog";
+import { Checkbox } from "@/components/ui/checkbox";
 import { allocationImpact, applyDirectAllocation, editMonthlyProjectAllocations, placementFor } from "@/lib/direct-allocation";
 import { isEmployeeAvailable } from "@/lib/employee-links";
 import { EmployeeAssignmentDuration, EmployeeAssignmentPeriod } from "@/components/EmployeeAssignmentPeriod";
@@ -66,8 +67,8 @@ const H = {
 const th = H.en;
 const ALLOCATION = { en: { add: "Add allocation", saved: "Allocation added" }, ar: { add: "إضافة تخصيص", saved: "تمت إضافة التخصيص" } };
 const C = {
- en: { capacityAllocation: "Capacity & allocation", capacitySub: "Capacity", utilizationSub: "Utilization", costAllocation: "Cost allocation", costPercent: "Cost %", costAmount: "Cost ($)", totalCost: "Total cost allocation", linked: "Linked", custom: "Custom", linkedTip: "Follows the capacity allocation. Edit it to set its own shares.", editCost: "Edit cost allocation", costSaved: "Cost allocation added", costUpdated: "Cost allocation updated", costRelinked: "Cost allocation linked to capacity", noCostT: "No cost allocation yet", noCostD: "Salary shares charged to projects will appear here month by month.", editMonthAllocation: "Edit capacity & allocation", projectCol: "Project", allProjects: "All projects", searchOvertime: "Search project or remark", noOvertimeMatch: "No overtime matches these filters", projectsAllocation: "Projects & allocation", allocationPercent: "Allocation %", totalAllocation: "Total allocation", noAllocT: "No project allocations yet", noAllocD: "Projects this employee is allocated to will appear here month by month.", inProgress: "In progress", total: "total", availableDays: "Available days", workingDays: "Working days", hoursPerDay: "Hours/day", leaves: "Leaves", overtime: "Overtime", overtimeEmpty: "No overtime records yet", overtimeHours: "Overtime hours", addOvertime: "Add overtime", editOvertime: "Edit overtime", deleteOvertimeT: "Delete this overtime record?", deleteOvertimeD: "This record will be permanently removed. This cannot be undone.", overtimeSaved: "Overtime saved", overtimeRemoved: "Overtime deleted", date: "Date", invalidOvertime: "Enter a date and hours between 0 and 24.", overwriteCapacityT: "Overwrite existing capacity?", overwriteCapacityD: "Some selected months already have a capacity plan. Continuing will overwrite their capacity and working days.", affectedMonths: "Months that will be overwritten", overwrite: "Overwrite" },
- ar: { capacityAllocation: "السعة والتخصيص", capacitySub: "السعة", utilizationSub: "الاستغلال", costAllocation: "تخصيص التكلفة", costPercent: "نسبة التكلفة", costAmount: "التكلفة ($)", totalCost: "إجمالي تخصيص التكلفة", linked: "مرتبط", custom: "مخصص", linkedTip: "يتبع تخصيص السعة. عدّله لتحديد نسب خاصة به.", editCost: "تعديل تخصيص التكلفة", costSaved: "تمت إضافة تخصيص التكلفة", costUpdated: "تم تحديث تخصيص التكلفة", costRelinked: "تم ربط تخصيص التكلفة بالسعة", noCostT: "لا يوجد تخصيص تكلفة بعد", noCostD: "ستظهر هنا نسب الراتب المحمّلة على المشاريع شهرًا بشهر.", editMonthAllocation: "تعديل السعة والتخصيص", projectCol: "المشروع", allProjects: "كل المشاريع", searchOvertime: "ابحث بالمشروع أو الملاحظة", noOvertimeMatch: "لا يوجد عمل إضافي مطابق", projectsAllocation: "المشاريع والتخصيص", allocationPercent: "نسبة التخصيص", totalAllocation: "إجمالي التخصيص", noAllocT: "لا توجد تخصيصات مشاريع بعد", noAllocD: "ستظهر هنا المشاريع المخصص لها هذا الموظف شهرًا بشهر.", inProgress: "قيد التنفيذ", total: "إجمالي", availableDays: "الأيام المتاحة", workingDays: "أيام العمل", hoursPerDay: "ساعات/اليوم", leaves: "الإجازات", overtime: "العمل الإضافي", overtimeEmpty: "لا توجد سجلات عمل إضافي بعد", overtimeHours: "ساعات العمل الإضافي", addOvertime: "إضافة عمل إضافي", editOvertime: "تعديل العمل الإضافي", deleteOvertimeT: "حذف سجل العمل الإضافي هذا؟", deleteOvertimeD: "سيتم حذف هذا السجل نهائيًا ولا يمكن التراجع عن الحذف.", overtimeSaved: "تم حفظ العمل الإضافي", overtimeRemoved: "تم حذف العمل الإضافي", date: "التاريخ", invalidOvertime: "أدخل تاريخًا وساعات أكثر من صفر وحتى ٢٤.", overwriteCapacityT: "استبدال السعة الحالية؟", overwriteCapacityD: "بعض الشهور المختارة لديها خطة سعة بالفعل. بالمتابعة سيتم استبدال السعة وعدد أيام العمل في هذه الشهور.", affectedMonths: "الشهور التي سيتم استبدالها", overwrite: "استبدال" },
+ en: { selectAllMonths: "Select all months", selectMonth: "Select", monthsSelected: "months selected", clearSelection: "Clear", bulkEdit: "Bulk edit", bulkHint: "Select months to edit them together", capacityAllocation: "Capacity & allocation", capacitySub: "Capacity", utilizationSub: "Utilization", costAllocation: "Cost allocation", costPercent: "Cost %", costAmount: "Cost ($)", totalCost: "Total cost allocation", linked: "Linked", custom: "Custom", linkedTip: "Follows the capacity allocation. Edit it to set its own shares.", editCost: "Edit cost allocation", costSaved: "Cost allocation added", costUpdated: "Cost allocation updated", costRelinked: "Cost allocation linked to capacity", noCostT: "No cost allocation yet", noCostD: "Salary shares charged to projects will appear here month by month.", editMonthAllocation: "Edit capacity & allocation", projectCol: "Project", allProjects: "All projects", searchOvertime: "Search project or remark", noOvertimeMatch: "No overtime matches these filters", projectsAllocation: "Projects & allocation", allocationPercent: "Allocation %", totalAllocation: "Total allocation", noAllocT: "No project allocations yet", noAllocD: "Projects this employee is allocated to will appear here month by month.", inProgress: "In progress", total: "total", availableDays: "Available days", workingDays: "Working days", hoursPerDay: "Hours/day", leaves: "Leaves", overtime: "Overtime", overtimeEmpty: "No overtime records yet", overtimeHours: "Overtime hours", addOvertime: "Add overtime", editOvertime: "Edit overtime", deleteOvertimeT: "Delete this overtime record?", deleteOvertimeD: "This record will be permanently removed. This cannot be undone.", overtimeSaved: "Overtime saved", overtimeRemoved: "Overtime deleted", date: "Date", invalidOvertime: "Enter a date and hours between 0 and 24.", overwriteCapacityT: "Overwrite existing capacity?", overwriteCapacityD: "Some selected months already have a capacity plan. Continuing will overwrite their capacity and working days.", affectedMonths: "Months that will be overwritten", overwrite: "Overwrite" },
+ ar: { selectAllMonths: "تحديد كل الأشهر", selectMonth: "تحديد", monthsSelected: "أشهر محددة", clearSelection: "مسح", bulkEdit: "تعديل جماعي", bulkHint: "حدد الأشهر لتعديلها معًا", capacityAllocation: "السعة والتخصيص", capacitySub: "السعة", utilizationSub: "الاستغلال", costAllocation: "تخصيص التكلفة", costPercent: "نسبة التكلفة", costAmount: "التكلفة ($)", totalCost: "إجمالي تخصيص التكلفة", linked: "مرتبط", custom: "مخصص", linkedTip: "يتبع تخصيص السعة. عدّله لتحديد نسب خاصة به.", editCost: "تعديل تخصيص التكلفة", costSaved: "تمت إضافة تخصيص التكلفة", costUpdated: "تم تحديث تخصيص التكلفة", costRelinked: "تم ربط تخصيص التكلفة بالسعة", noCostT: "لا يوجد تخصيص تكلفة بعد", noCostD: "ستظهر هنا نسب الراتب المحمّلة على المشاريع شهرًا بشهر.", editMonthAllocation: "تعديل السعة والتخصيص", projectCol: "المشروع", allProjects: "كل المشاريع", searchOvertime: "ابحث بالمشروع أو الملاحظة", noOvertimeMatch: "لا يوجد عمل إضافي مطابق", projectsAllocation: "المشاريع والتخصيص", allocationPercent: "نسبة التخصيص", totalAllocation: "إجمالي التخصيص", noAllocT: "لا توجد تخصيصات مشاريع بعد", noAllocD: "ستظهر هنا المشاريع المخصص لها هذا الموظف شهرًا بشهر.", inProgress: "قيد التنفيذ", total: "إجمالي", availableDays: "الأيام المتاحة", workingDays: "أيام العمل", hoursPerDay: "ساعات/اليوم", leaves: "الإجازات", overtime: "العمل الإضافي", overtimeEmpty: "لا توجد سجلات عمل إضافي بعد", overtimeHours: "ساعات العمل الإضافي", addOvertime: "إضافة عمل إضافي", editOvertime: "تعديل العمل الإضافي", deleteOvertimeT: "حذف سجل العمل الإضافي هذا؟", deleteOvertimeD: "سيتم حذف هذا السجل نهائيًا ولا يمكن التراجع عن الحذف.", overtimeSaved: "تم حفظ العمل الإضافي", overtimeRemoved: "تم حذف العمل الإضافي", date: "التاريخ", invalidOvertime: "أدخل تاريخًا وساعات أكثر من صفر وحتى ٢٤.", overwriteCapacityT: "استبدال السعة الحالية؟", overwriteCapacityD: "بعض الشهور المختارة لديها خطة سعة بالفعل. بالمتابعة سيتم استبدال السعة وعدد أيام العمل في هذه الشهور.", affectedMonths: "الشهور التي سيتم استبدالها", overwrite: "استبدال" },
 };
 const tc = C.en;
 // Labels for the single period slot that sits under the tab line on every tab that carries one.
@@ -94,7 +95,7 @@ function EmployeeDetails() {
  const { enabled: emptyPreview } = useEmptyPreview();
  const { calendars } = useCalendars();
  const [leaveEdit, setLeaveEdit] = useState<EmployeeLeave | null>(null);
- const [costEditMonth, setCostEditMonth] = useState<string | null>(null); const [capacitySub, setCapacitySub] = useState("capacity"); const [overtimeQuery, setOvertimeQuery] = useState(""); const [overtimeProject, setOvertimeProject] = useState("all");
+ const [shareEdit, setShareEdit] = useState<{ kind: MonthShareKind; months: string[] } | null>(null); const [bulkSel, setBulkSel] = useState<Record<MonthShareKind, string[]>>({ cost: [], capacity: [] }); const [capacitySub, setCapacitySub] = useState("capacity"); const [overtimeQuery, setOvertimeQuery] = useState(""); const [overtimeProject, setOvertimeProject] = useState("all");
  const [allocationOpen, setAllocationOpen] = useState(false);
  const [overtimeOpen, setOvertimeOpen] = useState(false);
  const [overtimeEdit, setOvertimeEdit] = useState<EmployeeOvertime | null>(null);
@@ -128,6 +129,12 @@ function EmployeeDetails() {
  const avgUtil = averageUtilization(employee, year);
  const avgTone = avgUtil > 100 ? "text-rag-red" : avgUtil > 80 ? "text-rag-amber" : "text-accent";
  const months = Array.from({ length: 12 }, (_, i) => `${year}-${String(i + 1).padStart(2, "0")}`);
+ /** Month checkboxes for bulk edit: pick several months and set their project shares in one go. */
+ const toggleMonth = (kind: MonthShareKind, m: string) => setBulkSel((cur) => ({ ...cur, [kind]: cur[kind].includes(m) ? cur[kind].filter((x) => x !== m) : [...cur[kind], m].sort() }));
+ const allPicked = (kind: MonthShareKind) => months.every((m) => bulkSel[kind].includes(m));
+ const monthCheckHeader = (kind: MonthShareKind) => <Checkbox aria-label={tc.selectAllMonths} checked={allPicked(kind) ? true : months.some((m) => bulkSel[kind].includes(m)) ? "indeterminate" : false} onCheckedChange={() => setBulkSel((cur) => ({ ...cur, [kind]: allPicked(kind) ? cur[kind].filter((m) => !months.includes(m)) : [...new Set([...cur[kind], ...months])].sort() }))} />;
+ const monthCheck = (kind: MonthShareKind, m: string) => <span onClick={(e) => e.stopPropagation()}><Checkbox aria-label={`${tc.selectMonth} ${monthLabel(m)}`} checked={bulkSel[kind].includes(m)} onCheckedChange={() => toggleMonth(kind, m)} /></span>;
+ const bulkBar = (kind: MonthShareKind) => <div className="flex items-center gap-2">{bulkSel[kind].length > 0 && <><span className="text-xs text-muted-foreground"><span className="num-mono">{bulkSel[kind].length}</span> {tc.monthsSelected}</span><Button size="sm" variant="ghost" onClick={() => setBulkSel((cur) => ({ ...cur, [kind]: [] }))}>{tc.clearSelection}</Button></>}<Button size="sm" variant="outline" disabled={!bulkSel[kind].length} title={bulkSel[kind].length ? undefined : tc.bulkHint} onClick={() => setShareEdit({ kind, months: bulkSel[kind] })}>{tc.bulkEdit}</Button></div>;
  const years = Array.from(new Set(["2025", "2026", "2027", year, employee.joinedOn.slice(0, 4), ...Object.keys(employee.monthly).map((m) => m.slice(0, 4)), ...(employee.overtime ?? []).map((v) => v.date.slice(0, 4)), ...employee.leave.map((v) => v.from.slice(0, 4)), ...employee.allocations.flatMap((a) => [a.from.slice(0, 4), a.until.slice(0, 4)]).filter(Boolean)])).sort();
  // One period control, pinned to the same slot under the tab line: a month stepper on the work calendar, a year stepper on the dated registers.
  const showPeriod = tab === "cost" || tab === "leave" || tab === "overtime" || tab === "allocation" || tab === "salary" || tab === "capacity" || tab === "trips";
@@ -273,17 +280,18 @@ function EmployeeDetails() {
      <EmptyRegion id="employee-allocation">{hasAllocation ? <EmployeeWorkCalendar workingDays={workCalendar?.workingDays} holidays={workCalendar?.holidays} events={calendarEvents} entries={workEntries} leave={calendarLeave} allocations={employee.allocations} year={year} view={calView} month={calMonth} monthStats={(m) => employeeMonth(employee, m)} /> : <EmptyState art="calendar" title={te.allocationT} description={te.allocationD} />}</EmptyRegion>
     </TabsContent>
    <TabsContent value="cost" className="mt-0">
-    <EmptyRegion id="employee-cost">{months.some((m) => monthlyCostAllocations(employee, m).projects.length > 0) ? <DataTable
-     headers={[t.month, tc.projectCol, tc.costPercent, tc.costAmount, tc.totalCost, ""]}
+    <EmptyRegion id="employee-cost">{months.some((m) => monthlyCostAllocations(employee, m).projects.length > 0) ? <div className="space-y-4"><div className="flex items-center justify-end">{bulkBar("cost")}</div><DataTable
+     headers={[monthCheckHeader("cost"), t.month, tc.projectCol, tc.costPercent, tc.costAmount, tc.totalCost, ""]}
      rows={months.map((m) => { const row = monthlyCostAllocations(employee, m); return [
+      monthCheck("cost", m),
       <span>{monthLabel(m)}</span>,
       row.projects.length ? <div className="space-y-1.5">{row.projects.map((a) => <div key={a.project}>{projectLink(a.project)}</div>)}</div> : <span className="text-muted-foreground">—</span>,
       row.projects.length ? <div className="space-y-1.5">{row.projects.map((a) => <div key={a.project} className="num-mono">{a.percent}%</div>)}</div> : <span className="text-muted-foreground">—</span>,
       row.projects.length ? <div className="space-y-1.5">{row.projects.map((a) => <div key={a.project} className="num-mono">{money(a.amount)}</div>)}</div> : <span className="text-muted-foreground">—</span>,
       <span className="flex flex-col"><span className="num-mono font-medium text-foreground">{row.total}%</span><span className="num-mono text-xs text-muted-foreground">{money(row.amount)}</span></span>,
-      row.projects.length || employee.costMonthly?.[m] ? <TableRowActions editLabel={`${tc.editCost} · ${monthLabel(m)}`} onEdit={() => setCostEditMonth(m)} /> : null,
+      row.projects.length || employee.costMonthly?.[m] ? <TableRowActions editLabel={`${tc.editCost} · ${monthLabel(m)}`} onEdit={() => setShareEdit({ kind: "cost", months: [m] })} /> : null,
      ]; })}
-    /> : <EmptyState art="coins" title={tc.noCostT} description={tc.noCostD} />}</EmptyRegion>
+    /></div> : <EmptyState art="coins" title={tc.noCostT} description={tc.noCostD} />}</EmptyRegion>
    </TabsContent>
    <TabsContent value="tasks" className="mt-0 space-y-5">
     <PageToolbar query={taskQuery} onQueryChange={setTaskQuery} placeholder={t.searchTasks} filterGroups={[{ key: "project", label: t.project, value: taskProject, onChange: setTaskProject, options: [{ value: t.allProjects, label: t.allProjects }, ...taskProjects.map((p) => ({ value: p, label: p }))] }]} />
@@ -329,11 +337,12 @@ function EmployeeDetails() {
      </div>
      <TabsContent value="capacity" className="mt-0">
       <section className="min-w-0 space-y-5">
-       <div className="flex items-center justify-between gap-3"><h2 className="text-base font-semibold">{tc.capacitySub}</h2>{!emptyPreview && hasCapacityData && <Button size="sm" variant="primary" onClick={() => { setCapacityCount(12); setPlanField("capacity"); }}><Plus className="mr-1 h-4 w-4" />{t.setCapacity}</Button>}</div>
+       <div className="flex items-center justify-between gap-3"><h2 className="text-base font-semibold">{tc.capacitySub}</h2>{!emptyPreview && hasCapacityData && <div className="flex items-center gap-2">{bulkBar("capacity")}<Button size="sm" variant="primary" onClick={() => { setCapacityCount(12); setPlanField("capacity"); }}><Plus className="mr-1 h-4 w-4" />{t.setCapacity}</Button></div>}</div>
        <EmptyRegion id="employee-capacity">{hasCapacityData ? <DataTable
-        headers={[t.month, t.capacity, tc.workingDays, t.available, tc.availableDays, t.project, tc.allocationPercent, tc.totalAllocation, ""]}
+        headers={[monthCheckHeader("capacity"), t.month, t.capacity, tc.workingDays, t.available, tc.availableDays, t.project, tc.allocationPercent, tc.totalAllocation, ""]}
         onRowClick={(i) => setSelectedMonth(months[i])}
         rows={months.map((m) => { const v = employeeMonth(employee, m); const row = monthlyProjectAllocations(employee, m); return [
+         monthCheck("capacity", m),
          <span className={m === selectedMonth ? "font-medium text-accent" : undefined}>{monthLabel(m)}</span>,
          <TooltipProvider delayDuration={100}><Tooltip><TooltipTrigger asChild><span tabIndex={0} className="num-mono cursor-help">{v.capacity}h</span></TooltipTrigger><TooltipContent>{tc.hoursPerDay}: {Number(v.hoursPerDay.toFixed(2))}h</TooltipContent></Tooltip></TooltipProvider>,
          <span className="num-mono">{v.workingDays}</span>,
@@ -342,7 +351,7 @@ function EmployeeDetails() {
          row.projects.length ? <div className="space-y-1.5">{row.projects.map((a) => <div key={a.project}>{projectLink(a.project)}</div>)}</div> : <span className="text-muted-foreground">—</span>,
          row.projects.length ? <div className="space-y-1.5">{row.projects.map((a) => <div key={a.project} className="num-mono">{a.percent}%</div>)}</div> : <span className="text-muted-foreground">—</span>,
          <span className={`num-mono font-medium ${row.total > 100 ? "text-rag-red" : "text-foreground"}`}>{row.total}%</span>,
-         <EditMonthButton label={tc.editMonthAllocation} onClick={() => { setSelectedMonth(m); setCapacityCount(1); setPlanField("capacity"); }} />,
+         <EditMonthButton label={tc.editMonthAllocation} onClick={() => { setSelectedMonth(m); setShareEdit({ kind: "capacity", months: [m] }); }} />,
         ]; })}
        /> : <EmptyState art="charts" title={te.capacityT} description={te.capacityD} ctaLabel={t.setCapacity} onCta={() => { setCapacityCount(12); setPlanField("capacity"); }} />}</EmptyRegion>
       </section>
@@ -419,7 +428,7 @@ function EmployeeDetails() {
     <DataTable headers={[t.project, t.allocation, t.cost]} rows={[...monthly.charges.map((a) => [projectLink(a.project), `${a.percent}%`, money(a.amount)]), [t.overhead, "—", money(monthly.overhead)], [t.total, "—", money(monthly.salary)]]} />
    </DialogContent>
   </Dialog>
-  <CapacityPlanDialog open={planField === "capacity"} defaultCount={capacityCount} employee={employee} defaultStart={selectedMonth} title={capacityCount === 1 ? `${tc.editMonthAllocation} · ${monthLabel(selectedMonth)}` : undefined} projectAllocations={capacityCount === 1 ? monthlyProjectAllocations(employee, selectedMonth).projects : undefined} onClose={() => setPlanField(null)} onApply={(plan, allocs) => {
+  <CapacityPlanDialog open={planField === "capacity"} defaultCount={capacityCount} employee={employee} defaultStart={selectedMonth} onClose={() => setPlanField(null)} onApply={(plan, allocs) => {
     if (allocs) setEmployees((prev) => prev.map((person) => person.id === employee.id ? editMonthlyProjectAllocations(person, plan.start, allocs) : person));
     const overwritten = capacityOverrideMonths(employee, plan.start, plan.count);
     if (overwritten.length) { setPlanField(null); setCapacityPlan(plan); return; }
@@ -454,10 +463,17 @@ function EmployeeDetails() {
    setEmployees((prev) => prev.map((person) => person.id === employee.id ? applyDirectAllocation(person, input, id) : person));
    toast.success(ALLOCATION.en.saved, { description: `${input.project} · ${input.percent}%` });
   }} />
-  {costEditMonth && <EditCostAllocationsDialog key={costEditMonth} employee={employee} month={costEditMonth} onClose={() => setCostEditMonth(null)} onSave={(values) => {
-   const month = costEditMonth;
-   updateEmployee(employee.id, (e) => ({ costMonthly: { ...(e.costMonthly ?? {}), [month]: values } }));
-   setCostEditMonth(null); toast.success(tc.costUpdated, { description: monthLabel(month) });
+  {shareEdit && <EditMonthSharesDialog key={`${shareEdit.kind}-${shareEdit.months.join()}`} employee={employee} kind={shareEdit.kind} months={shareEdit.months} onClose={() => setShareEdit(null)} onSave={(values) => {
+   const { kind, months: picked } = shareEdit;
+   if (kind === "capacity") setEmployees((prev) => prev.map((person) => person.id === employee.id ? picked.reduce((next, m) => editMonthlyProjectAllocations(next, m, values), person) : person));
+   else updateEmployee(employee.id, (e) => {
+     const costMonthly = { ...(e.costMonthly ?? {}) };
+     // In a bulk edit a month only takes shares for projects it actually has.
+     for (const m of picked) { const own = new Set([...monthlyCostAllocations(e, m).projects.map((p) => p.project), ...monthlyProjectAllocations(e, m).projects.map((p) => p.project), ...Object.keys(e.costMonthly?.[m] ?? {})]); costMonthly[m] = picked.length === 1 ? values : Object.fromEntries(Object.entries(values).filter(([p]) => own.has(p))); }
+     return { costMonthly };
+   });
+   setShareEdit(null); setBulkSel((cur) => ({ ...cur, [kind]: [] }));
+   toast.success(kind === "cost" ? tc.costUpdated : ALLOCATION.en.saved, { description: picked.map(monthLabel).join(", ") });
   }} />}
   <MonthlyPlanDialog employee={employee} field={planField === "salary" ? "salary" : null} onClose={() => setPlanField(null)} defaultStart={selectedMonth} onApply={requestMonthlyPlan} />
   <MonthEditDialog employee={employee} edit={editMonth} onClose={() => setEditMonth(null)} onSave={(m, field, value) => { setMonthOverride(employee.id, m, { [field]: value }); setEditMonth(null); toast.success(t.monthUpdated, { description: monthLabel(m) }); }} />

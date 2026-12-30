@@ -1,3 +1,7 @@
+## 2026-12-30 — Simple capacity popup, bulk edit of months
+- Edit capacity & allocation (per month) now shows only Projects & allocation (split slider, compact fields, total), the same popup as Edit cost allocation (`EditMonthSharesDialog`, kind capacity / cost). Set capacity keeps the full plan dialog for hours.
+- Bulk edit: month checkboxes (plus select all) in the Capacity and Cost allocation tables; "Bulk edit" opens the same popup and applies the shares to every selected month. A project that doesn't run in a month is skipped there.
+
 ## 2026-12-30 — Cost allocation approval, cost no longer linked to capacity
 - New Resources sub-module "Cost allocation approval" (sidebar + `?tab=cost-approvals`): Employee name, Project, Period, Percentage, Amount (salary x % x months), Submitted On, Status (Pending / Approved / Declined) with approve / decline on hover and Status / Project filters. Demo rows seed each status.
 - Fulfilling a request (and Add allocation) places capacity at once but cost at 0, and sends the cost share for approval. Approve writes it onto the placement (blocked if the cost peak would pass 100%); Decline leaves 0.

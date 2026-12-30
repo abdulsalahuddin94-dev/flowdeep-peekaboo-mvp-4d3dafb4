@@ -464,14 +464,10 @@ function EmployeeDetails() {
    toast.success(ALLOCATION.en.saved, { description: `${input.project} · ${input.percent}%` });
   }} />
   {shareEdit && <EditMonthSharesDialog key={`${shareEdit.kind}-${shareEdit.months.join()}`} employee={employee} kind={shareEdit.kind} months={shareEdit.months} onClose={() => setShareEdit(null)} onSave={(values) => {
-   const { kind, months: picked } = shareEdit;
-   if (kind === "capacity") setEmployees((prev) => prev.map((person) => person.id === employee.id ? picked.reduce((next, m) => editMonthlyProjectAllocations(next, m, values), person) : person));
-   else updateEmployee(employee.id, (e) => {
-     const costMonthly = { ...(e.costMonthly ?? {}) };
-     // In a bulk edit a month only takes shares for projects it actually has.
-     for (const m of picked) { const own = new Set([...monthlyCostAllocations(e, m).projects.map((p) => p.project), ...monthlyProjectAllocations(e, m).projects.map((p) => p.project), ...Object.keys(e.costMonthly?.[m] ?? {})]); costMonthly[m] = picked.length === 1 ? values : Object.fromEntries(Object.entries(values).filter(([p]) => own.has(p))); }
-     return { costMonthly };
-   });
+   const { kind } = shareEdit;
+   const picked = Object.keys(values);
+   if (kind === "capacity") setEmployees((prev) => prev.map((person) => person.id === employee.id ? picked.reduce((next, m) => editMonthlyProjectAllocations(next, m, values[m]), person) : person));
+   else updateEmployee(employee.id, (e) => ({ costMonthly: { ...(e.costMonthly ?? {}), ...values } }));
    setShareEdit(null); setBulkSel((cur) => ({ ...cur, [kind]: [] }));
    toast.success(kind === "cost" ? tc.costUpdated : ALLOCATION.en.saved, { description: picked.map(monthLabel).join(", ") });
   }} />}

@@ -1,3 +1,6 @@
+## 2026-12-30 — Bulk edit grouped by projects
+- The bulk edit popup groups the selected months by the projects they run (e.g. "Jan, Apr, May · 1 project", "Jun, Jul, Aug · 4 projects"); each group has its own slider, fields and total, with one Save. Months without projects are listed as skipped. A project keeps the same color in every group.
+
 ## 2026-12-30 — Cost allocation approval: confirm, decline reason, detail drawer
 - Approve asks for confirmation (ConfirmDialog, success tone) with the employee, project, % and amount.
 - Decline opens a popup like Requests with a required Reason; the reason is stored (`declineReason`) and shown in the drawer.

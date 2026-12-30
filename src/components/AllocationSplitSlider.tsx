@@ -10,7 +10,7 @@ export const splitColor = (index: number) => SPLIT_COLORS[index % SPLIT_COLORS.l
  * dragging it moves share between that project and the next one (or the unallocated rest after the last).
  * The total can never pass 100%.
  */
-export function AllocationSplitSlider({ items, onChange, unallocatedLabel = "Unallocated", ariaLabel, legend = true }: { items: { key: string; label: string; value: number }[]; onChange: (values: Record<string, number>) => void; unallocatedLabel?: string; ariaLabel: string; /** Off when SplitShareInputs already names each project; only the unallocated rest is shown. */ legend?: boolean }) {
+export function AllocationSplitSlider({ items, onChange, unallocatedLabel = "Unallocated", ariaLabel, legend = true }: { items: { key: string; label: string; value: number; /** Keeps a project's color the same across several sliders. */ colorIndex?: number }[]; onChange: (values: Record<string, number>) => void; unallocatedLabel?: string; ariaLabel: string; /** Off when SplitShareInputs already names each project; only the unallocated rest is shown. */ legend?: boolean }) {
   const track = useRef<HTMLDivElement>(null);
   const values = items.map((i) => Math.max(0, Number.isFinite(i.value) ? i.value : 0));
   const total = values.reduce((a, b) => a + b, 0);
@@ -35,7 +35,7 @@ export function AllocationSplitSlider({ items, onChange, unallocatedLabel = "Una
   return <div className="space-y-3">
     <div ref={track} className="relative h-3 w-full rounded-full bg-muted/40" role="group" aria-label={ariaLabel}>
       <div className="absolute inset-0 flex overflow-hidden rounded-full">
-        {items.map((item, i) => <div key={item.key} className={cn("h-full transition-[width] duration-75", splitColor(i))} style={{ width: `${shown[i]}%` }} />)}
+        {items.map((item, i) => <div key={item.key} className={cn("h-full transition-[width] duration-75", splitColor(item.colorIndex ?? i))} style={{ width: `${shown[i]}%` }} />)}
       </div>
       {items.map((item, i) => <button
         key={item.key}
@@ -58,17 +58,17 @@ export function AllocationSplitSlider({ items, onChange, unallocatedLabel = "Una
       />)}
     </div>
     <ul className="flex flex-wrap gap-x-4 gap-y-1 text-xs text-muted-foreground">
-      {legend && items.map((item, i) => <li key={item.key} className="inline-flex items-center gap-1.5"><span className={cn("h-2.5 w-2.5 rounded-full", splitColor(i))} />{item.label} <span className="num-mono text-foreground">{Math.round(values[i] * 100) / 100}%</span></li>)}
+      {legend && items.map((item, i) => <li key={item.key} className="inline-flex items-center gap-1.5"><span className={cn("h-2.5 w-2.5 rounded-full", splitColor(item.colorIndex ?? i))} />{item.label} <span className="num-mono text-foreground">{Math.round(values[i] * 100) / 100}%</span></li>)}
       {total < 100 && <li className="inline-flex items-center gap-1.5"><span className="h-2.5 w-2.5 rounded-full bg-muted/60" />{unallocatedLabel} <span className="num-mono text-foreground">{Math.round((100 - total) * 100) / 100}%</span></li>}
     </ul>
   </div>;
 }
 
 /** Small number fields, side by side, one per project, for people who prefer typing over dragging. */
-export function SplitShareInputs({ idPrefix, items, onChange, note }: { idPrefix: string; items: { key: string; label: string; value: string }[]; onChange: (key: string, value: string) => void; note?: (key: string) => ReactNode }) {
+export function SplitShareInputs({ idPrefix, items, onChange, note }: { idPrefix: string; items: { key: string; label: string; value: string; colorIndex?: number }[]; onChange: (key: string, value: string) => void; note?: (key: string) => ReactNode }) {
   return <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
     {items.map((item, i) => <div key={item.key} className="min-w-0 space-y-1.5 rounded-lg border border-border bg-background/30 p-2">
-      <label htmlFor={`${idPrefix}-${i}`} className="flex min-w-0 items-center gap-1.5 text-xs font-medium text-foreground" title={item.label}><span className={cn("h-2 w-2 shrink-0 rounded-full", splitColor(i))} aria-hidden /><span className="truncate">{item.label}</span></label>
+      <label htmlFor={`${idPrefix}-${i}`} className="flex min-w-0 items-center gap-1.5 text-xs font-medium text-foreground" title={item.label}><span className={cn("h-2 w-2 shrink-0 rounded-full", splitColor(item.colorIndex ?? i))} aria-hidden /><span className="truncate">{item.label}</span></label>
       <div className="relative">
         <input id={`${idPrefix}-${i}`} type="number" min={0} max={100} inputMode="numeric" value={item.value} onChange={(e) => onChange(item.key, e.target.value)} className="num-mono h-8 w-full rounded-md border border-input bg-[var(--field-bg-filled)] pe-6 ps-2 text-sm text-foreground outline-none focus-visible:ring-2 focus-visible:ring-ring" />
         <span className="pointer-events-none absolute end-2 top-1/2 -translate-y-1/2 text-xs text-muted-foreground">%</span>

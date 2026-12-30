@@ -1,3 +1,7 @@
+## 2026-12-30 — Edit capacity & allocation: hours/day and working days
+- Editing one month in Capacity & allocation now starts with Capacity (hours/day) and Working days in month, filled from that month's plan.
+- A month set with an organization calendar shows "Follows organization calendar: <name>" and the calendar's values. Changing either field overrides the calendar for that month: the name disappears and the month is saved as fixed (calendarId cleared). Capacity / month = hours/day x working days. Bulk edit is unchanged.
+
 ## 2026-12-30 — Cost allocation approval demo data
 - 12 demo rows: 5 Pending, 3 Approved, 4 Declined, each Declined row with a realistic reason; mix of resource requests and direct allocations. Demo rows missing from saved data are added on load, so existing browsers see them too.
 

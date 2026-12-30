@@ -463,10 +463,12 @@ function EmployeeDetails() {
    setEmployees((prev) => prev.map((person) => person.id === employee.id ? applyDirectAllocation(person, input, id) : person));
    toast.success(ALLOCATION.en.saved, { description: `${input.project} · ${input.percent}%` });
   }} />
-  {shareEdit && <EditMonthSharesDialog key={`${shareEdit.kind}-${shareEdit.months.join()}`} employee={employee} kind={shareEdit.kind} months={shareEdit.months} onClose={() => setShareEdit(null)} onSave={(values) => {
+  {shareEdit && <EditMonthSharesDialog key={`${shareEdit.kind}-${shareEdit.months.join()}`} employee={employee} kind={shareEdit.kind} months={shareEdit.months} onClose={() => setShareEdit(null)} onSave={(values, capacity) => {
    const { kind } = shareEdit;
    const picked = Object.keys(values);
-   if (kind === "capacity") setEmployees((prev) => prev.map((person) => person.id === employee.id ? picked.reduce((next, m) => editMonthlyProjectAllocations(next, m, values[m]), person) : person));
+   // One month's hours/day and working days; overriding them stops the month following its organization calendar.
+   const withCapacity = (person: typeof employee) => { if (!capacity) return person; const m = shareEdit.months[0]; return { ...person, monthly: { ...person.monthly, [m]: { ...person.monthly[m], hoursPerDay: capacity.hoursPerDay, workingDays: capacity.workingDays, capacity: Math.round(capacity.hoursPerDay * capacity.workingDays * 100) / 100, ...(capacity.calendarId ? {} : { calendarId: "", workingWeekdays: undefined, holidays: undefined }) } } }; };
+   if (kind === "capacity") setEmployees((prev) => prev.map((person) => person.id === employee.id ? withCapacity(picked.reduce((next, m) => editMonthlyProjectAllocations(next, m, values[m]), person)) : person));
    else updateEmployee(employee.id, (e) => ({ costMonthly: { ...(e.costMonthly ?? {}), ...values } }));
    setShareEdit(null); setBulkSel((cur) => ({ ...cur, [kind]: [] }));
    toast.success(kind === "cost" ? tc.costUpdated : ALLOCATION.en.saved, { description: picked.map(monthLabel).join(", ") });

@@ -276,7 +276,7 @@ function EmployeeDetails() {
     <EmptyRegion id="employee-cost">{months.some((m) => monthlyCostAllocations(employee, m).projects.length > 0) ? <DataTable
      headers={[t.month, tc.projectCol, tc.costPercent, tc.costAmount, tc.totalCost, ""]}
      rows={months.map((m) => { const row = monthlyCostAllocations(employee, m); return [
-      <span className="flex flex-col gap-1"><span>{monthLabel(m)}</span>{row.projects.length > 0 && <TooltipProvider delayDuration={100}><Tooltip><TooltipTrigger asChild><span tabIndex={0} className={`w-fit cursor-help rounded-full border px-2 py-0.5 text-[11px] ${row.linked ? "border-accent/40 text-accent" : "border-rag-amber/40 text-rag-amber"}`}>{row.linked ? tc.linked : tc.custom}</span></TooltipTrigger>{row.linked && <TooltipContent>{tc.linkedTip}</TooltipContent>}</Tooltip></TooltipProvider>}</span>,
+      <span>{monthLabel(m)}</span>,
       row.projects.length ? <div className="space-y-1.5">{row.projects.map((a) => <div key={a.project}>{projectLink(a.project)}</div>)}</div> : <span className="text-muted-foreground">—</span>,
       row.projects.length ? <div className="space-y-1.5">{row.projects.map((a) => <div key={a.project} className="num-mono">{a.percent}%</div>)}</div> : <span className="text-muted-foreground">—</span>,
       row.projects.length ? <div className="space-y-1.5">{row.projects.map((a) => <div key={a.project} className="num-mono">{money(a.amount)}</div>)}</div> : <span className="text-muted-foreground">—</span>,
@@ -454,11 +454,7 @@ function EmployeeDetails() {
    setEmployees((prev) => prev.map((person) => person.id === employee.id ? applyDirectAllocation(person, input, id) : person));
    toast.success(ALLOCATION.en.saved, { description: `${input.project} · ${input.percent}%` });
   }} />
-  {costEditMonth && <EditCostAllocationsDialog key={costEditMonth} employee={employee} month={costEditMonth} onClose={() => setCostEditMonth(null)} onRelink={() => {
-   const month = costEditMonth;
-   updateEmployee(employee.id, (e) => { const next = { ...(e.costMonthly ?? {}) }; delete next[month]; return { costMonthly: next }; });
-   setCostEditMonth(null); toast.success(tc.costRelinked, { description: monthLabel(month) });
-  }} onSave={(values) => {
+  {costEditMonth && <EditCostAllocationsDialog key={costEditMonth} employee={employee} month={costEditMonth} onClose={() => setCostEditMonth(null)} onSave={(values) => {
    const month = costEditMonth;
    updateEmployee(employee.id, (e) => ({ costMonthly: { ...(e.costMonthly ?? {}), [month]: values } }));
    setCostEditMonth(null); toast.success(tc.costUpdated, { description: monthLabel(month) });

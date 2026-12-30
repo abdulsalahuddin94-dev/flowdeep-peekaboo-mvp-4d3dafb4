@@ -44,6 +44,7 @@ const allItems: NavItem[] = [
       { title: "Requests", tab: "requests" },
       { title: "Employees", tab: "people" },
       { title: "Heatmap", tab: "heatmap" },
+      { title: "Cost allocation approval", tab: "cost-approvals" },
       { title: "Manpower Planning", tab: "planning" },
       { title: "Skill Demand", tab: "skills" },
     ],

@@ -1,3 +1,8 @@
+## 2026-12-30 — Cost allocation approval, cost no longer linked to capacity
+- New Resources sub-module "Cost allocation approval" (sidebar + `?tab=cost-approvals`): Employee name, Project, Period, Percentage, Amount (salary x % x months), Submitted On, Status (Pending / Approved / Declined) with approve / decline on hover and Status / Project filters. Demo rows seed each status.
+- Fulfilling a request (and Add allocation) places capacity at once but cost at 0, and sends the cost share for approval. Approve writes it onto the placement (blocked if the cost peak would pass 100%); Decline leaves 0.
+- Linked / Custom removed: cost takes the capacity value once, then stays independent (editing capacity never moves cost; the relink button and pills are gone).
+
 ## 2026-12-30 — 16px margin under the employee year picker
 - The year/month picker row on the employee profile now sits 16px above the tab content instead of 28px.
 - Spacing moved from the shared Tabs stack onto each row: the tab list keeps its 28px gap to the picker, and tabs without a picker keep their original 28px gap to the content.

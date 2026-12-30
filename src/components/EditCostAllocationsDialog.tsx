@@ -12,7 +12,7 @@ const T = {
 };
 
 /** One month of cost allocation: the share of the salary charged to each project. Saving unlinks the month from capacity. */
-export function EditCostAllocationsDialog({ employee, month, onClose, onSave, onRelink, lang = "en" }: { employee: Employee; month: string; onClose: () => void; onSave: (values: Record<string, number>) => void; onRelink: () => void; lang?: "en" | "ar" }) {
+export function EditCostAllocationsDialog({ employee, month, onClose, onSave, lang = "en" }: { employee: Employee; month: string; onClose: () => void; onSave: (values: Record<string, number>) => void; lang?: "en" | "ar" }) {
   const t = T[lang];
   const cost = monthlyCostAllocations(employee, month);
   // Projects with capacity this month stay editable even when their cost share was set to 0.
@@ -22,7 +22,7 @@ export function EditCostAllocationsDialog({ employee, month, onClose, onSave, on
   const total = Math.round(Object.values(values).reduce((sum, v) => sum + (Number(v) || 0), 0) * 100) / 100;
   const invalid = Object.values(values).some((v) => v === "" || Number(v) < 0 || Number(v) > 100 || !Number.isFinite(Number(v)));
   return <Dialog open onOpenChange={(open) => { if (!open) onClose(); }}><DialogContent className="max-h-[90vh] max-w-lg overflow-y-auto" dir={lang === "ar" ? "rtl" : "ltr"}>
-    <DialogHeader><DialogTitle>{t.title}</DialogTitle><DialogDescription>{new Date(`${month}-01T12:00:00`).toLocaleDateString(lang, { month: "long", year: "numeric" })} · {cost.linked ? t.linked : t.custom}</DialogDescription></DialogHeader>
+    <DialogHeader><DialogTitle>{t.title}</DialogTitle><DialogDescription>{new Date(`${month}-01T12:00:00`).toLocaleDateString(lang, { month: "long", year: "numeric" })}</DialogDescription></DialogHeader>
     <p className="text-sm text-muted-foreground">{t.hint}</p>
     <AllocationSplitSlider legend={false} ariaLabel={t.split} unallocatedLabel={t.unallocated} items={names.map((name) => ({ key: name, label: name, value: Number(values[name]) || 0 }))} onChange={(next) => { setValues(Object.fromEntries(Object.entries(next).map(([k, v]) => [k, String(v)]))); setError(false); }} />
     <SplitShareInputs idPrefix="cost-allocation" items={names.map((name) => ({ key: name, label: name, value: values[name] ?? "" }))} onChange={(name, value) => { setValues((prev) => ({ ...prev, [name]: value })); setError(false); }} note={(name) => dollars(cost.salary * (Number(values[name]) || 0) / 100)} />
@@ -32,8 +32,7 @@ export function EditCostAllocationsDialog({ employee, month, onClose, onSave, on
     </div>
     {total > 100 && <p className="text-xs text-rag-red">{t.over}</p>}
     {error && <p className="text-sm text-destructive" role="alert">{t.error}</p>}
-    <DialogFooter className="gap-2 sm:justify-between">
-      {!cost.linked ? <Button variant="ghost" onClick={onRelink}>{t.relink}</Button> : <span />}
+    <DialogFooter className="gap-2">
       <div className="flex gap-2"><Button variant="secondary" onClick={onClose}>{t.cancel}</Button><Button variant="primary" disabled={total > 100} onClick={() => {
         if (invalid) { setError(true); return; }
         onSave(Object.fromEntries(Object.entries(values).map(([name, value]) => [name, Number(value)])));

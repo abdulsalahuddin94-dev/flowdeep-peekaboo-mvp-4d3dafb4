@@ -1,6 +1,8 @@
 import { CapacityPlanDialog } from "@/components/CapacityPlanDialog";
 import { AddAllocationDialog } from "@/components/AddAllocationDialog";
 import { CapacityCostFields } from "@/components/CapacityCostFields";
+import { CostApprovalsTable } from "@/components/CostApprovalsTable";
+import { applyApprovedCost, useCostApprovals } from "@/lib/cost-approvals";
 import { applyDirectAllocation, allocationImpact, costAllocationImpact, applyRequestPlacement, placementFor, requestCoveredPercent, requestTargetPercent, validatePlacements, type RequestPlacement, type DirectAllocationInput } from "@/lib/direct-allocation";
 import { capacityPlanMonths, type CapacityPlan } from "@/lib/capacity-plan";
 import { useEmployeeLifecycle, guardDeletedEmployee } from "@/components/EmployeeLifecycle";
@@ -91,7 +93,7 @@ const PRIORITY_STYLE: Record<Priority, string> = {
 
 const RES_TAB_LABELS: Record<string, string> = {
   requests: "Requests", people: "Employees", heatmap: "Heatmap",
-  planning: "Manpower Planning", skills: "Skill Demand",
+  planning: "Manpower Planning", skills: "Skill Demand", "cost-approvals": "Cost allocation approval",
 };
 
 
@@ -101,6 +103,7 @@ function ResourcesPage() {
   const { employees: pool, setEmployees: setPool } = useEmployees();
   const { resourceRequests: requests, addResourceRequest, updateResourceRequest } = useResourceRequests();
   const [allocationOpen, setAllocationOpen] = useState(false);
+  const { approvals, addCostApproval, decideCostApproval } = useCostApprovals();
 
   const pendingCount = requests.filter((r) => r.status === "Pending").length;
   const avgUtilization = pool.length ? Math.round(pool.reduce((sum, r) => sum + Math.min(yearlyUtilization(r), 100), 0) / pool.length) : 0;
@@ -113,9 +116,11 @@ function ResourcesPage() {
   function addAllocation(input: DirectAllocationInput) {
     const person = pool.find((p) => p.id === input.employeeId);
     if (!person) return;
+    const cost = input.costPercent ?? input.percent;
+    const propose = (requestId: string) => { if (cost > 0) addCostApproval({ requestId, employeeId: person.id, employeeName: person.name, project: input.project, from: input.from, until: input.until, percent: cost, submittedBy: "Resources" }); };
     if (input.kind === "cost" || input.percent === 0) {
-      setPool((prev) => prev.map((p) => (p.id === person.id ? applyDirectAllocation(p, input, "") : p)));
-      toast.success(`Cost allocation added for ${person.name}`, { description: `${input.project} · ${input.costPercent ?? input.percent}% · ${formatDateWithYear(input.from)} → ${formatDateWithYear(input.until)}` });
+      propose("");
+      toast.success(`Cost allocation sent for approval`, { description: `${person.name} · ${input.project} · ${cost}% · ${formatDateWithYear(input.from)} → ${formatDateWithYear(input.until)}` });
       return;
     }
     const { before, after } = allocationImpact(person, input.from, input.until, input.percent);
@@ -128,7 +133,9 @@ function ResourcesPage() {
       status: "Fulfilled", assignedTo: person.name, assignees: [person.name], allocation: input.percent,
       utilBefore: before, utilAfter: after, utilByPerson: { [person.name]: { before, after } }, decidedOn: new Date().toISOString().slice(0, 10),
     });
-    setPool((prev) => prev.map((p) => (p.id === person.id ? applyDirectAllocation(p, input, id) : p)));
+    // Cost is charged only after Cost allocation approval.
+    setPool((prev) => prev.map((p) => (p.id === person.id ? applyDirectAllocation(p, { ...input, costPercent: 0 }, id) : p)));
+    propose(id);
     toast.success(`${person.name} allocated to ${input.project}`, { description: `Capacity ${input.percent}% · Cost ${input.costPercent ?? input.percent}% · ${formatDateWithYear(input.from)} → ${formatDateWithYear(input.until)}` });
   }
 
@@ -146,8 +153,13 @@ function ResourcesPage() {
     const covered = requestCoveredPercent({ ...req, assignees, placements });
     setPool((prev) => prev.map((p) => {
       const row = rows.find((r) => r.name === p.name);
-      return row ? applyRequestPlacement(p, req, row) : p;
+      return row ? applyRequestPlacement(p, req, { ...row, costPercent: 0 }) : p;
     }));
+    for (const row of rows) {
+      const person = pool.find((p) => p.name === row.name);
+      const cost = row.costPercent ?? row.percent;
+      if (person && cost > 0) addCostApproval({ requestId: req.id, employeeId: person.id, employeeName: person.name, project: req.project, from: row.from, until: row.until, percent: cost, submittedBy: "Resources" });
+    }
     updateResourceRequest(id, { status: "Fulfilled", assignees, placements, utilByPerson, decidedOn: new Date().toISOString().slice(0, 10) });
     toast.success(`${req.role} assigned to ${req.project}`, { description: `${covered}% / ${requestTargetPercent(req)}% covered — request fulfilled` });
   }
@@ -180,7 +192,7 @@ function ResourcesPage() {
 
       <AddAllocationDialog open={allocationOpen} onOpenChange={setAllocationOpen} pool={pool} onAdd={addAllocation} />
 
-      {tab !== "people" && <div className="mb-6 grid grid-cols-2 gap-3 lg:grid-cols-4">
+      {tab !== "people" && tab !== "cost-approvals" && <div className="mb-6 grid grid-cols-2 gap-3 lg:grid-cols-4">
         <KpiCard label="Employees" value={pool.length} className="p-4" />
         <KpiCard label="Avg utilization" value={`${avgUtilization}%`} accent={avgUtilization > 80 ? "amber" : "teal"} className="p-4" />
         <KpiCard label="Open requests" value={pendingCount} accent={pendingCount ? "amber" : undefined} className="p-4" />
@@ -205,6 +217,19 @@ function ResourcesPage() {
           <EmptyRegion id="resources-planning">
             <PlanningTable rows={manpower} />
           </EmptyRegion>
+        </TabsContent>
+        <TabsContent value="cost-approvals" className="mt-0">
+          <CostApprovalsTable approvals={approvals} pool={pool} onDecide={(approval, status) => {
+            const person = pool.find((p) => p.id === approval.employeeId);
+            if (status === "Approved") {
+              if (!person) return;
+              const { after } = costAllocationImpact(person, approval.from, approval.until, approval.percent);
+              if (after > 100) { toast.error(`Cost allocation can't exceed 100% for ${person.name} in this period`, { description: `${after}% after approval. Lower another project's cost first.` }); return; }
+              setPool((prev) => prev.map((p) => (p.id === person.id ? applyApprovedCost(p, approval) : p)));
+            }
+            decideCostApproval(approval.id, status);
+            toast.success(`Cost allocation ${status.toLowerCase()}`, { description: `${approval.employeeName} · ${approval.project} · ${approval.percent}%` });
+          }} />
         </TabsContent>
         <TabsContent value="skills" className="mt-0">
           <EmptyRegion id="resources-skills">

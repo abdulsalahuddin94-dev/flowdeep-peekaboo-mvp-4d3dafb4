@@ -53,7 +53,7 @@ export function applyDirectAllocation(employee: Employee, input: DirectAllocatio
   // Months that already have their own cost shares get this project's share added to them.
   const costMonthly = employee.costMonthly ? { ...employee.costMonthly } : undefined;
   if (costMonthly && cost > 0) for (const month of monthsBetween(input.from.slice(0, 7), input.until.slice(0, 7))) if (costMonthly[month]) costMonthly[month] = { ...costMonthly[month], [input.project]: (costMonthly[month][input.project] ?? 0) + cost };
-  const allocations = [...employee.allocations, { id, project: input.project, role: employee.role, percent: input.percent, ...(cost !== input.percent ? { costPercent: cost } : {}), from: input.from.slice(0, 7), until: input.until.slice(0, 7) }];
+  const allocations = [...employee.allocations, { id, project: input.project, role: employee.role, percent: input.percent, costPercent: cost, from: input.from.slice(0, 7), until: input.until.slice(0, 7) }];
   return {
     ...employee, allocations, util: currentUtilization(allocations), ...(costMonthly ? { costMonthly } : {}),
     projects: employee.projects.includes(input.project) ? employee.projects : [...employee.projects, input.project],
@@ -126,9 +126,10 @@ export function editMonthlyProjectAllocations(employee: Employee, month: string,
     const percent = remaining === 0 ? value - (used.get(a.project) ?? 0) : Math.floor(value * (total ? a.percent / total : 1 / active.filter((v) => v.project === a.project).length));
     used.set(a.project, (used.get(a.project) ?? 0) + percent);
     return [
-      ...(a.from < month ? [{ ...a, until: stepAllocationMonth(month, -1) }] : []),
-      { ...a, from: month, until: month, percent },
-      ...(a.until > month ? [{ ...a, from: stepAllocationMonth(month, 1) }] : []),
+      ...(a.from < month ? [{ ...a, costPercent: a.costPercent ?? a.percent, until: stepAllocationMonth(month, -1) }] : []),
+      // Cost keeps its own value: editing capacity never moves it.
+      { ...a, from: month, until: month, percent, costPercent: a.costPercent ?? a.percent },
+      ...(a.until > month ? [{ ...a, costPercent: a.costPercent ?? a.percent, from: stepAllocationMonth(month, 1) }] : []),
     ];
   });
   return { ...employee, allocations, util: currentUtilization(allocations) };

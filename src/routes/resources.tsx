@@ -219,7 +219,7 @@ function ResourcesPage() {
           </EmptyRegion>
         </TabsContent>
         <TabsContent value="cost-approvals" className="mt-0">
-          <CostApprovalsTable approvals={approvals} pool={pool} onDecide={(approval, status) => {
+          <CostApprovalsTable approvals={approvals} pool={pool} onDecide={(approval, status, reason) => {
             const person = pool.find((p) => p.id === approval.employeeId);
             if (status === "Approved") {
               if (!person) return;
@@ -227,7 +227,7 @@ function ResourcesPage() {
               if (after > 100) { toast.error(`Cost allocation can't exceed 100% for ${person.name} in this period`, { description: `${after}% after approval. Lower another project's cost first.` }); return; }
               setPool((prev) => prev.map((p) => (p.id === person.id ? applyApprovedCost(p, approval) : p)));
             }
-            decideCostApproval(approval.id, status);
+            decideCostApproval(approval.id, status, reason);
             toast.success(`Cost allocation ${status.toLowerCase()}`, { description: `${approval.employeeName} · ${approval.project} · ${approval.percent}%` });
           }} />
         </TabsContent>

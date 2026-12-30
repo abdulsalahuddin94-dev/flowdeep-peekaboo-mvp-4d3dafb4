@@ -7,7 +7,7 @@ export type CostApprovalStatus = "Pending" | "Approved" | "Declined";
 export type CostApproval = {
   id: string; requestId: string; employeeId: string; employeeName: string; project: string;
   from: string; until: string; percent: number; status: CostApprovalStatus;
-  submittedBy: string; submittedOn: string; decidedOn?: string;
+  submittedBy: string; submittedOn: string; decidedOn?: string; declineReason?: string;
 };
 
 const storageKey = "pmo.cost-approvals.v1";
@@ -16,7 +16,7 @@ const DEMO: CostApproval[] = [
   { id: "CA-demo-1", requestId: "", employeeId: "EMP-001", employeeName: "Sara Al-Rashid", project: "ERP System Upgrade", from: "2027-01-01", until: "2027-03-31", percent: 50, status: "Pending", submittedBy: "Resources", submittedOn: "2026-12-28" },
   { id: "CA-demo-2", requestId: "", employeeId: "EMP-004", employeeName: "Omar Haddad", project: "Warehouse Robotics", from: "2027-01-01", until: "2027-06-30", percent: 30, status: "Pending", submittedBy: "Resources", submittedOn: "2026-12-27" },
   { id: "CA-demo-3", requestId: "", employeeId: "EMP-005", employeeName: "Priya Iyer", project: "AI Forecasting Engine", from: "2026-11-01", until: "2027-02-28", percent: 100, status: "Approved", submittedBy: "Resources", submittedOn: "2026-10-25", decidedOn: "2026-10-28" },
-  { id: "CA-demo-4", requestId: "", employeeId: "EMP-002", employeeName: "John Smith", project: "Customer Portal v3", from: "2026-12-01", until: "2027-01-31", percent: 25, status: "Declined", submittedBy: "Resources", submittedOn: "2026-11-20", decidedOn: "2026-11-22" },
+  { id: "CA-demo-4", requestId: "", employeeId: "EMP-002", employeeName: "John Smith", project: "Customer Portal v3", from: "2026-12-01", until: "2027-01-31", percent: 25, status: "Declined", submittedBy: "Resources", submittedOn: "2026-11-20", decidedOn: "2026-11-22", declineReason: "Customer Portal v3 has no budget left for this period; charge it to the department instead." },
 ];
 let state: CostApproval[] = DEMO;
 let loaded = false;
@@ -35,7 +35,7 @@ export function useCostApprovals() {
   return {
     approvals,
     addCostApproval: (input: Omit<CostApproval, "id" | "status" | "submittedOn">) => { load(); save([{ ...input, id: `CA-${Date.now().toString(36)}-${state.length}`, status: "Pending", submittedOn: new Date().toISOString().slice(0, 10) }, ...state]); },
-    decideCostApproval: (id: string, status: Exclude<CostApprovalStatus, "Pending">) => save(state.map((a) => a.id === id ? { ...a, status, decidedOn: new Date().toISOString().slice(0, 10) } : a)),
+    decideCostApproval: (id: string, status: Exclude<CostApprovalStatus, "Pending">, reason?: string) => save(state.map((a) => a.id === id ? { ...a, status, decidedOn: new Date().toISOString().slice(0, 10), ...(reason ? { declineReason: reason } : {}) } : a)),
   };
 }
 

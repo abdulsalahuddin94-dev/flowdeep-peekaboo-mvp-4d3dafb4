@@ -1,3 +1,8 @@
+## 2026-12-30 — Cost allocation approval: confirm, decline reason, detail drawer
+- Approve asks for confirmation (ConfirmDialog, success tone) with the employee, project, % and amount.
+- Decline opens a popup like Requests with a required Reason; the reason is stored (`declineReason`) and shown in the drawer.
+- Clicking a row opens a side drawer like Requests: Cost allocation (project, period, %, monthly amount, amount), Source (request or direct allocation, submitted by / on), Outcome (pending note, approved on, or declined on + reason), with Approve / Decline at the bottom while pending.
+
 ## 2026-12-30 — One date format everywhere: 28 Dec, 2026
 - `formatPeriodValue` (date-format.ts) turns ISO values into `28 Dec, 2026`, months into `Dec, 2026`, date-times into `28 Dec, 2026 09:30`.
 - RequestPeriod formats by default (rows and tooltips), compact periods use the same format, and skill demand windows, the project form timeline, activity log changes, baseline compare values, contract end and closure dates follow it. A scan of every page and tab found no raw ISO dates left.

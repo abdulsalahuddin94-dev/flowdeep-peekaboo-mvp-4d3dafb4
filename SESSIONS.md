@@ -1,3 +1,6 @@
+## 2026-12-30 — Cost allocation approval demo data
+- 12 demo rows: 5 Pending, 3 Approved, 4 Declined, each Declined row with a realistic reason; mix of resource requests and direct allocations. Demo rows missing from saved data are added on load, so existing browsers see them too.
+
 ## 2026-12-30 — Bulk edit grouped by projects
 - The bulk edit popup groups the selected months by the projects they run (e.g. "Jan, Apr, May · 1 project", "Jun, Jul, Aug · 4 projects"); each group has its own slider, fields and total, with one Save. Months without projects are listed as skipped. A project keeps the same color in every group.
 

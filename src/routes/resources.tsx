@@ -603,8 +603,8 @@ function HeatmapView({ pool }: { pool: PoolResource[] }) {
   const [mode, setMode] = useState<HeatmapMode>("tasks");
   return <>
     <Tabs value={mode} onValueChange={(v) => setMode(v === "capacity" ? "capacity" : "tasks")} className="mb-5">
-      <TabsList className="grid h-11 w-full grid-cols-2 gap-0 rounded-lg border border-border bg-[var(--field-bg-filled)] p-1">
-        {([["tasks", t.tasks], ["capacity", t.capacity]] as const).map(([value, label]) => <TabsTrigger key={value} value={value} className="h-9 gap-2 rounded-md border border-transparent bg-transparent px-4 text-xs text-muted-foreground data-[state=active]:border-accent/50 data-[state=active]:bg-accent/10 data-[state=active]:text-accent">{label}</TabsTrigger>)}
+      <TabsList>
+        {([["tasks", t.tasks], ["capacity", t.capacity]] as const).map(([value, label]) => <TabsTrigger key={value} value={value}>{label}</TabsTrigger>)}
       </TabsList>
     </Tabs>
     <PageToolbar query={query} onQueryChange={(value) => { setQuery(value); resetPage(); }} placeholder={t.search} filterGroups={[

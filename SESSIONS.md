@@ -1,3 +1,6 @@
+## 2026-12-30 — Resources heatmap underline tabs
+- Match Organization Roles & Skills with two natural-width underline tabs: Tasks heatmap and Capacity heatmap. Remove the filled segmented container; preserve heatmap modes, filters and pagination.
+
 ## 2026-12-30 — Capacity & allocation reference layout
 - Place the Capacity/Utilization segmented switch and year navigator in one row, with the year on the right; remove the separate year row on this tab only.
 - Keep the Capacity heading and Set capacity action beneath the switch, preserving monthly columns, calculations, date navigation and hover Edit actions. Stack controls on narrow screens.

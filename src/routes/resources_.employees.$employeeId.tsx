@@ -245,8 +245,8 @@ function EmployeeDetails() {
     </dl>
    </header>
   </div>
-  <Tabs value={tab} onValueChange={setTab} className="min-w-0 space-y-7">
-   <div className="flex min-w-0 items-end justify-between gap-4 border-b border-border">
+  <Tabs value={tab} onValueChange={setTab} className="min-w-0">
+   <div className="mb-7 flex min-w-0 items-end justify-between gap-4 border-b border-border">
     <TabsList className="h-auto min-w-0 flex-wrap gap-x-6 gap-y-1 overflow-visible border-b-0">{([["overview", t.overview], ["salary", t.salaryTab], ["cost", tc.costAllocation], ["capacity", tc.capacityAllocation], ["allocation", t.allocation], ["leave", tc.leaves], ["overtime", tc.overtime], ["tasks", t.tasks], ["actions", t.actionsTab], ["trips", t.tripsTab]] as const).map(([value, label]) => value === "allocation" ? (
      <DropdownMenu key={value}>
       <DropdownMenuTrigger asChild>
@@ -259,7 +259,7 @@ function EmployeeDetails() {
     ) : <TabsTrigger key={value} value={value} className="shrink-0 px-0">{label}</TabsTrigger>)}</TabsList>
    </div>
    {showPeriod && tab !== "capacity" && (
-    <div className="flex min-h-9 items-center justify-between gap-3">
+    <div className="mb-4 flex min-h-9 items-center justify-between gap-3">
      {tab === "allocation" ? <h2 className="text-base font-semibold">{pl.workCalendar}</h2> : tab === "trips" ? <h2 className="text-base font-semibold">{t.tripsTab}</h2> : <span aria-hidden />}
      <div className="flex items-center gap-4">
       <PeriodStepper label={periodLabel} onPrev={() => stepPeriod(-1)} onNext={() => stepPeriod(1)} prevDisabled={!canPrev} nextDisabled={!canNext} prevLabel={pl.previous} nextLabel={pl.next} picker={tab === "salary" ? { mode: "month", years, year: selectedMonth.slice(0, 4), month: Number(selectedMonth.slice(5)) - 1, onSelect: (y, m) => { setSelectedMonth(`${y}-${String(m + 1).padStart(2, "0")}`); setYear(y); } } : isCalMonth ? { mode: "month", years, year, month: calMonth, onSelect: (y, m) => { setYear(y); setCalMonth(m); } } : { mode: "year", years, year, onSelect: (y) => { setYear(y); setSelectedMonth(`${y}-${selectedMonth.slice(5)}`); } }} />

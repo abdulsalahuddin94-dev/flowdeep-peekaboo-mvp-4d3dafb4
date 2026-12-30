@@ -1,3 +1,7 @@
+## 2026-12-30 — 16px margin under the employee year picker
+- The year/month picker row on the employee profile now sits 16px above the tab content instead of 28px.
+- Spacing moved from the shared Tabs stack onto each row: the tab list keeps its 28px gap to the picker, and tabs without a picker keep their original 28px gap to the content.
+
 ## 2026-12-30 — Resources heatmap underline tabs
 - Match Organization Roles & Skills with two natural-width underline tabs: Tasks heatmap and Capacity heatmap. Remove the filled segmented container; preserve heatmap modes, filters and pagination.
 

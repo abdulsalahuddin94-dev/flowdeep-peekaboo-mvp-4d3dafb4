@@ -258,7 +258,7 @@ function EmployeeDetails() {
      </DropdownMenu>
     ) : <TabsTrigger key={value} value={value} className="shrink-0 px-0">{label}</TabsTrigger>)}</TabsList>
    </div>
-   {showPeriod && (
+   {showPeriod && tab !== "capacity" && (
     <div className="flex min-h-9 items-center justify-between gap-3">
      {tab === "allocation" ? <h2 className="text-base font-semibold">{pl.workCalendar}</h2> : tab === "trips" ? <h2 className="text-base font-semibold">{t.tripsTab}</h2> : <span aria-hidden />}
      <div className="flex items-center gap-4">
@@ -319,9 +319,14 @@ function EmployeeDetails() {
    </TabsContent>
    <TabsContent value="capacity" className="mt-0 space-y-6">
     <Tabs value={capacitySub} onValueChange={setCapacitySub} className="space-y-6">
-     <TabsList className="grid h-11 w-full grid-cols-2 gap-0 rounded-lg border border-border bg-[var(--field-bg-filled)] p-1">
-      {([["capacity", tc.capacitySub], ["utilization", tc.utilizationSub]] as const).map(([value, label]) => <TabsTrigger key={value} value={value} className="h-9 gap-2 rounded-md border border-transparent bg-transparent px-4 text-xs text-muted-foreground data-[state=active]:border-accent/50 data-[state=active]:bg-accent/10 data-[state=active]:text-accent">{label}</TabsTrigger>)}
-     </TabsList>
+     <div className="flex min-w-0 flex-col gap-4 sm:flex-row sm:items-center">
+      <TabsList className="grid h-11 min-w-0 flex-1 grid-cols-2 gap-0 rounded-lg border border-border bg-transparent p-1">
+       {([["capacity", tc.capacitySub], ["utilization", tc.utilizationSub]] as const).map(([value, label]) => <TabsTrigger key={value} value={value} className="m-0 h-9 gap-2 rounded-md border border-transparent bg-transparent px-4 text-xs text-muted-foreground data-[state=active]:border-accent/50 data-[state=active]:bg-accent/10 data-[state=active]:text-accent">{label}</TabsTrigger>)}
+      </TabsList>
+      <div className="shrink-0 self-end sm:self-auto">
+       <PeriodStepper label={periodLabel} onPrev={() => stepPeriod(-1)} onNext={() => stepPeriod(1)} prevDisabled={!canPrev} nextDisabled={!canNext} prevLabel={pl.previous} nextLabel={pl.next} picker={{ mode: "year", years, year, onSelect: (y) => { setYear(y); setSelectedMonth(`${y}-${selectedMonth.slice(5)}`); } }} />
+      </div>
+     </div>
      <TabsContent value="capacity" className="mt-0">
       <section className="min-w-0 space-y-5">
        <div className="flex items-center justify-between gap-3"><h2 className="text-base font-semibold">{tc.capacitySub}</h2>{!emptyPreview && hasCapacityData && <Button size="sm" variant="primary" onClick={() => { setCapacityCount(12); setPlanField("capacity"); }}><Plus className="mr-1 h-4 w-4" />{t.setCapacity}</Button>}</div>

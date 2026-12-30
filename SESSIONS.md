@@ -1,3 +1,7 @@
+## 2026-12-30 — Capacity & allocation reference layout
+- Place the Capacity/Utilization segmented switch and year navigator in one row, with the year on the right; remove the separate year row on this tab only.
+- Keep the Capacity heading and Set capacity action beneath the switch, preserving monthly columns, calculations, date navigation and hover Edit actions. Stack controls on narrow screens.
+
 ## 2026-12-29 — Compact share fields under the split slider
 - Edit cost allocation and Edit capacity & allocation show small side-by-side % fields (three per row, project color dot, cost amount under each) instead of full-width inputs; the slider legend now shows only the unallocated rest.
 
